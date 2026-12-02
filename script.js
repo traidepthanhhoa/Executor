@@ -13,7 +13,7 @@
         solara: false, xeno: false, umi: true, volcano: false, nam: true, nexomia: true,
         supq: false, zynova: true, saiko: true, vortex: true, yubx: false, codex: false,
         moon: true, DJxHax: false, Athena: false, rosemary: false, fluxus: false, bytebreaker: false,
-        arctic: false,
+        arctic: false, silicate: false,
         worldclient: false, yuari: true, luna: false, madius: false,
         emberly: true, fluxusz: true, lunar: false, xinject: false, bunni: true,
         'yuari-ext': false, 'fluxusz-ext': false, 'vexor-ext': false,
@@ -29,7 +29,7 @@
     // Khi executor ra mắt: xóa dòng ở đây và thêm link vào DOWNLOADS.
     // ============================================================
     const UPCOMING = {
-        filipino: true, selina: true, silicate: true, fox: true
+        filipino: true, selina: true, fox: true
     };
 
     // ============================================================
@@ -61,6 +61,7 @@
         fluxus: { url: 'https://vuotnhanh.com/JUnK' },
         bytebreaker: { url: 'https://vuotnhanh.com/6n57' },
         arctic: { url: 'https://vuotnhanh.com/lHXv' },
+        silicate: { url: 'https://vuotnhanh.com/KqzX' },
         worldclient: { url: 'https://vuotnhanh.com/xaAE', filename: 'World-Client.exe' },
         aevix: { url: 'https://vuotnhanh.com/E0W7', filename: 'Aevix.exe' },
         yuari: { url: 'https://vuotnhanh.com/vy5b', filename: 'Yuari.exe' },
