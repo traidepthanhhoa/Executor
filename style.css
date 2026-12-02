@@ -1,8 +1,13 @@
 /* ==========================================================
    PHUC03 EXECUTOR HUB - STYLE
-   Phong cách: Dark cyberpunk (cyan / purple / pink) + Light mode
-   Class khớp với index.html và script.js hiện tại.
+   Phong cách: CHRISTMAS EDITION 🎄 (đỏ / xanh thông / vàng / tuyết)
+   Có Dark mode (đêm Noel) + Light mode (ngày tuyết).
+   Giữ nguyên toàn bộ class -> khớp index.html và script.js hiện tại.
+   Hiệu ứng tuyết rơi, đèn Noel, tuyết phủ card... đều làm bằng CSS thuần
+   (không cần sửa HTML/JS).
    ========================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap');
 
 /* ==========================================
    1. RESET & BIẾN MÀU
@@ -12,36 +17,50 @@
 }
 
 :root {
-    --bg: #050510;
-    --bg-2: #0a0a1a;
-    --card: #0e0e1f;
-    --card-hover: #131328;
-    --text: #e8e8f0;
-    --muted: #8b8ba8;
-    --cyan: #05d9e8;
-    --pink: #ff2a6d;
-    --purple: #a855f7;
+    --bg: #07140f;
+    --bg-2: #0c1f17;
+    --card: #0f241b;
+    --card-hover: #14301f;
+    --text: #fdf6ec;
+    --muted: #a8c0b2;
+    /* Tên biến giữ nguyên để khỏi sửa chỗ khác:
+       --cyan = xanh thông | --purple = xanh băng | --pink = đỏ Noel */
+    --cyan: #34d27b;
+    --pink: #ff4d5e;
+    --purple: #7cc8ff;
     --green: #22c55e;
-    --gold: #fbbf24;
-    --border: rgba(5, 217, 232, 0.15);
-    --font-main: 'Inter', system-ui, sans-serif;
+    --gold: #ffd24a;
+    --border: rgba(255, 214, 120, 0.2);
+    --snow: #ffffff;
+    --flake-rgb: 255, 255, 255;
+    --cord: #3b7a54;
+    --red-deep: #b3122a;
+    --green-deep: #137a43;
+    --grad-red: linear-gradient(135deg, #ff4d5e, #c1121f);
+    --grad-green: linear-gradient(135deg, #34d27b, #137a43);
+    --grad-candy: linear-gradient(135deg, #ff4d5e 0%, #c1121f 45%, #137a43 55%, #34d27b 100%);
+    --font-main: 'Fredoka', 'Inter', system-ui, sans-serif;
     --font-code: 'JetBrains Mono', monospace;
-    --font-cyber: 'Orbitron', sans-serif;
+    --font-cyber: 'Fredoka', 'Orbitron', sans-serif;
+    --font-xmas: 'Mountains of Christmas', 'Fredoka', cursive;
 }
 
 [data-theme="light"] {
-    --bg: #f0f4f8;
-    --bg-2: #e2e8f0;
+    --bg: #f3f8f5;
+    --bg-2: #e4efe9;
     --card: #ffffff;
-    --card-hover: #f8fafc;
-    --text: #0f172a;
-    --muted: #64748b;
-    --cyan: #0891b2;
-    --pink: #db2777;
-    --purple: #9333ea;
+    --card-hover: #fff8f6;
+    --text: #1b2a22;
+    --muted: #5d7366;
+    --cyan: #15803d;
+    --pink: #c81e3a;
+    --purple: #2b7bb9;
     --green: #16a34a;
-    --gold: #d97706;
-    --border: rgba(8, 145, 178, 0.2);
+    --gold: #b7791f;
+    --border: rgba(200, 30, 58, 0.18);
+    --snow: #d3e5f5;
+    --flake-rgb: 110, 165, 215;
+    --cord: #3b7a54;
 }
 
 html {
@@ -271,7 +290,7 @@ button {
     border-right-color: var(--pink);
     border-radius: 50%;
     animation: spin 1s linear infinite;
-    box-shadow: 0 0 20px rgba(5, 217, 232, 0.4);
+    box-shadow: 0 0 20px rgba(52, 210, 123, 0.4);
 }
 
 @keyframes spin {
@@ -305,7 +324,7 @@ button {
     font-size: 2rem;
     font-weight: 700;
     color: var(--cyan);
-    text-shadow: 0 0 15px rgba(5, 217, 232, 0.6);
+    text-shadow: 0 0 15px rgba(52, 210, 123, 0.6);
 }
 
 .loading-title {
@@ -409,7 +428,7 @@ button {
 .theme-toggle:hover,
 .guide-open-btn:hover {
     border-color: var(--cyan);
-    box-shadow: 0 0 12px rgba(5, 217, 232, 0.3);
+    box-shadow: 0 0 12px rgba(52, 210, 123, 0.3);
 }
 
 /* ==========================================
@@ -448,7 +467,7 @@ button {
 .tab-btn.active {
     background: linear-gradient(135deg, var(--cyan), var(--purple));
     color: #000;
-    box-shadow: 0 0 15px rgba(5, 217, 232, 0.4);
+    box-shadow: 0 0 15px rgba(52, 210, 123, 0.4);
 }
 
 .tab-btn:hover:not(.active) {
@@ -492,7 +511,7 @@ button {
 
 .search-box:focus-within {
     border-color: var(--cyan);
-    box-shadow: 0 0 20px rgba(5, 217, 232, 0.2);
+    box-shadow: 0 0 20px rgba(52, 210, 123, 0.2);
 }
 
 .search-icon {
@@ -575,9 +594,9 @@ button {
     margin: 0 auto 24px;
     padding: 16px 22px;
     border-radius: 14px;
-    border: 1px solid rgba(251, 191, 36, 0.5);
-    background: linear-gradient(90deg, rgba(251, 191, 36, 0.16), rgba(245, 158, 11, 0.04));
-    box-shadow: 0 0 24px rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(255, 210, 74, 0.5);
+    background: linear-gradient(90deg, rgba(255, 210, 74, 0.16), rgba(245, 158, 11, 0.04));
+    box-shadow: 0 0 24px rgba(255, 210, 74, 0.12);
 }
 
 .premium-banner p {
@@ -598,7 +617,7 @@ button {
 
 .premium-banner-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 0 18px rgba(251, 191, 36, 0.6);
+    box-shadow: 0 0 18px rgba(255, 210, 74, 0.6);
 }
 
 /* ==========================================
@@ -647,7 +666,7 @@ button {
 .card:hover {
     background: var(--card-hover);
     transform: translateY(-4px);
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(5, 217, 232, 0.1);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(52, 210, 123, 0.1);
 }
 
 .card:hover::before {
@@ -708,7 +727,7 @@ button {
 
 .card:hover .executor-logo {
     transform: scale(1.08);
-    box-shadow: 0 0 12px rgba(5, 217, 232, 0.4);
+    box-shadow: 0 0 12px rgba(52, 210, 123, 0.4);
 }
 
 /* ==========================================
@@ -734,12 +753,12 @@ button {
 .new-badge {
     color: #000;
     background: linear-gradient(90deg, var(--cyan), #00ff88);
-    box-shadow: 0 0 10px rgba(5, 217, 232, 0.6);
+    box-shadow: 0 0 10px rgba(52, 210, 123, 0.6);
     animation: pulseNew 2s ease-in-out infinite;
 }
 
 @keyframes pulseNew {
-    0%, 100% { box-shadow: 0 0 10px rgba(5, 217, 232, 0.6); }
+    0%, 100% { box-shadow: 0 0 10px rgba(52, 210, 123, 0.6); }
     50%      { box-shadow: 0 0 18px rgba(0, 255, 136, 0.9); }
 }
 
@@ -749,7 +768,7 @@ button {
 }
 
 .pc-icon {
-    background: rgba(168, 85, 247, 0.15);
+    background: rgba(124, 200, 255, 0.15);
     color: var(--purple);
 }
 
@@ -761,7 +780,7 @@ button {
 
 .maintenance-badge {
     display: none;
-    background: rgba(255, 42, 109, 0.15);
+    background: rgba(255, 77, 94, 0.15);
     color: var(--pink);
     font-family: var(--font-code);
 }
@@ -772,7 +791,7 @@ button {
     background: linear-gradient(135deg, var(--purple), #3b82f6);
     color: #fff;
     font-family: var(--font-code);
-    box-shadow: 0 0 10px rgba(168, 85, 247, 0.45);
+    box-shadow: 0 0 10px rgba(124, 200, 255, 0.45);
     animation: upcomingPulse 2s ease-in-out infinite;
 }
 
@@ -804,12 +823,12 @@ button {
 
 .btn:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(5, 217, 232, 0.3);
+    box-shadow: 0 8px 20px rgba(52, 210, 123, 0.3);
     filter: brightness(1.1);
 }
 
 .btn-premium:hover:not(:disabled) {
-    box-shadow: 0 8px 20px rgba(251, 191, 36, 0.4);
+    box-shadow: 0 8px 20px rgba(255, 210, 74, 0.4);
 }
 
 .btn:active:not(:disabled) {
@@ -818,7 +837,7 @@ button {
 
 .btn:disabled,
 .btn-maintenance {
-    background: rgba(255, 42, 109, 0.2) !important;
+    background: rgba(255, 77, 94, 0.2) !important;
     color: var(--pink) !important;
     cursor: not-allowed !important;
     opacity: 0.7;
@@ -827,7 +846,7 @@ button {
 /* Nút UPCOMING - độ ưu tiên cao hơn .btn:disabled */
 .btn.btn-upcoming,
 .btn.btn-upcoming:disabled {
-    background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(59, 130, 246, 0.25)) !important;
+    background: linear-gradient(135deg, rgba(124, 200, 255, 0.25), rgba(59, 130, 246, 0.25)) !important;
     color: var(--purple) !important;
     border: 1px dashed var(--purple);
     cursor: not-allowed !important;
@@ -887,7 +906,7 @@ button {
 
 /* Card đang ở trạng thái Upcoming */
 .card.is-upcoming {
-    border-color: rgba(168, 85, 247, 0.45);
+    border-color: rgba(124, 200, 255, 0.45);
 }
 
 .card.is-upcoming .executor-logo {
@@ -900,15 +919,15 @@ button {
 }
 
 .info-premium {
-    border-top-color: rgba(251, 191, 36, 0.4);
+    border-top-color: rgba(255, 210, 74, 0.4);
 }
 
 /* ==========================================
    15. CARD PREMIUM
    ========================================== */
 .card-premium {
-    border: 1.5px solid rgba(251, 191, 36, 0.55);
-    box-shadow: 0 8px 30px rgba(251, 191, 36, 0.08);
+    border: 1.5px solid rgba(255, 210, 74, 0.55);
+    box-shadow: 0 8px 30px rgba(255, 210, 74, 0.08);
 }
 
 .card-premium::before {
@@ -916,7 +935,7 @@ button {
 }
 
 .card-premium:hover {
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(251, 191, 36, 0.2);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(255, 210, 74, 0.2);
 }
 
 .card-premium h2 {
@@ -943,7 +962,7 @@ button {
     align-self: flex-start;
     padding: 4px 10px;
     border-radius: 8px;
-    background: rgba(251, 191, 36, 0.14);
+    background: rgba(255, 210, 74, 0.14);
     color: var(--gold);
     font-weight: 700;
     font-size: 0.8rem;
@@ -1032,7 +1051,7 @@ button {
 }
 
 .icon-btn:hover {
-    background: rgba(255, 42, 109, 0.15);
+    background: rgba(255, 77, 94, 0.15);
     color: var(--pink);
 }
 
@@ -1093,7 +1112,7 @@ button {
     margin-bottom: 20px;
     text-align: center;
     border: 1px solid var(--border);
-    background: linear-gradient(135deg, rgba(5, 217, 232, 0.08), rgba(168, 85, 247, 0.1));
+    background: linear-gradient(135deg, rgba(52, 210, 123, 0.08), rgba(124, 200, 255, 0.1));
 }
 
 .guide-cta p {
@@ -1115,7 +1134,7 @@ button {
 
 .guide-cta-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(168, 85, 247, 0.45);
+    box-shadow: 0 8px 24px rgba(124, 200, 255, 0.45);
 }
 
 /* Tab Mobile / PC trong modal */
@@ -1170,7 +1189,7 @@ button {
     gap: 14px;
     align-items: flex-start;
     padding: 12px;
-    background: rgba(5, 217, 232, 0.04);
+    background: rgba(52, 210, 123, 0.04);
     border-radius: 8px;
     border-left: 2px solid var(--cyan);
 }
@@ -1193,7 +1212,7 @@ button {
 }
 
 .guide-steps code {
-    background: rgba(5, 217, 232, 0.12);
+    background: rgba(52, 210, 123, 0.12);
     color: var(--cyan);
     padding: 1px 6px;
     border-radius: 4px;
@@ -1368,7 +1387,7 @@ body.modal-open .discord-float {
 
 .back-to-top:hover {
     border-color: var(--cyan);
-    box-shadow: 0 0 15px rgba(5, 217, 232, 0.4);
+    box-shadow: 0 0 15px rgba(52, 210, 123, 0.4);
 }
 
 .back-to-top svg {
@@ -1520,6 +1539,373 @@ footer {
         right: 12px;
         background: rgba(0, 0, 0, 0.6);
     }
+}
+
+/* ==========================================================
+   23. 🎄 CHRISTMAS LAYER
+   ========================================================== */
+
+/* ---- 23.1 Nền đêm Noel + chọn text + thanh cuộn ---- */
+body {
+    background:
+        radial-gradient(ellipse 60% 45% at 12% -8%, rgba(255, 77, 94, 0.20), transparent 70%),
+        radial-gradient(ellipse 60% 45% at 92% -5%, rgba(52, 210, 123, 0.18), transparent 70%),
+        radial-gradient(ellipse 70% 40% at 50% 115%, rgba(255, 210, 74, 0.10), transparent 70%),
+        var(--bg);
+    background-attachment: fixed;
+}
+
+[data-theme="light"] body {
+    background:
+        radial-gradient(ellipse 60% 45% at 12% -8%, rgba(200, 30, 58, 0.10), transparent 70%),
+        radial-gradient(ellipse 60% 45% at 92% -5%, rgba(21, 128, 61, 0.12), transparent 70%),
+        linear-gradient(180deg, #f8fcff 0%, var(--bg) 60%);
+    background-attachment: fixed;
+}
+
+::selection {
+    background: var(--pink);
+    color: #fff;
+}
+
+html {
+    scrollbar-color: #c1121f #0c1f17;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-2); }
+::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    border: 2px solid var(--bg-2);
+    background: repeating-linear-gradient(45deg, #ff4d5e 0 8px, #ffffff 8px 16px);
+}
+
+/* ---- 23.2 Tuyết rơi (2 lớp, dùng transform nên rất mượt) ---- */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    z-index: 9998;
+    pointer-events: none;
+    will-change: transform;
+}
+
+/* Lớp gần: hạt to, rơi nhanh, gió thổi sang phải */
+body::before {
+    top: -660px;
+    left: -220px;
+    width: calc(100% + 220px);
+    height: calc(100% + 660px);
+    background-image:
+        radial-gradient(2.5px 2.5px at 20px 40px,  rgba(var(--flake-rgb), 0.95) 50%, transparent 100%),
+        radial-gradient(3px   3px   at 110px 90px, rgba(var(--flake-rgb), 0.90) 50%, transparent 100%),
+        radial-gradient(2px   2px   at 180px 150px, rgba(var(--flake-rgb), 0.85) 50%, transparent 100%),
+        radial-gradient(5px   5px   at 70px 230px, rgba(var(--flake-rgb), 0.95) 20%, rgba(var(--flake-rgb), 0.25) 55%, transparent 100%),
+        radial-gradient(2px   2px   at 150px 300px, rgba(var(--flake-rgb), 0.90) 50%, transparent 100%),
+        radial-gradient(3px   3px   at 30px 380px, rgba(var(--flake-rgb), 0.90) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 200px 450px, rgba(var(--flake-rgb), 0.85) 50%, transparent 100%),
+        radial-gradient(4.5px 4.5px at 120px 500px, rgba(var(--flake-rgb), 0.95) 20%, rgba(var(--flake-rgb), 0.25) 55%, transparent 100%),
+        radial-gradient(2px   2px   at 90px 560px, rgba(var(--flake-rgb), 0.90) 50%, transparent 100%),
+        radial-gradient(3px   3px   at 10px 630px, rgba(var(--flake-rgb), 0.85) 50%, transparent 100%);
+    background-size: 220px 660px;
+    animation: xmasSnowNear 16s linear infinite;
+}
+
+/* Lớp xa: hạt nhỏ, rơi chậm, gió ngược chiều (tạo chiều sâu) */
+body::after {
+    top: -480px;
+    left: 0;
+    width: calc(100% + 160px);
+    height: calc(100% + 480px);
+    opacity: 0.75;
+    background-image:
+        radial-gradient(1.5px 1.5px at 15px 25px,  rgba(var(--flake-rgb), 0.9) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 100px 70px, rgba(var(--flake-rgb), 0.9) 50%, transparent 100%),
+        radial-gradient(2px   2px   at 50px 140px, rgba(var(--flake-rgb), 0.9) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 140px 200px, rgba(var(--flake-rgb), 0.9) 50%, transparent 100%),
+        radial-gradient(2px   2px   at 80px 270px, rgba(var(--flake-rgb), 0.9) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 20px 340px, rgba(var(--flake-rgb), 0.9) 50%, transparent 100%),
+        radial-gradient(2px   2px   at 125px 400px, rgba(var(--flake-rgb), 0.9) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 60px 450px, rgba(var(--flake-rgb), 0.9) 50%, transparent 100%);
+    background-size: 160px 480px;
+    animation: xmasSnowFar 26s linear infinite;
+}
+
+@keyframes xmasSnowNear {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(220px, 660px, 0); }
+}
+
+@keyframes xmasSnowFar {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-160px, 480px, 0); }
+}
+
+/* ---- 23.3 Header: dây đèn Noel nhấp nháy + tiêu đề lung linh ---- */
+.site-header {
+    padding-top: 70px;
+    background: radial-gradient(ellipse 60% 70% at 50% 0%, rgba(255, 210, 74, 0.10), transparent 70%);
+}
+
+.site-header::before,
+.site-header::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 100vw;
+    margin-left: -50vw;
+    height: 42px;
+    pointer-events: none;
+    background-repeat: repeat-x;
+    background-size: 160px 42px;
+}
+
+/* ::before = dây + đầu đèn + bóng đỏ & xanh */
+.site-header::before {
+    background-image:
+        radial-gradient(circle at 20px 18px,  #ff4d5e 0 5px, rgba(255, 77, 94, 0.55) 6px, transparent 17px),
+        radial-gradient(circle at 100px 23px, #34d27b 0 5px, rgba(52, 210, 123, 0.55) 6px, transparent 17px),
+        radial-gradient(circle at 20px 11px,  #2a2a2a 0 2.6px, transparent 3.2px),
+        radial-gradient(circle at 60px 16px,  #2a2a2a 0 2.6px, transparent 3.2px),
+        radial-gradient(circle at 100px 16px, #2a2a2a 0 2.6px, transparent 3.2px),
+        radial-gradient(circle at 140px 11px, #2a2a2a 0 2.6px, transparent 3.2px),
+        radial-gradient(ellipse 80px 16px at 80px 0, transparent calc(100% - 2px), var(--cord) calc(100% - 2px), var(--cord) 100%, transparent 100%);
+    animation: xmasBlinkA 1.8s ease-in-out infinite;
+}
+
+/* ::after = bóng vàng & xanh băng, nhấp nháy lệch pha */
+.site-header::after {
+    background-image:
+        radial-gradient(circle at 60px 23px,  #ffd24a 0 5px, rgba(255, 210, 74, 0.55) 6px, transparent 17px),
+        radial-gradient(circle at 140px 18px, #7cc8ff 0 5px, rgba(124, 200, 255, 0.55) 6px, transparent 17px);
+    animation: xmasBlinkB 1.8s ease-in-out infinite;
+}
+
+@keyframes xmasBlinkA {
+    0%, 100% { filter: brightness(1.25) saturate(1.2); }
+    50%      { filter: brightness(0.65) saturate(0.9); }
+}
+
+@keyframes xmasBlinkB {
+    0%, 100% { filter: brightness(0.65) saturate(0.9); }
+    50%      { filter: brightness(1.25) saturate(1.2); }
+}
+
+.site-header h1 {
+    font-family: var(--font-xmas);
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.15;
+    background: linear-gradient(90deg, #ff6b7a, #ffd86b, #5be39a, #ffd86b, #ff6b7a);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 14px rgba(255, 77, 94, 0.35));
+    animation: xmasShimmer 7s linear infinite;
+}
+
+/* Thanh kẹo mía dưới tiêu đề */
+.site-header h1::after {
+    content: "";
+    display: block;
+    width: 130px;
+    height: 6px;
+    margin: 14px auto 0;
+    border-radius: 999px;
+    background: repeating-linear-gradient(45deg, #ff4d5e 0 8px, #ffffff 8px 16px);
+    box-shadow: 0 0 14px rgba(255, 77, 94, 0.55);
+}
+
+@keyframes xmasShimmer {
+    to { background-position: -250% 0; }
+}
+
+.site-header p::before { content: "🎄 "; }
+.site-header p::after  { content: " 🎁"; }
+
+/* ---- 23.4 Tab, nút bấm: đỏ - xanh kẹo Noel ---- */
+.tab-bar {
+    border-color: rgba(255, 210, 74, 0.35);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 77, 94, 0.08) inset;
+}
+
+.tab-btn.active,
+.btn-ok,
+.cookie-accept {
+    background: var(--grad-candy);
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.tab-btn.active {
+    box-shadow: 0 0 18px rgba(255, 77, 94, 0.45);
+}
+
+.step-num {
+    background: var(--grad-candy);
+    color: #fff;
+}
+
+.guide-cta-btn {
+    background: linear-gradient(135deg, #ff4d5e, #c1121f 50%, #137a43) !important;
+    color: #fff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.guide-cta-btn:hover {
+    box-shadow: 0 8px 26px rgba(255, 77, 94, 0.5);
+}
+
+.btn-mobile { background: var(--grad-green); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.btn-pc     { background: var(--grad-red);   color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+
+.btn-mobile:hover:not(:disabled) { box-shadow: 0 8px 22px rgba(52, 210, 123, 0.45); }
+.btn-pc:hover:not(:disabled)     { box-shadow: 0 8px 22px rgba(255, 77, 94, 0.5); }
+
+.btn:disabled,
+.btn-maintenance {
+    text-shadow: none;
+}
+
+/* ---- 23.5 Card: tuyết phủ trên đầu + viền xanh-vàng-đỏ ---- */
+#grid-pc .card { border-left-color: var(--pink); }
+
+.pc-icon {
+    background: rgba(255, 77, 94, 0.15);
+    color: var(--pink);
+}
+
+.card::before {
+    background: linear-gradient(135deg, var(--cyan), #ffd24a, var(--pink));
+}
+
+.card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 15px;
+    pointer-events: none;
+    opacity: 0.95;
+    background:
+        radial-gradient(circle at 12px 0, var(--snow) 0 10px, transparent 10.5px) 0 0 / 38px 15px repeat-x,
+        radial-gradient(circle at 31px 0, var(--snow) 0 7px,  transparent 7.5px)  0 0 / 38px 15px repeat-x,
+        linear-gradient(var(--snow), var(--snow)) 0 0 / 100% 4px no-repeat;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+
+.card:hover {
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(255, 77, 94, 0.14), 0 0 40px rgba(52, 210, 123, 0.10);
+}
+
+.card:hover .executor-logo {
+    box-shadow: 0 0 14px rgba(255, 210, 74, 0.55);
+}
+
+.premium-ribbon { z-index: 2; }
+
+.card-premium {
+    box-shadow: 0 8px 30px rgba(255, 210, 74, 0.12);
+}
+
+/* ---- 23.6 Thanh phụ: toast, search, popup... ---- */
+.toast {
+    border: 1px solid rgba(255, 210, 74, 0.25);
+    border-left-width: 4px;
+}
+
+.search-box:focus-within {
+    border-color: var(--gold);
+    box-shadow: 0 0 22px rgba(255, 210, 74, 0.25);
+}
+
+.theme-toggle:hover,
+.guide-open-btn:hover {
+    border-color: var(--gold);
+    box-shadow: 0 0 14px rgba(255, 210, 74, 0.35);
+}
+
+.top-progress-fill {
+    background: repeating-linear-gradient(45deg, #ff4d5e 0 10px, #ffffff 10px 20px, #34d27b 20px 30px, #ffffff 30px 40px);
+    box-shadow: 0 0 10px rgba(255, 77, 94, 0.8);
+}
+
+.reading-progress-fill {
+    background: linear-gradient(90deg, #34d27b, #ffd24a, #ff4d5e);
+}
+
+.back-to-top:hover {
+    border-color: var(--gold);
+    box-shadow: 0 0 16px rgba(255, 210, 74, 0.5);
+}
+
+/* ---- 23.7 Modal: sọc kẹo mía trên đầu ---- */
+.modal {
+    position: relative;
+    overflow: hidden;
+    border-color: rgba(255, 210, 74, 0.3);
+}
+
+.modal::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    z-index: 2;
+    background: repeating-linear-gradient(45deg, #ff4d5e 0 10px, #ffffff 10px 20px, #34d27b 20px 30px, #ffffff 30px 40px);
+}
+
+.modal-icon { color: var(--pink); }
+
+.guide-tab.active { color: var(--pink); }
+
+/* ---- 23.8 Footer: đồi tuyết + dàn emoji Noel ---- */
+footer {
+    position: relative;
+    border-top: none;
+    margin-top: 70px;
+    padding-top: 56px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 60%);
+}
+
+footer::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 28px;
+    pointer-events: none;
+    opacity: 0.95;
+    background:
+        radial-gradient(circle at 18px 0, var(--snow) 0 15px, transparent 15.5px) 0 0 / 44px 28px repeat-x,
+        radial-gradient(circle at 40px 0, var(--snow) 0 10px, transparent 10.5px) 0 0 / 44px 28px repeat-x,
+        linear-gradient(var(--snow), var(--snow)) 0 0 / 100% 5px no-repeat;
+}
+
+footer::after {
+    content: "🎄 ⛄ 🎁 🔔 ⭐ 🎅 🦌 ❄️";
+    display: block;
+    margin-top: 18px;
+    font-size: 1.35rem;
+    letter-spacing: 0.35em;
+    word-spacing: 0.2em;
+}
+
+.footer-links button:hover { color: var(--gold); }
+
+/* ---- 23.9 Mobile: nhẹ hơn một chút ---- */
+@media (max-width: 600px) {
+    .site-header { padding-top: 62px; }
+    .site-header::before,
+    .site-header::after { background-size: 120px 42px; }
+    footer::after { font-size: 1.1rem; letter-spacing: 0.2em; }
 }
 
 /* ==========================================
