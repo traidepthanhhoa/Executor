@@ -14,7 +14,8 @@
    - Tuyết chất đống dưới đáy màn hình, tự trượt thành dốc tự nhiên
    - Quét chuột qua đống tuyết sẽ hất tuyết bay lên
    - Cuộn trang -> tuyết trôi theo (parallax)
-   - Có nút ❄️ bật/tắt (nhớ lựa chọn), tự tắt nếu bật "giảm chuyển động"
+   - Parallax: bóng Noel, chuông, rừng thông xê dịch nhẹ theo chuột (chiều sâu)
+   - Có nút bông tuyết bật/tắt (nhớ lựa chọn), tự tắt nếu bật "giảm chuyển động"
    ========================================================== */
 (function () {
     'use strict';
@@ -61,7 +62,7 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'xmas-snow-toggle';
-        btn.textContent = '❄️';
+        btn.innerHTML = '<svg viewBox="-24 -24 48 48" width="26" height="26" fill="none" stroke="#d6f0ff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d=\'M0 0L0 -20M0 -12L-6 -18M0 -12L6 -18M0 -6L-4 -10M0 -6L4 -10\' transform=\'rotate(0)\'/><path d=\'M0 0L0 -20M0 -12L-6 -18M0 -12L6 -18M0 -6L-4 -10M0 -6L4 -10\' transform=\'rotate(60)\'/><path d=\'M0 0L0 -20M0 -12L-6 -18M0 -12L6 -18M0 -6L-4 -10M0 -6L4 -10\' transform=\'rotate(120)\'/><path d=\'M0 0L0 -20M0 -12L-6 -18M0 -12L6 -18M0 -6L-4 -10M0 -6L4 -10\' transform=\'rotate(180)\'/><path d=\'M0 0L0 -20M0 -12L-6 -18M0 -12L6 -18M0 -6L-4 -10M0 -6L4 -10\' transform=\'rotate(240)\'/><path d=\'M0 0L0 -20M0 -12L-6 -18M0 -12L6 -18M0 -6L-4 -10M0 -6L4 -10\' transform=\'rotate(300)\'/><circle r="2.4" fill="#fff" stroke="none"/></svg>';
         btn.title = 'Bật/tắt tuyết rơi';
         btn.setAttribute('aria-label', 'Bật/tắt tuyết rơi');
         document.body.appendChild(btn);
@@ -425,6 +426,34 @@
             if (v) run(); else stop();
         }
 
+        /* ---------- Parallax: đồ trang trí xê dịch theo chuột (tạo chiều sâu) ---------- */
+        var pxEls = [], ptx = 0, pty = 0, pcx = 0, pcy = 0, pRaf = 0;
+        function scanParallax() {
+            pxEls = ['.site-header', '.tab-bar', 'footer']
+                .map(function (q) { return document.querySelector(q); })
+                .filter(Boolean);
+        }
+        function pTick() {
+            pcx += (ptx - pcx) * 0.08;
+            pcy += (pty - pcy) * 0.08;
+            var xs = pcx.toFixed(3), ys = pcy.toFixed(3);
+            for (var i = 0; i < pxEls.length; i++) {
+                pxEls[i].style.setProperty('--px', xs);
+                pxEls[i].style.setProperty('--py', ys);
+            }
+            if (Math.abs(ptx - pcx) > 0.002 || Math.abs(pty - pcy) > 0.002) {
+                pRaf = requestAnimationFrame(pTick);
+            } else {
+                pRaf = 0;
+            }
+        }
+        function setParallax(nx, ny) {
+            ptx = (nx - 0.5) * 2;
+            pty = (ny - 0.5) * 2;
+            if (!pxEls.length) scanParallax();
+            if (!pRaf) pRaf = requestAnimationFrame(pTick);
+        }
+
         /* ---------- Sự kiện ---------- */
         window.addEventListener('resize', resize);
 
@@ -445,9 +474,10 @@
             }
             mx = e.clientX; my = e.clientY;
             lastMx = mx; lastMy = my; lastMt = now;
+            if (e.pointerType !== 'touch') setParallax(e.clientX / W, e.clientY / H);
         }, { passive: true });
 
-        function mouseGone() { mx = my = -9999; }
+        function mouseGone() { mx = my = -9999; setParallax(0.5, 0.5); }
         document.addEventListener('mouseleave', mouseGone);
         window.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') mouseGone(); });
         window.addEventListener('pointercancel', mouseGone);
