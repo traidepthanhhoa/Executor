@@ -20,6 +20,15 @@
 (function () {
     'use strict';
 
+    /* ==========================================================
+       ⭐ CẤU HÌNH: EXECUTOR TẢI NHIỀU NHẤT
+       Điền giá trị data-executor của card (xem trong index.html).
+       Ví dụ: ['client']  hoặc  ['client', 'solara']  hoặc  [] để tắt.
+       Chỉ dùng làm DỰ PHÒNG khi chưa có số liệu thật từ downloads.js + /api/downloads.
+       Khi đã có lượt tải thật, card tải nhiều nhất sẽ TỰ ĐỘNG được chọn.
+       ========================================================== */
+    var TOP_DOWNLOAD = ['client'];
+
     if (window.__xmasSnowLoaded) return;
     window.__xmasSnowLoaded = true;
 
@@ -483,6 +492,30 @@
         window.addEventListener('pointercancel', mouseGone);
 
         btn.addEventListener('click', function () { setEnabled(!enabled); });
+
+        /* ---------- Đánh dấu executor tải nhiều nhất ----------
+           Ưu tiên 1: nếu card có data-downloads="123" -> chọn card cao nhất.
+           Ưu tiên 2: dùng danh sách TOP_DOWNLOAD ở đầu file. */
+        function markTopDownload() {
+            var cards = document.querySelectorAll('.card[data-executor]');
+            if (!cards.length) return;
+            var best = null, max = -1, hasCounts = false;
+            for (var i = 0; i < cards.length; i++) {
+                var raw = cards[i].getAttribute('data-downloads');
+                if (raw === null) continue;
+                hasCounts = true;
+                var v = parseInt(String(raw).replace(/[^\d]/g, ''), 10);
+                if (!isNaN(v) && v > max) { max = v; best = cards[i]; }
+            }
+            for (var k = 0; k < cards.length; k++) {
+                var on = hasCounts
+                    ? cards[k] === best
+                    : TOP_DOWNLOAD.indexOf(cards[k].getAttribute('data-executor')) !== -1;
+                cards[k].classList.toggle('card-top', on);
+            }
+        }
+        markTopDownload();
+        setInterval(markTopDownload, 1500);
 
         /* ---------- Khởi động ---------- */
         resize();
