@@ -10,8 +10,8 @@
     // ============================================================
     const MAINTENANCE_MODE = {
         client: false, D32: false, fluxusmobile: false, nx: true, pc: true, px: false, pv: false,
-        solara: false, xeno: false, umi: true, volcano: false, nam: true, nexomia: true,
-        supq: false, zynova: true, saiko: true, vortex: true, yubx: false, codex: false,
+        solara: false, xeno: false, umi: false, volcano: false, nam: true, nexomia: true,
+        supq: false, zynova: false, saiko: true, vortex: true, yubx: false, codex: false,
         moon: true, DJxHax: false, Athena: false, rosemary: false, fluxus: false, bytebreaker: false,
         arctic: false, silicate: false,
         worldclient: false, yuari: true, luna: false, madius: false,
@@ -50,7 +50,7 @@
         nam: { url: 'https://vuotnhanh.com/D58T', filename: 'Nam.exe' },
         nexomia: { url: 'https://vuotnhanh.com/Krls', filename: 'Nexomia.exe' },
         supq: { url: 'https://vuotnhanh.com/A3x1', filename: 'supQ.exe' },
-        zynova: { url: 'https://vuotnhanh.com/YQ2l', filename: 'Zynova.exe' },
+        zynova: { url: 'https://vuotnhanh.com/J7fV', filename: 'Zynova.exe' },
         saiko: { url: 'https://vuotnhanh.com/Dsaw', filename: 'Saiko.exe' },
         vortex: { url: 'https://vuotnhanh.com/9eA7', filename: 'Vortex.exe' },
         yubx: { url: 'https://vuotnhanh.com/DXWz', filename: 'Yub-X.exe' },
