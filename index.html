@@ -56,6 +56,14 @@
         .maintenance-badge[hidden]{display:none !important}
         .btn[disabled]{opacity:.5;cursor:not-allowed}
     </style>
+
+    <!-- Vercel Web Analytics -->
+    <script>
+        window.va = window.va || function () {
+            (window.vaq = window.vaq || []).push(arguments);
+        };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 
@@ -887,7 +895,7 @@
     <!-- ===== COOKIE BANNER ===== -->
     <div class="cookie-banner" id="cookieBanner" hidden>
         <div class="cookie-content">
-            <div><strong>🍪 Cookies</strong><p>Trang web dùng bộ nhớ trình duyệt để ghi nhớ theme và lựa chọn của bạn.</p></div>
+            <div><strong>🍪 Cookies</strong><p>Trang web dùng bộ nhớ trình duyệt để ghi nhớ theme và lựa chọn của bạn, cùng thống kê truy cập ẩn danh.</p></div>
             <div class="cookie-actions">
                 <button type="button" class="cookie-btn cookie-decline" id="cookieDecline">Từ chối</button>
                 <button type="button" class="cookie-btn cookie-accept" id="cookieAccept">Accept</button>
@@ -896,5 +904,7 @@
     </div>
 
     <script src="script.js" defer></script>
+    <script src="downloads.js" defer></script>
+    <script src="snow.js" defer></script>
 </body>
-    </html>
+                                                                                                                                            </html>
