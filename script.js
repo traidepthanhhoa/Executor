@@ -9,12 +9,12 @@
     // CẤU HÌNH BẢO TRÌ (true = đang bảo trì)
     // ============================================================
     const MAINTENANCE_MODE = {
-        client: false, D32: true, fluxusmobile: false, nx: true, pc: false, px: false, pv: false,
-        solara: false, xeno: false, umi: false, volcano: false, nam: true, nexomia: true,
-        supq: false, zynova: false, saiko: true, vortex: true, yubx: false, codex: false,
-        moon: true, DJxHax: false, Athena: false, rosemary: false, fluxus: false, bytebreaker: false,
-        arctic: false, silicate: false,
-        worldclient: false, yuari: false, luna: false, madius: false,
+        client: false, D32: true, fluxusmobile: false, nx: true, pc: false, px: false, pv: true,
+        solara: false, xeno: false, umi: true, volcano: false, nam: true, nexomia: true,
+        supq: false, zynova: true, saiko: true, vortex: true, yubx: false, codex: false,
+        moon: false, DJxHax: false, Athena: false, rosemary: false, fluxus: true, bytebreaker: false,
+        arctic: false, silicate: true,
+        worldclient: false, yuari: true, luna: false, madius: false,
         emberly: true, fluxusz: true, lunar: false, xinject: false, bunni: true,
         'yuari-ext': false, 'fluxusz-ext': false, 'vexor-ext': false,
         'worldclient-ext': false, 'rift-ext': false, 'erbium-ext': false,
@@ -65,7 +65,7 @@
         worldclient: { url: 'https://vuotnhanh.com/xaAE', filename: 'World-Client.exe' },
         aevix: { url: 'https://vuotnhanh.com/E0W7', filename: 'Aevix.exe' },
         yuari: { url: 'https://vuotnhanh.com/vy5b', filename: 'Yuari.exe' },
-        luna: { url: 'https://vuotnhanh.com/46UZ', filename: 'Luna.exe' },
+        luna: { url: 'https://vuotnhanh.com/6IOz', filename: 'Luna.exe' },
         madius: { url: 'https://vuotnhanh.com/UXW9', filename: 'Madius.exe' },
         emberly: { url: 'https://vuotnhanh.com/Sxgi', filename: 'Emberly.exe' },
         fluxusz: { url: 'https://vuotnhanh.com/rWgU', filename: 'FluxusZ.exe' },
