@@ -49,7 +49,7 @@
         volcano: { url: 'https://vuotnhanh.com/jI8x', filename: 'Volcano.exe' },
         nam: { url: 'https://vuotnhanh.com/D58T', filename: 'Nam.exe' },
         nexomia: { url: 'https://vuotnhanh.com/Krls', filename: 'Nexomia.exe' },
-        supq: { url: 'https://vuotnhanh.com/A3x1', filename: 'supQ.exe' },
+        supq: { url: 'https://vuotnhanh.com/RgVE', filename: 'supQ.exe' },
         zynova: { url: 'https://vuotnhanh.com/J7fV', filename: 'Zynova.exe' },
         saiko: { url: 'https://vuotnhanh.com/Dsaw', filename: 'Saiko.exe' },
         vortex: { url: 'https://vuotnhanh.com/9eA7', filename: 'Vortex.exe' },
