@@ -59,7 +59,7 @@
         Athena: { url: 'https://vuotnhanh.com/J7N1' },
         rosemary: { url: 'https://vuotnhanh.com/8dhk' },
         fluxus: { url: 'https://vuotnhanh.com/JUnK' },
-        bytebreaker: { url: 'https://vuotnhanh.com/6n57' },
+        bytebreaker: { url: 'https://vuotnhanh.com/r61J' },
         arctic: { url: 'https://vuotnhanh.com/lHXv' },
         silicate: { url: 'https://vuotnhanh.com/KqzX' },
         worldclient: { url: 'https://vuotnhanh.com/xaAE', filename: 'World-Client.exe' },
