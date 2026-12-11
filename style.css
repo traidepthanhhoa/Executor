@@ -1,13 +1,8 @@
 /* ==========================================================
    PHUC03 EXECUTOR HUB - STYLE
-   Phong cách: CHRISTMAS EDITION 🎄 (đỏ / xanh thông / vàng / tuyết)
-   Có Dark mode (đêm Noel) + Light mode (ngày tuyết).
-   Giữ nguyên toàn bộ class -> khớp index.html và script.js hiện tại.
-   Hiệu ứng tuyết rơi, đèn Noel, tuyết phủ card... đều làm bằng CSS thuần
-   (không cần sửa HTML/JS).
+   Phong cách: Dark cyberpunk (cyan / purple / pink) + Light mode
+   Class khớp với index.html và script.js hiện tại.
    ========================================================== */
-
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap');
 
 /* ==========================================
    1. RESET & BIẾN MÀU
@@ -17,50 +12,36 @@
 }
 
 :root {
-    --bg: #07140f;
-    --bg-2: #0c1f17;
-    --card: #0f241b;
-    --card-hover: #14301f;
-    --text: #fdf6ec;
-    --muted: #a8c0b2;
-    /* Tên biến giữ nguyên để khỏi sửa chỗ khác:
-       --cyan = xanh thông | --purple = xanh băng | --pink = đỏ Noel */
-    --cyan: #34d27b;
-    --pink: #ff4d5e;
-    --purple: #7cc8ff;
+    --bg: #050510;
+    --bg-2: #0a0a1a;
+    --card: #0e0e1f;
+    --card-hover: #131328;
+    --text: #e8e8f0;
+    --muted: #8b8ba8;
+    --cyan: #05d9e8;
+    --pink: #ff2a6d;
+    --purple: #a855f7;
     --green: #22c55e;
-    --gold: #ffd24a;
-    --border: rgba(255, 214, 120, 0.2);
-    --snow: #ffffff;
-    --flake-rgb: 255, 255, 255;
-    --cord: #3b7a54;
-    --red-deep: #b3122a;
-    --green-deep: #137a43;
-    --grad-red: linear-gradient(135deg, #ff4d5e, #c1121f);
-    --grad-green: linear-gradient(135deg, #34d27b, #137a43);
-    --grad-candy: linear-gradient(135deg, #ff4d5e 0%, #c1121f 45%, #137a43 55%, #34d27b 100%);
-    --font-main: 'Fredoka', 'Inter', system-ui, sans-serif;
+    --gold: #fbbf24;
+    --border: rgba(5, 217, 232, 0.15);
+    --font-main: 'Inter', system-ui, sans-serif;
     --font-code: 'JetBrains Mono', monospace;
-    --font-cyber: 'Fredoka', 'Orbitron', sans-serif;
-    --font-xmas: 'Mountains of Christmas', 'Fredoka', cursive;
+    --font-cyber: 'Orbitron', sans-serif;
 }
 
 [data-theme="light"] {
-    --bg: #f3f8f5;
-    --bg-2: #e4efe9;
+    --bg: #f0f4f8;
+    --bg-2: #e2e8f0;
     --card: #ffffff;
-    --card-hover: #fff8f6;
-    --text: #1b2a22;
-    --muted: #5d7366;
-    --cyan: #15803d;
-    --pink: #c81e3a;
-    --purple: #2b7bb9;
+    --card-hover: #f8fafc;
+    --text: #0f172a;
+    --muted: #64748b;
+    --cyan: #0891b2;
+    --pink: #db2777;
+    --purple: #9333ea;
     --green: #16a34a;
-    --gold: #b7791f;
-    --border: rgba(200, 30, 58, 0.18);
-    --snow: #d3e5f5;
-    --flake-rgb: 110, 165, 215;
-    --cord: #3b7a54;
+    --gold: #d97706;
+    --border: rgba(8, 145, 178, 0.2);
 }
 
 html {
@@ -290,7 +271,7 @@ button {
     border-right-color: var(--pink);
     border-radius: 50%;
     animation: spin 1s linear infinite;
-    box-shadow: 0 0 20px rgba(52, 210, 123, 0.4);
+    box-shadow: 0 0 20px rgba(5, 217, 232, 0.4);
 }
 
 @keyframes spin {
@@ -324,7 +305,7 @@ button {
     font-size: 2rem;
     font-weight: 700;
     color: var(--cyan);
-    text-shadow: 0 0 15px rgba(52, 210, 123, 0.6);
+    text-shadow: 0 0 15px rgba(5, 217, 232, 0.6);
 }
 
 .loading-title {
@@ -428,7 +409,7 @@ button {
 .theme-toggle:hover,
 .guide-open-btn:hover {
     border-color: var(--cyan);
-    box-shadow: 0 0 12px rgba(52, 210, 123, 0.3);
+    box-shadow: 0 0 12px rgba(5, 217, 232, 0.3);
 }
 
 /* ==========================================
@@ -467,7 +448,7 @@ button {
 .tab-btn.active {
     background: linear-gradient(135deg, var(--cyan), var(--purple));
     color: #000;
-    box-shadow: 0 0 15px rgba(52, 210, 123, 0.4);
+    box-shadow: 0 0 15px rgba(5, 217, 232, 0.4);
 }
 
 .tab-btn:hover:not(.active) {
@@ -511,7 +492,7 @@ button {
 
 .search-box:focus-within {
     border-color: var(--cyan);
-    box-shadow: 0 0 20px rgba(52, 210, 123, 0.2);
+    box-shadow: 0 0 20px rgba(5, 217, 232, 0.2);
 }
 
 .search-icon {
@@ -594,9 +575,9 @@ button {
     margin: 0 auto 24px;
     padding: 16px 22px;
     border-radius: 14px;
-    border: 1px solid rgba(255, 210, 74, 0.5);
-    background: linear-gradient(90deg, rgba(255, 210, 74, 0.16), rgba(245, 158, 11, 0.04));
-    box-shadow: 0 0 24px rgba(255, 210, 74, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    background: linear-gradient(90deg, rgba(251, 191, 36, 0.16), rgba(245, 158, 11, 0.04));
+    box-shadow: 0 0 24px rgba(251, 191, 36, 0.12);
 }
 
 .premium-banner p {
@@ -617,7 +598,7 @@ button {
 
 .premium-banner-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 0 18px rgba(255, 210, 74, 0.6);
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.6);
 }
 
 /* ==========================================
@@ -666,7 +647,7 @@ button {
 .card:hover {
     background: var(--card-hover);
     transform: translateY(-4px);
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(52, 210, 123, 0.1);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(5, 217, 232, 0.1);
 }
 
 .card:hover::before {
@@ -727,7 +708,7 @@ button {
 
 .card:hover .executor-logo {
     transform: scale(1.08);
-    box-shadow: 0 0 12px rgba(52, 210, 123, 0.4);
+    box-shadow: 0 0 12px rgba(5, 217, 232, 0.4);
 }
 
 /* ==========================================
@@ -753,12 +734,12 @@ button {
 .new-badge {
     color: #000;
     background: linear-gradient(90deg, var(--cyan), #00ff88);
-    box-shadow: 0 0 10px rgba(52, 210, 123, 0.6);
+    box-shadow: 0 0 10px rgba(5, 217, 232, 0.6);
     animation: pulseNew 2s ease-in-out infinite;
 }
 
 @keyframes pulseNew {
-    0%, 100% { box-shadow: 0 0 10px rgba(52, 210, 123, 0.6); }
+    0%, 100% { box-shadow: 0 0 10px rgba(5, 217, 232, 0.6); }
     50%      { box-shadow: 0 0 18px rgba(0, 255, 136, 0.9); }
 }
 
@@ -768,7 +749,7 @@ button {
 }
 
 .pc-icon {
-    background: rgba(124, 200, 255, 0.15);
+    background: rgba(168, 85, 247, 0.15);
     color: var(--purple);
 }
 
@@ -780,7 +761,7 @@ button {
 
 .maintenance-badge {
     display: none;
-    background: rgba(255, 77, 94, 0.15);
+    background: rgba(255, 42, 109, 0.15);
     color: var(--pink);
     font-family: var(--font-code);
 }
@@ -791,7 +772,7 @@ button {
     background: linear-gradient(135deg, var(--purple), #3b82f6);
     color: #fff;
     font-family: var(--font-code);
-    box-shadow: 0 0 10px rgba(124, 200, 255, 0.45);
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.45);
     animation: upcomingPulse 2s ease-in-out infinite;
 }
 
@@ -823,12 +804,12 @@ button {
 
 .btn:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(52, 210, 123, 0.3);
+    box-shadow: 0 8px 20px rgba(5, 217, 232, 0.3);
     filter: brightness(1.1);
 }
 
 .btn-premium:hover:not(:disabled) {
-    box-shadow: 0 8px 20px rgba(255, 210, 74, 0.4);
+    box-shadow: 0 8px 20px rgba(251, 191, 36, 0.4);
 }
 
 .btn:active:not(:disabled) {
@@ -837,7 +818,7 @@ button {
 
 .btn:disabled,
 .btn-maintenance {
-    background: rgba(255, 77, 94, 0.2) !important;
+    background: rgba(255, 42, 109, 0.2) !important;
     color: var(--pink) !important;
     cursor: not-allowed !important;
     opacity: 0.7;
@@ -846,7 +827,7 @@ button {
 /* Nút UPCOMING - độ ưu tiên cao hơn .btn:disabled */
 .btn.btn-upcoming,
 .btn.btn-upcoming:disabled {
-    background: linear-gradient(135deg, rgba(124, 200, 255, 0.25), rgba(59, 130, 246, 0.25)) !important;
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(59, 130, 246, 0.25)) !important;
     color: var(--purple) !important;
     border: 1px dashed var(--purple);
     cursor: not-allowed !important;
@@ -906,7 +887,7 @@ button {
 
 /* Card đang ở trạng thái Upcoming */
 .card.is-upcoming {
-    border-color: rgba(124, 200, 255, 0.45);
+    border-color: rgba(168, 85, 247, 0.45);
 }
 
 .card.is-upcoming .executor-logo {
@@ -919,15 +900,15 @@ button {
 }
 
 .info-premium {
-    border-top-color: rgba(255, 210, 74, 0.4);
+    border-top-color: rgba(251, 191, 36, 0.4);
 }
 
 /* ==========================================
    15. CARD PREMIUM
    ========================================== */
 .card-premium {
-    border: 1.5px solid rgba(255, 210, 74, 0.55);
-    box-shadow: 0 8px 30px rgba(255, 210, 74, 0.08);
+    border: 1.5px solid rgba(251, 191, 36, 0.55);
+    box-shadow: 0 8px 30px rgba(251, 191, 36, 0.08);
 }
 
 .card-premium::before {
@@ -935,7 +916,7 @@ button {
 }
 
 .card-premium:hover {
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(255, 210, 74, 0.2);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(251, 191, 36, 0.2);
 }
 
 .card-premium h2 {
@@ -962,7 +943,7 @@ button {
     align-self: flex-start;
     padding: 4px 10px;
     border-radius: 8px;
-    background: rgba(255, 210, 74, 0.14);
+    background: rgba(251, 191, 36, 0.14);
     color: var(--gold);
     font-weight: 700;
     font-size: 0.8rem;
@@ -1051,7 +1032,7 @@ button {
 }
 
 .icon-btn:hover {
-    background: rgba(255, 77, 94, 0.15);
+    background: rgba(255, 42, 109, 0.15);
     color: var(--pink);
 }
 
@@ -1112,7 +1093,7 @@ button {
     margin-bottom: 20px;
     text-align: center;
     border: 1px solid var(--border);
-    background: linear-gradient(135deg, rgba(52, 210, 123, 0.08), rgba(124, 200, 255, 0.1));
+    background: linear-gradient(135deg, rgba(5, 217, 232, 0.08), rgba(168, 85, 247, 0.1));
 }
 
 .guide-cta p {
@@ -1134,7 +1115,7 @@ button {
 
 .guide-cta-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(124, 200, 255, 0.45);
+    box-shadow: 0 8px 24px rgba(168, 85, 247, 0.45);
 }
 
 /* Tab Mobile / PC trong modal */
@@ -1189,7 +1170,7 @@ button {
     gap: 14px;
     align-items: flex-start;
     padding: 12px;
-    background: rgba(52, 210, 123, 0.04);
+    background: rgba(5, 217, 232, 0.04);
     border-radius: 8px;
     border-left: 2px solid var(--cyan);
 }
@@ -1212,7 +1193,7 @@ button {
 }
 
 .guide-steps code {
-    background: rgba(52, 210, 123, 0.12);
+    background: rgba(5, 217, 232, 0.12);
     color: var(--cyan);
     padding: 1px 6px;
     border-radius: 4px;
@@ -1387,7 +1368,7 @@ body.modal-open .discord-float {
 
 .back-to-top:hover {
     border-color: var(--cyan);
-    box-shadow: 0 0 15px rgba(52, 210, 123, 0.4);
+    box-shadow: 0 0 15px rgba(5, 217, 232, 0.4);
 }
 
 .back-to-top svg {
@@ -1539,662 +1520,6 @@ footer {
         right: 12px;
         background: rgba(0, 0, 0, 0.6);
     }
-}
-
-/* ==========================================================
-   23. 🎄 CHRISTMAS LAYER
-   ========================================================== */
-
-/* ---- 23.1 Nền đêm Noel + chọn text + thanh cuộn ---- */
-body {
-    background:
-        radial-gradient(1.5px 1.5px at 6% 14%,  rgba(255, 255, 255, 0.75), transparent),
-        radial-gradient(1px   1px   at 14% 38%, rgba(255, 255, 255, 0.55), transparent),
-        radial-gradient(2px   2px   at 27% 9%,  rgba(255, 240, 190, 0.80), transparent),
-        radial-gradient(1px   1px   at 38% 28%, rgba(255, 255, 255, 0.50), transparent),
-        radial-gradient(1.5px 1.5px at 52% 16%, rgba(255, 255, 255, 0.70), transparent),
-        radial-gradient(1px   1px   at 63% 42%, rgba(255, 255, 255, 0.50), transparent),
-        radial-gradient(2px   2px   at 76% 11%, rgba(255, 240, 190, 0.80), transparent),
-        radial-gradient(1px   1px   at 88% 31%, rgba(255, 255, 255, 0.55), transparent),
-        radial-gradient(1.5px 1.5px at 94% 52%, rgba(255, 255, 255, 0.65), transparent),
-        radial-gradient(1px   1px   at 20% 64%, rgba(255, 255, 255, 0.45), transparent),
-        radial-gradient(1px   1px   at 71% 72%, rgba(255, 255, 255, 0.45), transparent),
-        radial-gradient(ellipse 60% 45% at 12% -8%, rgba(255, 77, 94, 0.20), transparent 70%),
-        radial-gradient(ellipse 60% 45% at 92% -5%, rgba(52, 210, 123, 0.18), transparent 70%),
-        radial-gradient(ellipse 70% 40% at 50% 115%, rgba(255, 210, 74, 0.10), transparent 70%),
-        var(--bg);
-    background-attachment: fixed;
-}
-
-[data-theme="light"] body {
-    background:
-        radial-gradient(ellipse 60% 45% at 12% -8%, rgba(200, 30, 58, 0.10), transparent 70%),
-        radial-gradient(ellipse 60% 45% at 92% -5%, rgba(21, 128, 61, 0.12), transparent 70%),
-        linear-gradient(180deg, #f8fcff 0%, var(--bg) 60%);
-    background-attachment: fixed;
-}
-
-::selection {
-    background: var(--pink);
-    color: #fff;
-}
-
-html {
-    scrollbar-color: #c1121f #0c1f17;
-}
-
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: var(--bg-2); }
-::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    border: 2px solid var(--bg-2);
-    background: repeating-linear-gradient(45deg, #ff4d5e 0 8px, #ffffff 8px 16px);
-}
-
-/* ---- 23.2 Tuyết rơi (2 lớp, dùng transform nên rất mượt) ---- */
-body::before,
-body::after {
-    content: "";
-    position: fixed;
-    z-index: 9998;
-    pointer-events: none;
-    will-change: transform;
-}
-
-/* Lớp gần: hạt to, rơi nhanh, gió thổi sang phải */
-body::before {
-    top: -660px;
-    left: -220px;
-    width: calc(100% + 220px);
-    height: calc(100% + 660px);
-    background-image:
-        radial-gradient(2.5px 2.5px at 20px 40px,  rgba(var(--flake-rgb), 0.95) 50%, transparent 100%),
-        radial-gradient(3px   3px   at 110px 90px, rgba(var(--flake-rgb), 0.90) 50%, transparent 100%),
-        radial-gradient(2px   2px   at 180px 150px, rgba(var(--flake-rgb), 0.85) 50%, transparent 100%),
-        radial-gradient(5px   5px   at 70px 230px, rgba(var(--flake-rgb), 0.95) 20%, rgba(var(--flake-rgb), 0.25) 55%, transparent 100%),
-        radial-gradient(2px   2px   at 150px 300px, rgba(var(--flake-rgb), 0.90) 50%, transparent 100%),
-        radial-gradient(3px   3px   at 30px 380px, rgba(var(--flake-rgb), 0.90) 50%, transparent 100%),
-        radial-gradient(2.5px 2.5px at 200px 450px, rgba(var(--flake-rgb), 0.85) 50%, transparent 100%),
-        radial-gradient(4.5px 4.5px at 120px 500px, rgba(var(--flake-rgb), 0.95) 20%, rgba(var(--flake-rgb), 0.25) 55%, transparent 100%),
-        radial-gradient(2px   2px   at 90px 560px, rgba(var(--flake-rgb), 0.90) 50%, transparent 100%),
-        radial-gradient(3px   3px   at 10px 630px, rgba(var(--flake-rgb), 0.85) 50%, transparent 100%);
-    background-size: 220px 660px;
-    animation: xmasSnowNear 16s linear infinite;
-}
-
-/* Lớp xa: hạt nhỏ, rơi chậm, gió ngược chiều (tạo chiều sâu) */
-body::after {
-    top: -480px;
-    left: 0;
-    width: calc(100% + 160px);
-    height: calc(100% + 480px);
-    opacity: 0.75;
-    background-image:
-        radial-gradient(1.5px 1.5px at 15px 25px,  rgba(var(--flake-rgb), 0.9) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 100px 70px, rgba(var(--flake-rgb), 0.9) 50%, transparent 100%),
-        radial-gradient(2px   2px   at 50px 140px, rgba(var(--flake-rgb), 0.9) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 140px 200px, rgba(var(--flake-rgb), 0.9) 50%, transparent 100%),
-        radial-gradient(2px   2px   at 80px 270px, rgba(var(--flake-rgb), 0.9) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 20px 340px, rgba(var(--flake-rgb), 0.9) 50%, transparent 100%),
-        radial-gradient(2px   2px   at 125px 400px, rgba(var(--flake-rgb), 0.9) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 60px 450px, rgba(var(--flake-rgb), 0.9) 50%, transparent 100%);
-    background-size: 160px 480px;
-    animation: xmasSnowFar 26s linear infinite;
-}
-
-@keyframes xmasSnowNear {
-    from { transform: translate3d(0, 0, 0); }
-    to   { transform: translate3d(220px, 660px, 0); }
-}
-
-@keyframes xmasSnowFar {
-    from { transform: translate3d(0, 0, 0); }
-    to   { transform: translate3d(-160px, 480px, 0); }
-}
-
-/* ---- 23.3 Header: dây đèn Noel nhấp nháy + tiêu đề lung linh ---- */
-.site-header {
-    padding-top: 70px;
-    background: radial-gradient(ellipse 60% 70% at 50% 0%, rgba(255, 210, 74, 0.10), transparent 70%);
-}
-
-.site-header::before,
-.site-header::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: 100vw;
-    margin-left: -50vw;
-    height: 42px;
-    pointer-events: none;
-    background-repeat: repeat-x;
-    background-size: 160px 42px;
-}
-
-/* ::before = dây + đầu đèn + bóng đỏ & xanh */
-.site-header::before {
-    background-image:
-        radial-gradient(circle at 20px 18px,  #ff4d5e 0 5px, rgba(255, 77, 94, 0.55) 6px, transparent 17px),
-        radial-gradient(circle at 100px 23px, #34d27b 0 5px, rgba(52, 210, 123, 0.55) 6px, transparent 17px),
-        radial-gradient(circle at 20px 11px,  #2a2a2a 0 2.6px, transparent 3.2px),
-        radial-gradient(circle at 60px 16px,  #2a2a2a 0 2.6px, transparent 3.2px),
-        radial-gradient(circle at 100px 16px, #2a2a2a 0 2.6px, transparent 3.2px),
-        radial-gradient(circle at 140px 11px, #2a2a2a 0 2.6px, transparent 3.2px),
-        radial-gradient(ellipse 80px 16px at 80px 0, transparent calc(100% - 2px), var(--cord) calc(100% - 2px), var(--cord) 100%, transparent 100%);
-    will-change: opacity;
-    animation: xmasBlinkA 2.2s ease-in-out infinite;
-}
-
-/* ::after = bóng vàng & xanh băng, nhấp nháy lệch pha */
-.site-header::after {
-    background-image:
-        radial-gradient(circle at 60px 23px,  #ffd24a 0 5px, rgba(255, 210, 74, 0.55) 6px, transparent 17px),
-        radial-gradient(circle at 140px 18px, #7cc8ff 0 5px, rgba(124, 200, 255, 0.55) 6px, transparent 17px);
-    will-change: opacity;
-    animation: xmasBlinkB 2.2s ease-in-out infinite;
-}
-
-@keyframes xmasBlinkA {
-    0%, 100% { opacity: 1; }
-    50%      { opacity: 0.5; }
-}
-
-@keyframes xmasBlinkB {
-    0%, 100% { opacity: 0.5; }
-    50%      { opacity: 1; }
-}
-
-.site-header h1 {
-    font-family: var(--font-xmas);
-    font-size: clamp(2.4rem, 6vw, 4.2rem);
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    line-height: 1.15;
-    background: linear-gradient(90deg, #ff6b7a, #ffd86b, #5be39a, #ffd86b, #ff6b7a);
-    background-size: 250% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: xmasShimmer 9s linear infinite;
-}
-
-/* Thanh kẹo mía dưới tiêu đề */
-.site-header h1::after {
-    content: "";
-    display: block;
-    width: 130px;
-    height: 6px;
-    margin: 14px auto 0;
-    border-radius: 999px;
-    background: repeating-linear-gradient(45deg, #ff4d5e 0 8px, #ffffff 8px 16px);
-    box-shadow: 0 0 14px rgba(255, 77, 94, 0.55);
-}
-
-@keyframes xmasShimmer {
-    to { background-position: -250% 0; }
-}
-
-
-/* ---- 23.4 Tab, nút bấm: đỏ - xanh kẹo Noel ---- */
-.tab-bar {
-    border-color: rgba(255, 210, 74, 0.35);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 77, 94, 0.08) inset;
-}
-
-.tab-btn.active,
-.btn-ok,
-.cookie-accept {
-    background: var(--grad-candy);
-    color: #fff;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-}
-
-.tab-btn.active {
-    box-shadow: 0 0 18px rgba(255, 77, 94, 0.45);
-}
-
-.step-num {
-    background: var(--grad-candy);
-    color: #fff;
-}
-
-.guide-cta-btn {
-    background: linear-gradient(135deg, #ff4d5e, #c1121f 50%, #137a43) !important;
-    color: #fff !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-}
-
-.guide-cta-btn:hover {
-    box-shadow: 0 8px 26px rgba(255, 77, 94, 0.5);
-}
-
-.btn-mobile { background: var(--grad-green); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
-.btn-pc     { background: var(--grad-red);   color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
-
-.btn-mobile:hover:not(:disabled) { box-shadow: 0 8px 22px rgba(52, 210, 123, 0.45); }
-.btn-pc:hover:not(:disabled)     { box-shadow: 0 8px 22px rgba(255, 77, 94, 0.5); }
-
-.btn:disabled,
-.btn-maintenance {
-    text-shadow: none;
-}
-
-/* ---- 23.5 Card: tuyết phủ trên đầu + viền xanh-vàng-đỏ ---- */
-#grid-pc .card { border-left-color: var(--pink); }
-
-.pc-icon {
-    background: rgba(255, 77, 94, 0.15);
-    color: var(--pink);
-}
-
-.card::before {
-    background: linear-gradient(135deg, var(--cyan), #ffd24a, var(--pink));
-}
-
-.card::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 15px;
-    pointer-events: none;
-    opacity: 0.95;
-    background:
-        radial-gradient(circle at 12px 0, var(--snow) 0 10px, transparent 10.5px) 0 0 / 38px 15px repeat-x,
-        radial-gradient(circle at 31px 0, var(--snow) 0 7px,  transparent 7.5px)  0 0 / 38px 15px repeat-x,
-        linear-gradient(var(--snow), var(--snow)) 0 0 / 100% 4px no-repeat;
-}
-
-.card:hover {
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(255, 77, 94, 0.14), 0 0 40px rgba(52, 210, 123, 0.10);
-}
-
-.card:hover .executor-logo {
-    box-shadow: 0 0 14px rgba(255, 210, 74, 0.55);
-}
-
-.premium-ribbon { z-index: 2; }
-
-.card-premium {
-    box-shadow: 0 8px 30px rgba(255, 210, 74, 0.12);
-}
-
-/* ---- 23.6 Thanh phụ: toast, search, popup... ---- */
-.toast {
-    border: 1px solid rgba(255, 210, 74, 0.25);
-    border-left-width: 4px;
-}
-
-.search-box:focus-within {
-    border-color: var(--gold);
-    box-shadow: 0 0 22px rgba(255, 210, 74, 0.25);
-}
-
-.theme-toggle:hover,
-.guide-open-btn:hover {
-    border-color: var(--gold);
-    box-shadow: 0 0 14px rgba(255, 210, 74, 0.35);
-}
-
-.top-progress-fill {
-    background: repeating-linear-gradient(45deg, #ff4d5e 0 10px, #ffffff 10px 20px, #34d27b 20px 30px, #ffffff 30px 40px);
-    box-shadow: 0 0 10px rgba(255, 77, 94, 0.8);
-}
-
-.reading-progress-fill {
-    background: linear-gradient(90deg, #34d27b, #ffd24a, #ff4d5e);
-}
-
-.back-to-top:hover {
-    border-color: var(--gold);
-    box-shadow: 0 0 16px rgba(255, 210, 74, 0.5);
-}
-
-/* ---- 23.7 Modal: sọc kẹo mía trên đầu ---- */
-.modal {
-    position: relative;
-    overflow: hidden;
-    border-color: rgba(255, 210, 74, 0.3);
-}
-
-.modal {
-    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
-}
-
-.modal::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 5px;
-    z-index: 2;
-    background: repeating-linear-gradient(45deg, #ff4d5e 0 10px, #ffffff 10px 20px, #34d27b 20px 30px, #ffffff 30px 40px);
-}
-
-.modal-icon { color: var(--pink); }
-
-.guide-tab.active { color: var(--pink); }
-
-/* ---- 23.8 Footer: đồi tuyết + dàn emoji Noel ---- */
-footer {
-    position: relative;
-    border-top: none;
-    margin-top: 70px;
-    padding-top: 56px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 60%);
-}
-
-footer::before {
-    content: "";
-    position: absolute;
-    top: -1px;
-    left: 0;
-    right: 0;
-    height: 28px;
-    pointer-events: none;
-    opacity: 0.95;
-    background:
-        radial-gradient(circle at 18px 0, var(--snow) 0 15px, transparent 15.5px) 0 0 / 44px 28px repeat-x,
-        radial-gradient(circle at 40px 0, var(--snow) 0 10px, transparent 10.5px) 0 0 / 44px 28px repeat-x,
-        linear-gradient(var(--snow), var(--snow)) 0 0 / 100% 5px no-repeat;
-}
-
-
-.footer-links button:hover { color: var(--gold); }
-
-/* ---- 23.9 Mobile: nhẹ hơn một chút ---- */
-@media (max-width: 600px) {
-    .site-header { padding-top: 62px; }
-    .site-header::before,
-    .site-header::after { background-size: 120px 42px; }
-}
-
-/* ==========================================================
-   24. ✨ THÊM CHI TIẾT NOEL + LÀM MƯỢT
-   ========================================================== */
-
-/* ---- 24.0 Khi snow.js chạy (tuyết vật lý thật) -> tắt tuyết CSS cũ ---- */
-html.xmas-physics-snow body::before,
-html.xmas-physics-snow body::after {
-    display: none;
-}
-
-/* ---- 24.1 Mượt: chỉ animate transform / opacity / shadow ---- */
-body {
-    animation: xmasBodyIn 0.8s ease both;
-}
-
-@keyframes xmasBodyIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-}
-
-.card {
-    transition:
-        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.4s ease,
-        background-color 0.3s ease,
-        border-color 0.3s ease;
-    animation: xmasCardIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-/* Card hiện lần lượt từng cái (backwards = không đè hiệu ứng hover) */
-.card:nth-child(1)  { animation-delay: 0.04s; }
-.card:nth-child(2)  { animation-delay: 0.08s; }
-.card:nth-child(3)  { animation-delay: 0.12s; }
-.card:nth-child(4)  { animation-delay: 0.16s; }
-.card:nth-child(5)  { animation-delay: 0.20s; }
-.card:nth-child(6)  { animation-delay: 0.24s; }
-.card:nth-child(7)  { animation-delay: 0.28s; }
-.card:nth-child(8)  { animation-delay: 0.32s; }
-.card:nth-child(9)  { animation-delay: 0.36s; }
-.card:nth-child(10) { animation-delay: 0.40s; }
-.card:nth-child(n+11) { animation-delay: 0.44s; }
-
-@keyframes xmasCardIn {
-    from { opacity: 0; transform: translateY(24px) scale(0.97); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.btn,
-.tab-btn,
-.theme-toggle,
-.guide-open-btn,
-.cookie-btn,
-.btn-ok {
-    transition:
-        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.3s ease,
-        background-color 0.25s ease,
-        color 0.25s ease,
-        border-color 0.25s ease,
-        filter 0.25s ease;
-}
-
-.tab-btn:active,
-.theme-toggle:active,
-.guide-open-btn:active {
-    transform: scale(0.96);
-}
-
-/* Viền focus vàng cho bàn phím */
-:focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 3px;
-}
-
-/* ---- 24.2 Nút: ánh sáng quét qua khi hover ---- */
-.btn::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%);
-    transform: translateX(-120%);
-    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.btn:hover:not(:disabled)::after {
-    transform: translateX(120%);
-}
-
-@keyframes xmasSwing {
-    0%, 100% { transform: rotate(-14deg); }
-    50%      { transform: rotate(14deg); }
-}
-
-
-/* ---- 24.5 Loader + banner Premium ---- */
-
-/* ---- 24.6 Nhẹ máy khi dùng điện thoại ---- */
-@media (max-width: 600px) {
-    body::after { display: none; }
-    html::before { width: 190px; height: 70px; top: 90px; }
-    .card { animation-duration: 0.5s; }
-}
-
-/* ==========================================================
-   25. 🎨 CHIỀU SÂU: ĐỒ TRANG TRÍ VẼ RIÊNG (thay emoji)
-   Mọi hình đều là SVG nhúng sẵn: có gradient, bóng đổ, nhiều lớp.
-   Biến --px / --py (-1..1) do snow.js cập nhật theo chuột -> parallax.
-   ========================================================== */
-
-@keyframes xmasHang {
-    0%, 100% { transform: rotate(-3deg); }
-    50%      { transform: rotate(3deg); }
-}
-
-/* ---- 25.1 Bóng Noel treo hai bên tiêu đề (lớp GẦN, parallax mạnh) ---- */
-@media (min-width: 900px) {
-    .site-header p::before,
-    .site-header p::after {
-        content: "";
-        position: absolute;
-        top: 6px;
-        width: 150px;
-        height: 215px;
-        pointer-events: none;
-        background-repeat: no-repeat;
-        background-size: 100% 100%;
-        transform-origin: 50% 0;
-        filter: drop-shadow(0 12px 8px rgba(0, 0, 0, 0.45));
-        will-change: transform;
-        translate: calc(var(--px, 0) * 16px) calc(var(--py, 0) * 8px);
-    }
-
-    .site-header p::before {
-        left: 8px;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 215'%3E%3Cdefs%3E %3CradialGradient id='r' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23ffa3ad'/%3E%3Cstop offset='.35' stop-color='%23ff4d5e'/%3E%3Cstop offset='.75' stop-color='%23b3122a'/%3E%3Cstop offset='1' stop-color='%235e0816'/%3E%3C/radialGradient%3E %3CradialGradient id='g' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23a6f5c6'/%3E%3Cstop offset='.35' stop-color='%2334d27b'/%3E%3Cstop offset='.75' stop-color='%230e6b3a'/%3E%3Cstop offset='1' stop-color='%23063a1f'/%3E%3C/radialGradient%3E %3CradialGradient id='y' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23fff6bd'/%3E%3Cstop offset='.35' stop-color='%23ffd24a'/%3E%3Cstop offset='.75' stop-color='%23b8860b'/%3E%3Cstop offset='1' stop-color='%236b4c06'/%3E%3C/radialGradient%3E %3ClinearGradient id='c' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a77b12'/%3E%3Cstop offset='.4' stop-color='%23fff0a0'/%3E%3Cstop offset='1' stop-color='%238a6208'/%3E%3C/linearGradient%3E %3CradialGradient id='w'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E %3Cline x1='28' y1='0' x2='28' y2='76' stroke='%23ffd980' stroke-opacity='.85' stroke-width='1.6'/%3E %3Ccircle cx='28' cy='77' r='3.2' fill='none' stroke='url(%23c)' stroke-width='1.6'/%3E %3Crect x='22' y='79' width='12' height='8' rx='2' fill='url(%23c)'/%3E %3CclipPath id='k0'%3E%3Ccircle cx='28' cy='112' r='26'/%3E%3C/clipPath%3E %3Ccircle cx='28' cy='112' r='26' fill='url(%23r)'/%3E %3Cg clip-path='url(%23k0)'%3E %3Crect x='2' y='108.88' width='52' height='6.24' fill='%23fff' fill-opacity='.30'/%3E %3Ccircle cx='15.0' cy='121.1' r='1.8200000000000003' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='30.6' cy='125.0' r='1.8200000000000003' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='41.0' cy='119.8' r='1.8200000000000003' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='37.1' cy='126.3' r='14.3' fill='url(%23w)'/%3E %3C/g%3E %3Cellipse cx='18.119999999999997' cy='100.3' rx='7.8' ry='4.16' transform='rotate(-35 18.119999999999997 100.3)' fill='%23fff' fill-opacity='.88'/%3E %3Cline x1='78' y1='0' x2='78' y2='128' stroke='%23ffd980' stroke-opacity='.85' stroke-width='1.6'/%3E %3Ccircle cx='78' cy='129' r='3.2' fill='none' stroke='url(%23c)' stroke-width='1.6'/%3E %3Crect x='72' y='131' width='12' height='8' rx='2' fill='url(%23c)'/%3E %3CclipPath id='k1'%3E%3Ccircle cx='78' cy='168' r='30'/%3E%3C/clipPath%3E %3Ccircle cx='78' cy='168' r='30' fill='url(%23y)'/%3E %3Cg clip-path='url(%23k1)'%3E %3Crect x='48' y='164.4' width='60' height='7.199999999999999' fill='%23fff' fill-opacity='.30'/%3E %3Ccircle cx='63.0' cy='178.5' r='2.1' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='81.0' cy='183.0' r='2.1' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='93.0' cy='177.0' r='2.1' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='88.5' cy='184.5' r='16.5' fill='url(%23w)'/%3E %3C/g%3E %3Cellipse cx='66.6' cy='154.5' rx='9.0' ry='4.8' transform='rotate(-35 66.6 154.5)' fill='%23fff' fill-opacity='.88'/%3E %3Cline x1='124' y1='0' x2='124' y2='48' stroke='%23ffd980' stroke-opacity='.85' stroke-width='1.6'/%3E %3Ccircle cx='124' cy='49' r='3.2' fill='none' stroke='url(%23c)' stroke-width='1.6'/%3E %3Crect x='118' y='51' width='12' height='8' rx='2' fill='url(%23c)'/%3E %3CclipPath id='k2'%3E%3Ccircle cx='124' cy='80' r='22'/%3E%3C/clipPath%3E %3Ccircle cx='124' cy='80' r='22' fill='url(%23g)'/%3E %3Cg clip-path='url(%23k2)'%3E %3Crect x='102' y='77.36' width='44' height='5.279999999999999' fill='%23fff' fill-opacity='.30'/%3E %3Ccircle cx='113.0' cy='87.7' r='1.54' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='126.2' cy='91.0' r='1.54' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='135.0' cy='86.6' r='1.54' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='131.7' cy='92.1' r='12.100000000000001' fill='url(%23w)'/%3E %3C/g%3E %3Cellipse cx='115.64' cy='70.1' rx='6.6' ry='3.52' transform='rotate(-35 115.64 70.1)' fill='%23fff' fill-opacity='.88'/%3E %3C/svg%3E");
-        animation: xmasHang 6s ease-in-out infinite;
-    }
-
-    .site-header p::after {
-        right: 8px;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 215'%3E%3Cdefs%3E %3CradialGradient id='r' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23ffa3ad'/%3E%3Cstop offset='.35' stop-color='%23ff4d5e'/%3E%3Cstop offset='.75' stop-color='%23b3122a'/%3E%3Cstop offset='1' stop-color='%235e0816'/%3E%3C/radialGradient%3E %3CradialGradient id='g' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23a6f5c6'/%3E%3Cstop offset='.35' stop-color='%2334d27b'/%3E%3Cstop offset='.75' stop-color='%230e6b3a'/%3E%3Cstop offset='1' stop-color='%23063a1f'/%3E%3C/radialGradient%3E %3CradialGradient id='y' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23fff6bd'/%3E%3Cstop offset='.35' stop-color='%23ffd24a'/%3E%3Cstop offset='.75' stop-color='%23b8860b'/%3E%3Cstop offset='1' stop-color='%236b4c06'/%3E%3C/radialGradient%3E %3ClinearGradient id='c' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a77b12'/%3E%3Cstop offset='.4' stop-color='%23fff0a0'/%3E%3Cstop offset='1' stop-color='%238a6208'/%3E%3C/linearGradient%3E %3CradialGradient id='w'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E %3Cline x1='26' y1='0' x2='26' y2='46' stroke='%23ffd980' stroke-opacity='.85' stroke-width='1.6'/%3E %3Ccircle cx='26' cy='47' r='3.2' fill='none' stroke='url(%23c)' stroke-width='1.6'/%3E %3Crect x='20' y='49' width='12' height='8' rx='2' fill='url(%23c)'/%3E %3CclipPath id='k0'%3E%3Ccircle cx='26' cy='78' r='22'/%3E%3C/clipPath%3E %3Ccircle cx='26' cy='78' r='22' fill='url(%23g)'/%3E %3Cg clip-path='url(%23k0)'%3E %3Crect x='4' y='75.36' width='44' height='5.279999999999999' fill='%23fff' fill-opacity='.30'/%3E %3Ccircle cx='15.0' cy='85.7' r='1.54' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='28.2' cy='89.0' r='1.54' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='37.0' cy='84.6' r='1.54' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='33.7' cy='90.1' r='12.100000000000001' fill='url(%23w)'/%3E %3C/g%3E %3Cellipse cx='17.64' cy='68.1' rx='6.6' ry='3.52' transform='rotate(-35 17.64 68.1)' fill='%23fff' fill-opacity='.88'/%3E %3Cline x1='72' y1='0' x2='72' y2='130' stroke='%23ffd980' stroke-opacity='.85' stroke-width='1.6'/%3E %3Ccircle cx='72' cy='131' r='3.2' fill='none' stroke='url(%23c)' stroke-width='1.6'/%3E %3Crect x='66' y='133' width='12' height='8' rx='2' fill='url(%23c)'/%3E %3CclipPath id='k1'%3E%3Ccircle cx='72' cy='170' r='30'/%3E%3C/clipPath%3E %3Ccircle cx='72' cy='170' r='30' fill='url(%23r)'/%3E %3Cg clip-path='url(%23k1)'%3E %3Crect x='42' y='166.4' width='60' height='7.199999999999999' fill='%23fff' fill-opacity='.30'/%3E %3Ccircle cx='57.0' cy='180.5' r='2.1' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='75.0' cy='185.0' r='2.1' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='87.0' cy='179.0' r='2.1' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='82.5' cy='186.5' r='16.5' fill='url(%23w)'/%3E %3C/g%3E %3Cellipse cx='60.6' cy='156.5' rx='9.0' ry='4.8' transform='rotate(-35 60.6 156.5)' fill='%23fff' fill-opacity='.88'/%3E %3Cline x1='122' y1='0' x2='122' y2='78' stroke='%23ffd980' stroke-opacity='.85' stroke-width='1.6'/%3E %3Ccircle cx='122' cy='79' r='3.2' fill='none' stroke='url(%23c)' stroke-width='1.6'/%3E %3Crect x='116' y='81' width='12' height='8' rx='2' fill='url(%23c)'/%3E %3CclipPath id='k2'%3E%3Ccircle cx='122' cy='114' r='26'/%3E%3C/clipPath%3E %3Ccircle cx='122' cy='114' r='26' fill='url(%23y)'/%3E %3Cg clip-path='url(%23k2)'%3E %3Crect x='96' y='110.88' width='52' height='6.24' fill='%23fff' fill-opacity='.30'/%3E %3Ccircle cx='109.0' cy='123.1' r='1.8200000000000003' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='124.6' cy='127.0' r='1.8200000000000003' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='135.0' cy='121.8' r='1.8200000000000003' fill='%23fff' fill-opacity='.5'/%3E %3Ccircle cx='131.1' cy='128.3' r='14.3' fill='url(%23w)'/%3E %3C/g%3E %3Cellipse cx='112.12' cy='102.3' rx='7.8' ry='4.16' transform='rotate(-35 112.12 102.3)' fill='%23fff' fill-opacity='.88'/%3E %3C/svg%3E");
-        animation: xmasHang 6s ease-in-out -3s infinite;
-    }
-}
-
-/* ---- 25.2 Chuông vàng + holly trên thanh tab ---- */
-.tab-bar::before,
-.tab-bar::after {
-    content: "";
-    position: absolute;
-    top: -22px;
-    width: 34px;
-    height: 42px;
-    pointer-events: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 48'%3E%3Cdefs%3E %3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23b8860b'/%3E%3Cstop offset='.3' stop-color='%23fff0a0'/%3E%3Cstop offset='.55' stop-color='%23ffd24a'/%3E%3Cstop offset='1' stop-color='%238a6208'/%3E%3C/linearGradient%3E%3C/defs%3E %3Cpath d='M20 8C11 8 9 18 9 27C9 33 6 36 4 40L36 40C34 36 31 33 31 27C31 18 29 8 20 8Z' fill='url(%23b)'/%3E %3Cpath d='M4 40L36 40Q36 43.5 33 43.5L7 43.5Q4 43.5 4 40Z' fill='%239c7410'/%3E %3Ccircle cx='20' cy='44.5' r='3.4' fill='url(%23b)'/%3E %3Cpath d='M14.5 15C11.5 21 11.5 27 12.5 32' stroke='%23fff' stroke-opacity='.65' stroke-width='2' fill='none' stroke-linecap='round'/%3E %3Cpath d='M20 8C14 1 5 5 9.5 11C13 13.5 18 11.5 20 8Z' fill='%231f9d55'/%3E %3Cpath d='M20 8C26 1 35 5 30.5 11C27 13.5 22 11.5 20 8Z' fill='%23137a43'/%3E %3Ccircle cx='20' cy='8' r='3.3' fill='%23ff4d5e'/%3E%3Ccircle cx='15.5' cy='10.3' r='2.3' fill='%23e63946'/%3E%3Ccircle cx='24.5' cy='10.3' r='2.3' fill='%23e63946'/%3E %3Ccircle cx='19' cy='7' r='1' fill='%23fff' fill-opacity='.8'/%3E%3C/svg%3E") center / contain no-repeat;
-    transform-origin: 50% 20%;
-    animation: xmasSwing 3.2s ease-in-out infinite;
-    filter: drop-shadow(0 5px 3px rgba(0, 0, 0, 0.45));
-    translate: calc(var(--px, 0) * 6px) calc(var(--py, 0) * 3px);
-}
-
-.tab-bar::before { left: -10px; }
-.tab-bar::after  { right: -10px; animation-delay: -1.6s; }
-
-/* ---- 25.3 Ông già Noel + tuần lộc (hình vẽ, bay mỗi 45 giây) ---- */
-html::before {
-    content: "";
-    position: fixed;
-    top: 120px;
-    left: 0;
-    width: 260px;
-    height: 95px;
-    z-index: 9997;
-    pointer-events: none;
-    opacity: 0;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 110'%3E%3Cdefs%3E %3ClinearGradient id='sl' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ff6b78'/%3E%3Cstop offset='1' stop-color='%23a50f25'/%3E%3C/linearGradient%3E %3ClinearGradient id='br' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23bb7c47'/%3E%3Cstop offset='1' stop-color='%236b4120'/%3E%3C/linearGradient%3E %3ClinearGradient id='gd' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3b0'/%3E%3Cstop offset='.5' stop-color='%23ffd24a'/%3E%3Cstop offset='1' stop-color='%23b8860b'/%3E%3C/linearGradient%3E %3CradialGradient id='ns'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.95'/%3E%3Cstop offset='.25' stop-color='%23ff4d5e'/%3E%3Cstop offset='1' stop-color='%23ff4d5e' stop-opacity='0'/%3E%3C/radialGradient%3E %3Cg id='rd'%3E %3Cpath d='M150 74L143 96M160 76L163 98M186 74L197 95M196 70L212 88' stroke='%235a3519' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E %3Cellipse cx='175' cy='64' rx='27' ry='14' fill='url(%23br)'/%3E %3Cellipse cx='170' cy='60' rx='16' ry='5' fill='%23fff' fill-opacity='.14'/%3E %3Cpath d='M195 56L206 36L218 40L204 62Z' fill='url(%23br)'/%3E %3Cellipse cx='214' cy='36' rx='11' ry='7.5' transform='rotate(18 214 36)' fill='url(%23br)'/%3E %3Cpath d='M204 30L200 12M202 20L194 15M201 15L206 8M210 29L212 11M211 18L219 13' stroke='%23dcb98e' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E %3Ccircle cx='224' cy='40' r='10' fill='url(%23ns)'/%3E%3Ccircle cx='224' cy='40' r='3.4' fill='%23ff3b4d'/%3E %3Cpath d='M149 60Q141 55 144 48Q151 53 151 60Z' fill='%23fff'/%3E %3C/g%3E%3C/defs%3E %3Cpath d='M112 58Q135 50 158 58M215 58Q232 52 246 58' stroke='url(%23gd)' stroke-width='1.6' fill='none'/%3E %3Cuse href='%23rd'/%3E%3Cuse href='%23rd' transform='translate(62 3)'/%3E %3Cpath d='M8 90Q28 104 66 101L114 99Q126 98 122 86' stroke='url(%23gd)' stroke-width='4' fill='none' stroke-linecap='round'/%3E %3Cpath d='M30 99L32 84M90 99L90 84' stroke='url(%23gd)' stroke-width='3' stroke-linecap='round'/%3E %3Cpath d='M44 64Q40 30 62 26Q84 30 78 64Z' fill='url(%23br)'/%3E%3Cpath d='M50 35Q62 41 74 35' stroke='%233e240f' stroke-width='2' fill='none'/%3E %3Crect x='20' y='40' width='24' height='24' rx='2' fill='%2334d27b'/%3E%3Crect x='30' y='40' width='4' height='24' fill='url(%23gd)'/%3E%3Crect x='20' y='49' width='24' height='4' fill='url(%23gd)'/%3E %3Cpath d='M32 40C25 29 19 36 30 40M32 40C39 29 45 36 34 40' stroke='%23ffd24a' stroke-width='2' fill='none'/%3E %3Cpath d='M86 66Q86 44 98 44Q110 44 112 66Z' fill='url(%23sl)'/%3E %3Ccircle cx='99' cy='37' r='9' fill='%23ffd9b5'/%3E%3Cpath d='M90 40Q99 58 108 40Q99 46 90 40Z' fill='%23fff'/%3E %3Cpath d='M89 33Q92 12 112 18Q104 22 107 31Z' fill='url(%23sl)'/%3E%3Crect x='88' y='30' width='20' height='5' rx='2.5' fill='%23fff'/%3E%3Ccircle cx='113' cy='19' r='4.5' fill='%23fff'/%3E %3Cpath d='M12 54Q14 88 42 89L102 89Q124 84 124 60L124 52Q104 66 82 66L34 66Q20 66 12 54Z' fill='url(%23sl)'/%3E %3Cpath d='M12 54Q20 66 34 66L82 66Q104 66 124 52' stroke='url(%23gd)' stroke-width='3' fill='none'/%3E %3Cpath d='M30 79Q70 85 108 77' stroke='%23fff' stroke-opacity='.25' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
-    filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.4));
-    will-change: transform, opacity;
-    animation: xmasFly 45s linear 6s infinite;
-}
-
-@keyframes xmasFly {
-    0%   { transform: translate3d(-25vw, 14px, 0) rotate(3deg);  opacity: 0; }
-    1.5% { opacity: 0.97; }
-    6%   { transform: translate3d(20vw, -28px, 0) rotate(-4deg); }
-    12%  { transform: translate3d(65vw, 14px, 0) rotate(3deg); }
-    17%  { opacity: 0.97; }
-    18%  { transform: translate3d(112vw, -28px, 0) rotate(-4deg); opacity: 0; }
-    100% { transform: translate3d(112vw, -28px, 0); opacity: 0; }
-}
-
-/* ---- 25.4 Bokeh: đèn mờ ở xa phía sau (lớp XA nhất) ---- */
-html::after {
-    content: "";
-    position: fixed;
-    inset: -8%;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.9;
-    background:
-        radial-gradient(circle 80px at 10% 24%, rgba(255, 77, 94, 0.04), rgba(255, 77, 94, 0.10) 70%, rgba(255, 77, 94, 0.20) 88%, transparent 100%),
-        radial-gradient(circle 55px at 24% 68%, rgba(255, 210, 74, 0.04), rgba(255, 210, 74, 0.10) 70%, rgba(255, 210, 74, 0.20) 88%, transparent 100%),
-        radial-gradient(circle 100px at 38% 14%, rgba(52, 210, 123, 0.04), rgba(52, 210, 123, 0.09) 70%, rgba(52, 210, 123, 0.18) 88%, transparent 100%),
-        radial-gradient(circle 45px at 52% 82%, rgba(124, 200, 255, 0.04), rgba(124, 200, 255, 0.10) 70%, rgba(124, 200, 255, 0.20) 88%, transparent 100%),
-        radial-gradient(circle 90px at 66% 40%, rgba(255, 77, 94, 0.04), rgba(255, 77, 94, 0.09) 70%, rgba(255, 77, 94, 0.18) 88%, transparent 100%),
-        radial-gradient(circle 60px at 80% 76%, rgba(255, 210, 74, 0.04), rgba(255, 210, 74, 0.10) 70%, rgba(255, 210, 74, 0.20) 88%, transparent 100%),
-        radial-gradient(circle 110px at 92% 18%, rgba(52, 210, 123, 0.04), rgba(52, 210, 123, 0.09) 70%, rgba(52, 210, 123, 0.18) 88%, transparent 100%),
-        radial-gradient(circle 40px at 88% 56%, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.08) 70%, rgba(255, 255, 255, 0.16) 88%, transparent 100%);
-    will-change: transform;
-    animation: xmasBokeh 40s ease-in-out infinite alternate;
-}
-
-@keyframes xmasBokeh {
-    from { transform: translate3d(-1.5%, 1%, 0) scale(1); }
-    to   { transform: translate3d(1.5%, -2%, 0) scale(1.06); }
-}
-
-html[data-theme="light"]::after,
-html:has([data-theme="light"])::after {
-    opacity: 0.4;
-}
-
-/* ---- 25.5 Rừng thông 3 lớp ở chân trang (xa -> gần) ---- */
-footer {
-    padding-bottom: 140px;
-}
-
-footer::after {
-    content: "";
-    position: absolute;
-    left: -24px;
-    right: -24px;
-    bottom: 0;
-    height: 140px;
-    z-index: -1;
-    pointer-events: none;
-    background:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 130'%3E%3Crect x='34.2' y='116.0' width='7.6' height='14.0' fill='%232e1c0e'/%3E%3Cpolygon points='38.0,30.0 52.9,70.0 23.1,70.0' fill='%2317603c'/%3E%3Cpolygon points='38.0,30.0 52.9,70.0 38.0,70.0' fill='%230a3624' fill-opacity='.55'/%3E%3Cpolygon points='38.0,30.0 45.7,47.0 41.9,44.5 38.0,48.5 34.1,44.5 30.3,47.0' fill='%23fff' fill-opacity='.85'/%3E%3Ccircle cx='30.0' cy='61.4' r='1.9' fill='%23ff4d5e'/%3E%3Ccircle cx='39.3' cy='62.7' r='1.9' fill='%23ffd24a'/%3E%3Ccircle cx='46.6' cy='61.3' r='1.9' fill='%237cc8ff'/%3E%3Cpolygon points='38.0,57.0 58.8,97.0 17.2,97.0' fill='%2317603c'/%3E%3Cpolygon points='38.0,57.0 58.8,97.0 38.0,97.0' fill='%230a3624' fill-opacity='.55'/%3E%3Cpolygon points='38.0,57.0 48.8,74.0 43.4,71.5 38.0,75.5 32.6,71.5 27.2,74.0' fill='%23fff' fill-opacity='.85'/%3E%3Ccircle cx='26.8' cy='87.8' r='1.9' fill='%23ffd24a'/%3E%3Ccircle cx='39.9' cy='89.6' r='1.9' fill='%237cc8ff'/%3E%3Ccircle cx='50.0' cy='87.6' r='1.9' fill='%23ff4d5e'/%3E%3Cpolygon points='38.0,84.0 64.7,124.0 11.3,124.0' fill='%2317603c'/%3E%3Cpolygon points='38.0,84.0 64.7,124.0 38.0,124.0' fill='%230a3624' fill-opacity='.55'/%3E%3Cpolygon points='38.0,84.0 51.9,101.0 44.9,98.5 38.0,102.5 31.1,98.5 24.1,101.0' fill='%23fff' fill-opacity='.85'/%3E%3Ccircle cx='23.6' cy='114.1' r='1.9' fill='%237cc8ff'/%3E%3Ccircle cx='40.4' cy='116.5' r='1.9' fill='%23ff4d5e'/%3E%3Ccircle cx='53.4' cy='113.9' r='1.9' fill='%23ffd24a'/%3E%3Crect x='107.1' y='112.6' width='9.8' height='17.4' fill='%232e1c0e'/%3E%3Cpolygon points='112.0,6.0 131.2,55.6 92.8,55.6' fill='%2317603c'/%3E%3Cpolygon points='112.0,6.0 131.2,55.6 112.0,55.6' fill='%230a3624' fill-opacity='.55'/%3E%3Cpolygon points='112.0,6.0 122.0,27.1 117.0,24.6 112.0,28.6 107.0,24.6 102.0,27.1' fill='%23fff' fill-opacity='.85'/%3E%3Ccircle cx='101.6' cy='44.8' r='1.9' fill='%23ff4d5e'/%3E%3Ccircle cx='113.7' cy='46.6' r='1.9' fill='%23ffd24a'/%3E%3Ccircle cx='123.1' cy='44.7' r='1.9' fill='%237cc8ff'/%3E%3Cpolygon points='112.0,39.5 138.9,89.1 85.0,89.1' fill='%2317603c'/%3E%3Cpolygon points='112.0,39.5 138.9,89.1 112.0,89.1' fill='%230a3624' fill-opacity='.55'/%3E%3Cpolygon points='112.0,39.5 126.0,60.6 119.0,58.1 112.0,62.1 105.0,58.1 98.0,60.6' fill='%23fff' fill-opacity='.85'/%3E%3Ccircle cx='97.4' cy='77.5' r='1.9' fill='%23ffd24a'/%3E%3Ccircle cx='114.4' cy='79.9' r='1.9' fill='%237cc8ff'/%3E%3Ccircle cx='127.5' cy='77.3' r='1.9' fill='%23ff4d5e'/%3E%3Cpolygon points='112.0,73.0 146.7,122.6 77.3,122.6' fill='%2317603c'/%3E%3Cpolygon points='112.0,73.0 146.7,122.6 112.0,122.6' fill='%230a3624' fill-opacity='.55'/%3E%3Cpolygon points='112.0,73.0 130.0,94.0 121.0,91.5 112.0,95.5 103.0,91.5 94.0,94.0' fill='%23fff' fill-opacity='.85'/%3E%3Ccircle cx='93.3' cy='110.1' r='1.9' fill='%237cc8ff'/%3E%3Ccircle cx='115.1' cy='113.3' r='1.9' fill='%23ff4d5e'/%3E%3Ccircle cx='132.0' cy='109.9' r='1.9' fill='%23ffd24a'/%3E%3Crect x='196.4' y='117.1' width='7.3' height='12.9' fill='%232e1c0e'/%3E%3Cpolygon points='200.0,38.0 214.3,74.8 185.7,74.8' fill='%2317603c'/%3E%3Cpolygon points='200.0,38.0 214.3,74.8 200.0,74.8' fill='%230a3624' fill-opacity='.55'/%3E%3Cpolygon points='200.0,38.0 207.4,53.6 203.7,51.1 200.0,55.1 196.3,51.1 192.6,53.6' fill='%23fff' fill-opacity='.85'/%3E%3Ccircle cx='192.3' cy='66.8' r='1.9' fill='%23ff4d5e'/%3E%3Ccircle cx='201.3' cy='68.1' r='1.9' fill='%23ffd24a'/%3E%3Ccircle cx='208.2' cy='66.7' r='1.9' fill='%237cc8ff'/%3E%3Cpolygon points='200.0,62.8 220.0,99.6 180.0,99.6' fill='%2317603c'/%3E%3Cpolygon points='200.0,62.8 220.0,99.6 200.0,99.6' fill='%230a3624' fill-opacity='.55'/%3E%3Cpolygon points='200.0,62.8 210.4,78.5 205.2,76.0 200.0,80.0 194.8,76.0 189.6,78.5' fill='%23fff' fill-opacity='.85'/%3E%3Ccircle cx='189.2' cy='91.0' r='1.9' fill='%23ffd24a'/%3E%3Ccircle cx='201.8' cy='92.8' r='1.9' fill='%237cc8ff'/%3E%3Ccircle cx='211.5' cy='90.9' r='1.9' fill='%23ff4d5e'/%3E%3Cpolygon points='200.0,87.7 225.7,124.5 174.3,124.5' fill='%2317603c'/%3E%3Cpolygon points='200.0,87.7 225.7,124.5 200.0,124.5' fill='%230a3624' fill-opacity='.55'/%3E%3Cpolygon points='200.0,87.7 213.4,103.3 206.7,100.8 200.0,104.8 193.3,100.8 186.6,103.3' fill='%23fff' fill-opacity='.85'/%3E%3Ccircle cx='186.1' cy='115.3' r='1.9' fill='%237cc8ff'/%3E%3Ccircle cx='202.3' cy='117.6' r='1.9' fill='%23ff4d5e'/%3E%3Ccircle cx='214.8' cy='115.1' r='1.9' fill='%23ffd24a'/%3E%3Crect x='258.9' y='118.8' width='6.2' height='11.2' fill='%232e1c0e'/%3E%3Cpolygon points='262.0,50.0 274.1,82.0 249.9,82.0' fill='%2317603c'/%3E%3Cpolygon points='262.0,50.0 274.1,82.0 262.0,82.0' fill='%230a3624' fill-opacity='.55'/%3E%3Cpolygon points='262.0,50.0 268.3,63.6 265.1,61.1 262.0,65.1 258.9,61.1 255.7,63.6' fill='%23fff' fill-opacity='.85'/%3E%3Ccircle cx='255.5' cy='75.1' r='1.9' fill='%23ff4d5e'/%3E%3Ccircle cx='263.1' cy='76.2' r='1.9' fill='%23ffd24a'/%3E%3Ccircle cx='269.0' cy='75.0' r='1.9' fill='%237cc8ff'/%3E%3Cpolygon points='262.0,71.6 278.9,103.6 245.1,103.6' fill='%2317603c'/%3E%3Cpolygon points='262.0,71.6 278.9,103.6 262.0,103.6' fill='%230a3624' fill-opacity='.55'/%3E%3Cpolygon points='262.0,71.6 270.8,85.2 266.4,82.7 262.0,86.7 257.6,82.7 253.2,85.2' fill='%23fff' fill-opacity='.85'/%3E%3Ccircle cx='252.9' cy='96.2' r='1.9' fill='%23ffd24a'/%3E%3Ccircle cx='263.5' cy='97.7' r='1.9' fill='%237cc8ff'/%3E%3Ccircle cx='271.8' cy='96.0' r='1.9' fill='%23ff4d5e'/%3E%3Cpolygon points='262.0,93.2 283.8,125.2 240.2,125.2' fill='%2317603c'/%3E%3Cpolygon points='262.0,93.2 283.8,125.2 262.0,125.2' fill='%230a3624' fill-opacity='.55'/%3E%3Cpolygon points='262.0,93.2 273.3,106.8 267.7,104.3 262.0,108.3 256.3,104.3 250.7,106.8' fill='%23fff' fill-opacity='.85'/%3E%3Ccircle cx='250.2' cy='117.2' r='1.9' fill='%237cc8ff'/%3E%3Ccircle cx='264.0' cy='119.2' r='1.9' fill='%23ff4d5e'/%3E%3Ccircle cx='274.5' cy='117.1' r='1.9' fill='%23ffd24a'/%3E%3C/svg%3E") 0 100% / 300px 130px repeat-x,
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 100'%3E%3Crect x='26.9' y='90.2' width='6.2' height='9.8' fill='%232e1c0e'/%3E%3Cpolygon points='30.0,30.0 42.1,58.0 17.9,58.0' fill='%2310432c'/%3E%3Cpolygon points='30.0,30.0 42.1,58.0 30.0,58.0' fill='%23082a1b' fill-opacity='.55'/%3E%3Cpolygon points='30.0,30.0 36.3,41.9 33.1,39.4 30.0,43.4 26.9,39.4 23.7,41.9' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='30.0,48.9 46.9,76.9 13.1,76.9' fill='%2310432c'/%3E%3Cpolygon points='30.0,48.9 46.9,76.9 30.0,76.9' fill='%23082a1b' fill-opacity='.55'/%3E%3Cpolygon points='30.0,48.9 38.8,60.8 34.4,58.3 30.0,62.3 25.6,58.3 21.2,60.8' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='30.0,67.8 51.8,95.8 8.2,95.8' fill='%2310432c'/%3E%3Cpolygon points='30.0,67.8 51.8,95.8 30.0,95.8' fill='%23082a1b' fill-opacity='.55'/%3E%3Cpolygon points='30.0,67.8 41.3,79.7 35.7,77.2 30.0,81.2 24.3,77.2 18.7,79.7' fill='%23fff' fill-opacity='.85'/%3E%3Crect x='88.4' y='88.0' width='7.3' height='12.0' fill='%232e1c0e'/%3E%3Cpolygon points='92.0,14.0 106.3,48.4 77.7,48.4' fill='%2310432c'/%3E%3Cpolygon points='92.0,14.0 106.3,48.4 92.0,48.4' fill='%23082a1b' fill-opacity='.55'/%3E%3Cpolygon points='92.0,14.0 99.4,28.6 95.7,26.1 92.0,30.1 88.3,26.1 84.6,28.6' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='92.0,37.2 112.0,71.6 72.0,71.6' fill='%2310432c'/%3E%3Cpolygon points='92.0,37.2 112.0,71.6 92.0,71.6' fill='%23082a1b' fill-opacity='.55'/%3E%3Cpolygon points='92.0,37.2 102.4,51.8 97.2,49.3 92.0,53.3 86.8,49.3 81.6,51.8' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='92.0,60.4 117.7,94.8 66.3,94.8' fill='%2310432c'/%3E%3Cpolygon points='92.0,60.4 117.7,94.8 92.0,94.8' fill='%23082a1b' fill-opacity='.55'/%3E%3Cpolygon points='92.0,60.4 105.4,75.1 98.7,72.6 92.0,76.6 85.3,72.6 78.6,75.1' fill='%23fff' fill-opacity='.85'/%3E%3Crect x='156.8' y='89.6' width='6.4' height='10.4' fill='%232e1c0e'/%3E%3Cpolygon points='160.0,26.0 172.7,55.6 147.3,55.6' fill='%2310432c'/%3E%3Cpolygon points='160.0,26.0 172.7,55.6 160.0,55.6' fill='%23082a1b' fill-opacity='.55'/%3E%3Cpolygon points='160.0,26.0 166.6,38.6 163.3,36.1 160.0,40.1 156.7,36.1 153.4,38.6' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='160.0,46.0 177.7,75.6 142.3,75.6' fill='%2310432c'/%3E%3Cpolygon points='160.0,46.0 177.7,75.6 160.0,75.6' fill='%23082a1b' fill-opacity='.55'/%3E%3Cpolygon points='160.0,46.0 169.2,58.6 164.6,56.1 160.0,60.1 155.4,56.1 150.8,58.6' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='160.0,66.0 182.8,95.6 137.2,95.6' fill='%2310432c'/%3E%3Cpolygon points='160.0,66.0 182.8,95.6 160.0,95.6' fill='%23082a1b' fill-opacity='.55'/%3E%3Cpolygon points='160.0,66.0 171.8,78.5 165.9,76.0 160.0,80.0 154.1,76.0 148.2,78.5' fill='%23fff' fill-opacity='.85'/%3E%3Crect x='209.3' y='91.3' width='5.3' height='8.7' fill='%232e1c0e'/%3E%3Cpolygon points='212.0,38.0 222.4,62.8 201.6,62.8' fill='%2310432c'/%3E%3Cpolygon points='212.0,38.0 222.4,62.8 212.0,62.8' fill='%23082a1b' fill-opacity='.55'/%3E%3Cpolygon points='212.0,38.0 217.4,48.5 214.7,46.0 212.0,50.0 209.3,46.0 206.6,48.5' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='212.0,54.7 226.6,79.5 197.4,79.5' fill='%2310432c'/%3E%3Cpolygon points='212.0,54.7 226.6,79.5 212.0,79.5' fill='%23082a1b' fill-opacity='.55'/%3E%3Cpolygon points='212.0,54.7 219.6,65.3 215.8,62.8 212.0,66.8 208.2,62.8 204.4,65.3' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='212.0,71.5 230.8,96.3 193.2,96.3' fill='%2310432c'/%3E%3Cpolygon points='212.0,71.5 230.8,96.3 212.0,96.3' fill='%23082a1b' fill-opacity='.55'/%3E%3Cpolygon points='212.0,71.5 221.8,82.0 216.9,79.5 212.0,83.5 207.1,79.5 202.2,82.0' fill='%23fff' fill-opacity='.85'/%3E%3C/svg%3E") 70px 100% / 240px 100px repeat-x,
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'%3E%3Crect x='21.6' y='72.4' width='4.8' height='7.6' fill='%232e1c0e'/%3E%3Cpolygon points='24.0,26.0 33.4,47.6 14.6,47.6' fill='%230c3323'/%3E%3Cpolygon points='24.0,26.0 33.4,47.6 24.0,47.6' fill='%23072217' fill-opacity='.55'/%3E%3Cpolygon points='24.0,26.0 28.9,35.2 26.4,32.7 24.0,36.7 21.6,32.7 19.1,35.2' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='24.0,40.6 37.1,62.2 10.9,62.2' fill='%230c3323'/%3E%3Cpolygon points='24.0,40.6 37.1,62.2 24.0,62.2' fill='%23072217' fill-opacity='.55'/%3E%3Cpolygon points='24.0,40.6 30.8,49.8 27.4,47.3 24.0,51.3 20.6,47.3 17.2,49.8' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='24.0,55.2 40.8,76.8 7.2,76.8' fill='%230c3323'/%3E%3Cpolygon points='24.0,55.2 40.8,76.8 24.0,76.8' fill='%23072217' fill-opacity='.55'/%3E%3Cpolygon points='24.0,55.2 32.8,64.3 28.4,61.8 24.0,65.8 19.6,61.8 15.2,64.3' fill='%23fff' fill-opacity='.85'/%3E%3Crect x='73.3' y='71.0' width='5.3' height='9.0' fill='%232e1c0e'/%3E%3Cpolygon points='76.0,16.0 86.5,41.6 65.5,41.6' fill='%230c3323'/%3E%3Cpolygon points='76.0,16.0 86.5,41.6 76.0,41.6' fill='%23072217' fill-opacity='.55'/%3E%3Cpolygon points='76.0,16.0 81.4,26.9 78.7,24.4 76.0,28.4 73.3,24.4 70.6,26.9' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='76.0,33.3 90.6,58.9 61.4,58.9' fill='%230c3323'/%3E%3Cpolygon points='76.0,33.3 90.6,58.9 76.0,58.9' fill='%23072217' fill-opacity='.55'/%3E%3Cpolygon points='76.0,33.3 83.6,44.2 79.8,41.7 76.0,45.7 72.2,41.7 68.4,44.2' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='76.0,50.6 94.8,76.2 57.2,76.2' fill='%230c3323'/%3E%3Cpolygon points='76.0,50.6 94.8,76.2 76.0,76.2' fill='%23072217' fill-opacity='.55'/%3E%3Cpolygon points='76.0,50.6 85.8,61.4 80.9,58.9 76.0,62.9 71.1,58.9 66.2,61.4' fill='%23fff' fill-opacity='.85'/%3E%3Crect x='129.5' y='72.2' width='5.0' height='7.8' fill='%232e1c0e'/%3E%3Cpolygon points='132.0,24.0 141.9,46.4 122.1,46.4' fill='%230c3323'/%3E%3Cpolygon points='132.0,24.0 141.9,46.4 132.0,46.4' fill='%23072217' fill-opacity='.55'/%3E%3Cpolygon points='132.0,24.0 137.1,33.5 134.6,31.0 132.0,35.0 129.4,31.0 126.9,33.5' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='132.0,39.1 145.9,61.5 118.1,61.5' fill='%230c3323'/%3E%3Cpolygon points='132.0,39.1 145.9,61.5 132.0,61.5' fill='%23072217' fill-opacity='.55'/%3E%3Cpolygon points='132.0,39.1 139.2,48.6 135.6,46.1 132.0,50.1 128.4,46.1 124.8,48.6' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='132.0,54.2 149.8,76.6 114.2,76.6' fill='%230c3323'/%3E%3Cpolygon points='132.0,54.2 149.8,76.6 132.0,76.6' fill='%23072217' fill-opacity='.55'/%3E%3Cpolygon points='132.0,54.2 141.3,63.8 136.6,61.3 132.0,65.3 127.4,61.3 122.7,63.8' fill='%23fff' fill-opacity='.85'/%3E%3Crect x='173.9' y='73.3' width='4.2' height='6.7' fill='%232e1c0e'/%3E%3Cpolygon points='176.0,32.0 184.2,51.2 167.8,51.2' fill='%230c3323'/%3E%3Cpolygon points='176.0,32.0 184.2,51.2 176.0,51.2' fill='%23072217' fill-opacity='.55'/%3E%3Cpolygon points='176.0,32.0 180.3,40.2 178.1,37.7 176.0,41.7 173.9,37.7 171.7,40.2' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='176.0,45.0 187.6,64.2 164.4,64.2' fill='%230c3323'/%3E%3Cpolygon points='176.0,45.0 187.6,64.2 176.0,64.2' fill='%23072217' fill-opacity='.55'/%3E%3Cpolygon points='176.0,45.0 182.0,53.1 179.0,50.6 176.0,54.6 173.0,50.6 170.0,53.1' fill='%23fff' fill-opacity='.85'/%3E%3Cpolygon points='176.0,57.9 190.8,77.1 161.2,77.1' fill='%230c3323'/%3E%3Cpolygon points='176.0,57.9 190.8,77.1 176.0,77.1' fill='%23072217' fill-opacity='.55'/%3E%3Cpolygon points='176.0,57.9 183.7,66.1 179.9,63.6 176.0,67.6 172.1,63.6 168.3,66.1' fill='%23fff' fill-opacity='.85'/%3E%3C/svg%3E") 140px 100% / 200px 80px repeat-x;
-    translate: calc(var(--px, 0) * -9px) 0;
-}
-
-/* ---- 25.6 Icon nhỏ: quà, bông tuyết, cây thông ---- */
-.premium-banner p::before {
-    content: "";
-    display: inline-block;
-    width: 1.5em;
-    height: 1.5em;
-    margin-right: 0.45em;
-    vertical-align: -0.35em;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E %3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff7a86'/%3E%3Cstop offset='1' stop-color='%23b3122a'/%3E%3C/linearGradient%3E %3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3b0'/%3E%3Cstop offset='.5' stop-color='%23ffd24a'/%3E%3Cstop offset='1' stop-color='%23b8860b'/%3E%3C/linearGradient%3E%3C/defs%3E %3Crect x='7' y='22' width='34' height='22' rx='2' fill='url(%23r)'/%3E %3Crect x='7' y='22' width='34' height='3.5' fill='%23000' fill-opacity='.2'/%3E %3Crect x='9.5' y='27' width='3' height='15' rx='1.5' fill='%23fff' fill-opacity='.22'/%3E %3Crect x='4' y='14' width='40' height='9' rx='2.5' fill='url(%23r)'/%3E %3Crect x='4' y='14' width='40' height='2.5' rx='1.2' fill='%23fff' fill-opacity='.25'/%3E %3Crect x='21' y='14' width='6' height='30' fill='url(%23g)'/%3E %3Cpath d='M24 14C14 1 5 9 16 14Z' fill='url(%23g)'/%3E%3Cpath d='M24 14C34 1 43 9 32 14Z' fill='url(%23g)'/%3E %3Cpath d='M24 14C16 6 11 9 17 13' stroke='%23b8860b' stroke-width='1' fill='none'/%3E %3Ccircle cx='24' cy='13' r='3' fill='%23ffd24a'/%3E%3C/svg%3E") center / contain no-repeat;
-    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
-}
-
-.loading-title::before,
-.loading-title::after {
-    content: "";
-    display: inline-block;
-    width: 1.2em;
-    height: 1.2em;
-    vertical-align: -0.2em;
-}
-
-.loading-title::before {
-    margin-right: 0.4em;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-24 -24 48 48' fill='none' stroke='%23d6f0ff' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M0 0L0 -20M0 -12L-6 -18M0 -12L6 -18M0 -6L-4 -10M0 -6L4 -10' transform='rotate(0)'/%3E%3Cpath d='M0 0L0 -20M0 -12L-6 -18M0 -12L6 -18M0 -6L-4 -10M0 -6L4 -10' transform='rotate(60)'/%3E%3Cpath d='M0 0L0 -20M0 -12L-6 -18M0 -12L6 -18M0 -6L-4 -10M0 -6L4 -10' transform='rotate(120)'/%3E%3Cpath d='M0 0L0 -20M0 -12L-6 -18M0 -12L6 -18M0 -6L-4 -10M0 -6L4 -10' transform='rotate(180)'/%3E%3Cpath d='M0 0L0 -20M0 -12L-6 -18M0 -12L6 -18M0 -6L-4 -10M0 -6L4 -10' transform='rotate(240)'/%3E%3Cpath d='M0 0L0 -20M0 -12L-6 -18M0 -12L6 -18M0 -6L-4 -10M0 -6L4 -10' transform='rotate(300)'/%3E%3Ccircle r='2.4' fill='%23fff' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat;
-    animation: spin 8s linear infinite;
-}
-
-.loading-title::after {
-    margin-left: 0.4em;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 48'%3E %3Crect x='17' y='41' width='6' height='6' fill='%235a3519'/%3E %3Cpolygon points='20,12 31,26 9,26' fill='%231f9d55'/%3E%3Cpolygon points='20,20 34,36 6,36' fill='%23168046'/%3E%3Cpolygon points='20,28 37,44 3,44' fill='%230f6b3c'/%3E %3Cpolygon points='20,12 31,26 20,26' fill='%23000' fill-opacity='.18'/%3E%3Cpolygon points='20,20 34,36 20,36' fill='%23000' fill-opacity='.18'/%3E%3Cpolygon points='20,28 37,44 20,44' fill='%23000' fill-opacity='.18'/%3E %3Cpolygon points='20.0,1.0 21.8,5.6 26.7,5.8 22.9,8.9 24.1,13.7 20.0,11.0 15.9,13.7 17.1,8.9 13.3,5.8 18.2,5.6' fill='%23ffd24a'/%3E %3Ccircle cx='16' cy='30' r='1.7' fill='%23ff4d5e'/%3E%3Ccircle cx='24' cy='38' r='1.7' fill='%237cc8ff'/%3E%3Ccircle cx='12' cy='40' r='1.7' fill='%23ffd24a'/%3E%3Ccircle cx='22' cy='23' r='1.5' fill='%23ff4d5e'/%3E%3Ccircle cx='28' cy='41' r='1.6' fill='%23ff4d5e'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-/* ---- 25.7 Card nổi khối hơn ---- */
-.card:not(.card-premium) {
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 12px 26px rgba(0, 0, 0, 0.28);
-}
-
-.card:hover {
-    transform: translateY(-7px) scale(1.012);
 }
 
 /* ==========================================
