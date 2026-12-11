@@ -45,7 +45,7 @@
         pv: { url: 'https://vuotnhanh.com/zij1', filename: 'Executor-Velocity.zip' },
         solara: { url: 'https://vuotnhanh.com/RbIl', filename: 'Solara.exe' },
         xeno: { url: 'https://vuotnhanh.com/AJbI', filename: 'Xeno.exe' },
-        umi: { url: 'https://vuotnhanh.com/IN9U', filename: 'Umi.exe' },
+        umi: { url: 'https://vuotnhanh.com/wY75', filename: 'Umi.exe' },
         volcano: { url: 'https://vuotnhanh.com/jI8x', filename: 'Volcano.exe' },
         nam: { url: 'https://vuotnhanh.com/D58T', filename: 'Nam.exe' },
         nexomia: { url: 'https://vuotnhanh.com/Krls', filename: 'Nexomia.exe' },
