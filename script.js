@@ -61,7 +61,7 @@
         fluxus: { url: 'https://vuotnhanh.com/JUnK' },
         bytebreaker: { url: 'https://vuotnhanh.com/r61J' },
         arctic: { url: 'https://vuotnhanh.com/lHXv' },
-        silicate: { url: 'https://vuotnhanh.com/KqzX' },
+        silicate: { url: 'https://vuotnhanh.com/Zvyq' },
         worldclient: { url: 'https://vuotnhanh.com/xaAE', filename: 'World-Client.exe' },
         aevix: { url: 'https://vuotnhanh.com/E0W7', filename: 'Aevix.exe' },
         yuari: { url: 'https://vuotnhanh.com/vy5b', filename: 'Yuari.exe' },
