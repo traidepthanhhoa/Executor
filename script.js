@@ -10,7 +10,7 @@
     // ============================================================
     const MAINTENANCE_MODE = {
         client: false, D32: true, fluxusmobile: false, nx: true, pc: true, px: false, pv: false,
-        solara: false, xeno: false, umi: false, volcano: false, nam: true, nexomia: true,
+        solara: false, xeno: false, umi: false, volcano: false, nam: false, nexomia: false,
         supq: false, zynova: false, saiko: true, vortex: true, yubx: false, codex: false,
         moon: false, DJxHax: false, Athena: false, rosemary: false, fluxus: true, bytebreaker: false,
         arctic: false, silicate: false,
@@ -48,7 +48,7 @@
         umi: { url: 'https://vuotnhanh.com/wY75', filename: 'Umi.exe' },
         volcano: { url: 'https://vuotnhanh.com/jI8x', filename: 'Volcano.exe' },
         nam: { url: 'https://vuotnhanh.com/D58T', filename: 'Nam.exe' },
-        nexomia: { url: 'https://vuotnhanh.com/Krls', filename: 'Nexomia.exe' },
+        nexomia: { url: 'https://vuotnhanh.com/W6kl', filename: 'Nexomia.exe' },
         supq: { url: 'https://vuotnhanh.com/RgVE', filename: 'supQ.exe' },
         zynova: { url: 'https://vuotnhanh.com/J7fV', filename: 'Zynova.exe' },
         saiko: { url: 'https://vuotnhanh.com/Dsaw', filename: 'Saiko.exe' },
