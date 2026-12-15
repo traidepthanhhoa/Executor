@@ -8,10 +8,8 @@
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://kenhmatchat-executor.vercel.app/" />
 
-    <!-- Thay YOUR_GOOGLE_VERIFICATION_KEY bằng mã xác minh từ Google Search Console -->
-    <meta name="google-site-verification" content="google18ef3b1164bdd891.html" />
+    <!-- Xác minh Google: dùng FILE google18ef3b1164bdd891.html đặt ở thư mục gốc (không dùng thẻ meta với tên file). -->
 
-    <!-- Chia sẻ mạng xã hội -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Phuc03 Executor" />
     <meta property="og:title" content="Phuc03 Executor" />
@@ -22,7 +20,6 @@
     <meta name="twitter:description" content="Phuc03 Executor - tổng hợp Executor." />
     <meta name="theme-color" content="#050510" />
 
-    <!-- Áp dụng theme sớm để tránh nháy màn hình -->
     <script>
         (function () {
             try {
@@ -50,9 +47,7 @@
         .about-label{display:block;margin-top:6px;font-size:.9rem;opacity:.8}
         .about-link{display:inline-block;padding:10px 20px;border-radius:999px;border:1px solid currentColor;text-decoration:none;color:inherit;font-weight:700}
         .about-link:hover{opacity:.8}
-        /* Ẩn popup quảng cáo */
         .qc-popup{display:none !important}
-        /* Badge bảo trì: ẩn mặc định, JS bỏ thuộc tính hidden khi cần hiện */
         .maintenance-badge[hidden]{display:none !important}
         .btn[disabled]{opacity:.5;cursor:not-allowed}
     </style>
@@ -71,14 +66,11 @@
 </head>
 <body>
 
-    <!-- ===== THANH TIẾN TRÌNH ===== -->
     <div class="top-progress" aria-hidden="true"><div class="top-progress-fill" id="topProgressFill"></div></div>
     <div class="reading-progress" aria-hidden="true"><div class="reading-progress-fill" id="readingProgressFill"></div></div>
 
-    <!-- ===== TOAST ===== -->
     <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- ===== LOADER ===== -->
     <div id="loader" role="status" aria-live="polite" aria-label="Đang tải trang">
         <div class="loader-container">
             <div class="loader-spinner" aria-hidden="true"></div>
@@ -168,10 +160,10 @@
         </div>
     </div>
 
-    <!-- ===== POPUP QUẢNG CÁO ===== -->
+    <!-- ===== POPUP QUẢNG CÁO (ảnh được gán bằng JS khi cần) ===== -->
     <div class="qc-popup" id="qcNen" aria-hidden="true">
         <div class="qc-popup-inner">
-            <img id="qcAnh" src="" alt="Quảng cáo" />
+            <img id="qcAnh" alt="Quảng cáo" />
             <button id="qcDong" type="button" aria-label="Đóng quảng cáo">✕</button>
         </div>
     </div>
@@ -189,7 +181,6 @@
         </div>
     </header>
 
-    <!-- ===== QUẢNG CÁO (sau header) ===== -->
     <div class="qc-container">
         <script>(function(s){s.dataset.zone='12152021',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
     </div>
@@ -201,16 +192,16 @@
     <!-- ===== TAB BAR ===== -->
     <nav class="tab-bar" role="tablist" aria-label="Chọn nền tảng">
         <button class="tab-btn active" id="tab-mobile-btn" data-tab="mobile" role="tab" aria-selected="true" aria-controls="tab-mobile" type="button">
-            <span aria-hidden="true">📱</span> Mobile <span class="tab-badge" data-count="mobile">0</span>
+            <span aria-hidden="true">📱</span> Mobile <span class="tab-badge" data-count="mobile">2</span>
         </button>
         <button class="tab-btn" id="tab-pc-btn" data-tab="pc" role="tab" aria-selected="false" aria-controls="tab-pc" type="button">
-            <span aria-hidden="true">💻</span> PC <span class="tab-badge" data-count="pc">0</span>
+            <span aria-hidden="true">💻</span> PC <span class="tab-badge" data-count="pc">33</span>
         </button>
         <button class="tab-btn" id="tab-external-btn" data-tab="external" role="tab" aria-selected="false" aria-controls="tab-external" type="button">
-            <span aria-hidden="true">🧩</span> External <span class="tab-badge" data-count="external">0</span>
+            <span aria-hidden="true">🧩</span> External <span class="tab-badge" data-count="external">7</span>
         </button>
         <button class="tab-btn" id="tab-premium-btn" data-tab="premium" role="tab" aria-selected="false" aria-controls="tab-premium" type="button">
-            <span aria-hidden="true">👑</span> Premium <span class="tab-badge" data-count="premium">0</span>
+            <span aria-hidden="true">👑</span> Premium <span class="tab-badge" data-count="premium">6</span>
         </button>
     </nav>
 
@@ -218,14 +209,13 @@
     <div class="search-wrap">
         <div class="search-box">
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" class="search-input" id="searchInput" placeholder="Tìm executor... (Delta, Solara, Xeno, CodeX, Aevix...)" aria-label="Tìm kiếm executor" autocomplete="off" spellcheck="false" />
+            <input type="text" class="search-input" id="searchInput" placeholder="Tìm executor... (Delta, Solara, Xeno, CodeX, Wave...)" aria-label="Tìm kiếm executor" autocomplete="off" spellcheck="false" />
             <button class="search-clear" id="searchClear" type="button" aria-label="Xóa tìm kiếm" hidden>✕</button>
         </div>
         <p class="search-empty" id="searchEmpty" hidden>Không tìm thấy executor nào phù hợp 😢</p>
     </div>
 
     <main>
-        <!-- ===== TAB MOBILE ===== -->
         <div class="tab-content active" id="tab-mobile" role="tabpanel" aria-labelledby="tab-mobile-btn">
             <section class="hero" id="grid-mobile" aria-label="Executor cho Mobile">
             <article class="card" data-executor="client" data-name="Delta" data-updated="2026-11-25">
@@ -254,9 +244,7 @@
             </article>
             </section>
         </div>
-        
 
-        <!-- ===== TAB PC ===== -->
         <div class="tab-content" id="tab-pc" role="tabpanel" aria-labelledby="tab-pc-btn">
             <section class="hero" id="grid-pc" aria-label="Executor cho PC">
             <article class="card" data-executor="mist" data-name="Mist" data-updated="2026-11-25">
@@ -271,8 +259,6 @@
                 <button class="btn btn-new" data-role="download" type="button">Download</button>
                 <div class="info"><span>Version: 1.0</span><span data-role="status">Status: <span class="dot online-dot"></span><span class="status-text">Online</span></span></div>
             </article>
-        <div class="tab-content" id="tab-pc" role="tabpanel" aria-labelledby="tab-pc-btn">
-            <section class="hero" id="grid-pc" aria-label="Executor cho PC">
             <article class="card" data-executor="bytebreaker" data-name="Bytebreaker" data-updated="2026-11-25">
                 <h2>
                     <img class="executor-logo" src="https://i.postimg.cc/Z0qZC5vs/FD-(1).png" alt="bytebreaker Executor logo" loading="lazy" width="28" height="28" />
@@ -285,7 +271,7 @@
                 <button class="btn btn-new" data-role="download" type="button">Download</button>
                 <div class="info"><span>Version: 1.0</span><span data-role="status">Status: <span class="dot online-dot"></span><span class="status-text">Online</span></span></div>
             </article>
-                <article class="card" data-executor="arctic" data-name="Arctic" data-updated="2026-11-25">
+            <article class="card" data-executor="arctic" data-name="Arctic" data-updated="2026-11-25">
                 <h2>
                     <img class="executor-logo" src="https://i.postimg.cc/vc0dMFZN/Thiet-ke-chua-co-ten-(4)-(2).png" alt="Arctic Executor logo" loading="lazy" width="28" height="28" />
                     <span>Arctic Executor</span>
@@ -296,8 +282,8 @@
                 <p class="card-updated" data-role="updated"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="updated-text">Cập nhật: 25/11/2026</span></p>
                 <button class="btn btn-new" data-role="download" type="button">Download</button>
                 <div class="info"><span>Version: 1.0</span><span data-role="status">Status: <span class="dot online-dot"></span><span class="status-text">Online</span></span></div>
-                </article>
-                <article class="card" data-executor="fox" data-name="Fox" data-updated="2026-11-25">
+            </article>
+            <article class="card" data-executor="fox" data-name="Fox" data-updated="2026-11-25">
                 <h2>
                     <img class="executor-logo" src="https://i.postimg.cc/K17B4Ndh/1000031190-removebg-preview.png" alt="Fox Executor logo" loading="lazy" width="28" height="28" />
                     <span>Fox Executor</span>
@@ -307,9 +293,9 @@
                 <p>Keyless · Fast execution · Multi-instance</p>
                 <p class="card-updated" data-role="updated"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="updated-text">Cập nhật: 25/11/2026</span></p>
                 <button class="btn btn-new" data-role="download" type="button" disabled aria-disabled="true">Sắp ra mắt</button>
-                <div class="info"><span>Version: 1.0</span><span data-role="status">Status: <span class="dot online-dot"></span><span class="status-text">Online</span></span></div>
-                </article>
-                <article class="card" data-executor="filipino" data-name="Filipino" data-updated="2026-11-25">
+                <div class="info"><span>Version: 1.0</span><span data-role="status">Status: <span class="dot"></span><span class="status-text">Coming soon</span></span></div>
+            </article>
+            <article class="card" data-executor="filipino" data-name="Filipino" data-updated="2026-11-25">
                 <h2>
                     <img class="executor-logo" src="https://i.postimg.cc/KKH27VFy/Screenshot-20261125-135527-Chrome.jpg" alt="Filipino Executor logo" loading="lazy" width="28" height="28" />
                     <span>Filipino Executor</span>
@@ -319,9 +305,9 @@
                 <p>Keyless · Fast execution · Multi-instance</p>
                 <p class="card-updated" data-role="updated"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="updated-text">Cập nhật: 25/11/2026</span></p>
                 <button class="btn btn-new" data-role="download" type="button" disabled aria-disabled="true">Sắp ra mắt</button>
-                <div class="info"><span>Version: 1.0</span><span data-role="status">Status: <span class="dot online-dot"></span><span class="status-text">Online</span></span></div>
+                <div class="info"><span>Version: 1.0</span><span data-role="status">Status: <span class="dot"></span><span class="status-text">Coming soon</span></span></div>
             </article>
-                <article class="card" data-executor="silicate" data-name="Silicate" data-updated="2026-11-25">
+            <article class="card" data-executor="silicate" data-name="Silicate" data-updated="2026-11-25">
                 <h2>
                     <img class="executor-logo" src="https://i.postimg.cc/Sj5s4M1m/logo-(3).png" alt="Silicate Executor logo" loading="lazy" width="28" height="28" />
                     <span>Silicate Executor</span>
@@ -331,9 +317,9 @@
                 <p>Keyless · Fast execution · Multi-instance</p>
                 <p class="card-updated" data-role="updated"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="updated-text">Cập nhật: 25/11/2026</span></p>
                 <button class="btn btn-new" data-role="download" type="button" disabled aria-disabled="true">Sắp ra mắt</button>
-                <div class="info"><span>Version: 1.0</span><span data-role="status">Status: <span class="dot online-dot"></span><span class="status-text">Online</span></span></div>
-                </article>
-                <article class="card" data-executor="selina" data-name="selina" data-updated="2026-11-25">
+                <div class="info"><span>Version: 1.0</span><span data-role="status">Status: <span class="dot"></span><span class="status-text">Coming soon</span></span></div>
+            </article>
+            <article class="card" data-executor="selina" data-name="Selina" data-updated="2026-11-25">
                 <h2>
                     <img class="executor-logo" src="https://i.postimg.cc/TLjhkfPc/logo-256x256.png" alt="Selina Executor logo" loading="lazy" width="28" height="28" />
                     <span>Selina Executor</span>
@@ -343,8 +329,8 @@
                 <p>Keyless · Fast execution · Multi-instance</p>
                 <p class="card-updated" data-role="updated"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="updated-text">Cập nhật: 25/11/2026</span></p>
                 <button class="btn btn-new" data-role="download" type="button" disabled aria-disabled="true">Sắp ra mắt</button>
-                <div class="info"><span>Version: 1.0</span><span data-role="status">Status: <span class="dot online-dot"></span><span class="status-text">Online</span></span></div>
-                </article>
+                <div class="info"><span>Version: 1.0</span><span data-role="status">Status: <span class="dot"></span><span class="status-text">Coming soon</span></span></div>
+            </article>
             <article class="card" data-executor="rosemary" data-name="Rosemary" data-updated="2026-11-25">
                 <h2>
                     <img class="executor-logo" src="https://i.postimg.cc/FfjKKTmg/7a9c933a-0ea6-4801-9579-d65d95bade40.jpg" alt="Rosemary Executor logo" loading="lazy" width="28" height="28" />
@@ -357,7 +343,7 @@
                 <button class="btn btn-new" data-role="download" type="button">Download</button>
                 <div class="info"><span>Version: 1.0</span><span data-role="status">Status: <span class="dot online-dot"></span><span class="status-text">Online</span></span></div>
             </article>
-                <article class="card" data-executor="fluxus" data-name="Fluxus" data-updated="2026-11-25">
+            <article class="card" data-executor="fluxus" data-name="FluxusX" data-updated="2026-11-25">
                 <h2>
                     <img class="executor-logo" src="https://i.postimg.cc/bZL79M8Y/Thiet-ke-chua-co-ten-(4)-(1).png" alt="FluxusX Executor logo" loading="lazy" width="28" height="28" />
                     <span>FluxusX Executor</span>
@@ -368,7 +354,7 @@
                 <p class="card-updated" data-role="updated"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="updated-text">Cập nhật: 25/11/2026</span></p>
                 <button class="btn btn-new" data-role="download" type="button">Download</button>
                 <div class="info"><span>Version: 1.0</span><span data-role="status">Status: <span class="dot online-dot"></span><span class="status-text">Online</span></span></div>
-                </article>
+            </article>
             <article class="card" data-executor="athena" data-name="Athena" data-updated="2026-11-25">
                 <h2>
                     <img class="executor-logo" src="https://i.postimg.cc/MMC5HbGC/FD.png" alt="Athena Executor logo" loading="lazy" width="28" height="28" />
@@ -540,11 +526,11 @@
             <article class="card" data-executor="px" data-name="Executor Medium" data-updated="2026-11-25">
                 <h2>
                     <img class="executor-logo" src="https://i.postimg.cc/rzBQztH0/images-%282%29.jpg" alt="Executor Medium logo" loading="lazy" width="28" height="28" />
-                    <span>Executor Madium</span>
+                    <span>Executor Medium</span>
                     <span class="pc-icon" aria-label="Chỉ hỗ trợ PC"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M4 6h16v10H4V6zm1 1v8h14V7H5zm1 10h12v1H6v-1z"/></svg>PC</span>
                     <span class="maintenance-badge" data-role="badge" hidden>🔧 Bảo trì</span>
                 </h2>
-                <p>Madium Executor</p>
+                <p>Medium Executor</p>
                 <p class="card-updated" data-role="updated"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="updated-text">Cập nhật: 25/11/2026</span></p>
                 <button class="btn btn-new" data-role="download" type="button">Download</button>
                 <div class="info"><span>Version: 1.5.0</span><span data-role="status">Status: <span class="dot online-dot"></span><span class="status-text">Online</span></span></div>
@@ -636,7 +622,7 @@
             <article class="card" data-executor="xinject" data-name="XInject Executor" data-updated="2026-11-25">
                 <h2>
                     <img class="executor-logo" src="https://i.postimg.cc/5jynv4yb/logo-%282%29.png" alt="XInject Executor logo" loading="lazy" width="28" height="28" />
-                    <span>Xinject Executor</span>
+                    <span>XInject Executor</span>
                     <span class="pc-icon" aria-label="Chỉ hỗ trợ PC"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M4 6h16v10H4V6zm1 1v8h14V7H5zm1 10h12v1H6v-1z"/></svg>PC</span>
                     <span class="maintenance-badge" data-role="badge" hidden>🔧 Bảo trì</span>
                 </h2>
@@ -660,7 +646,6 @@
             </section>
         </div>
 
-        <!-- ===== TAB EXTERNAL ===== -->
         <div class="tab-content" id="tab-external" role="tabpanel" aria-labelledby="tab-external-btn">
             <section class="hero" id="grid-external" aria-label="Executor External">
             <article class="card" data-executor="yuari-ext" data-name="Yuari External" data-updated="2026-11-25">
@@ -750,17 +735,16 @@
             </section>
         </div>
 
-        <!-- ===== TAB PREMIUM ===== -->
         <div class="tab-content" id="tab-premium" role="tabpanel" aria-labelledby="tab-premium-btn">
             <section class="premium-banner" aria-label="Giới thiệu Premium">
                 <p>👑 Executor Premium — trả phí, keyless, ổn định cao, hỗ trợ 24/7</p>
                 <a class="premium-banner-btn" href="https://shyun.shop/?aff=9WBAP3F5" target="_blank" rel="noopener noreferrer">Mua ngay tại Shyun.shop →</a>
             </section>
             <section class="hero" id="grid-premium" aria-label="Executor Premium">
-            <article class="card card-premium" data-executor="pottasium" data-name="Pottasium" data-updated="2026-11-25">
+            <article class="card card-premium" data-executor="pottasium" data-name="Potassium" data-updated="2026-11-25">
                 <span class="premium-ribbon" aria-hidden="true">👑 PREMIUM</span>
                 <h2>
-                    <img class="executor-logo" src="https://i.postimg.cc/N9TGPsZq/1054851.webp" alt="Pottasium logo" loading="lazy" width="28" height="28" />
+                    <img class="executor-logo" src="https://i.postimg.cc/N9TGPsZq/1054851.webp" alt="Potassium logo" loading="lazy" width="28" height="28" />
                     <span>Potassium</span>
                     <span class="pc-icon" aria-label="Chỉ hỗ trợ PC"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M4 6h16v10H4V6zm1 1v8h14V7H5zm1 10h12v1H6v-1z"/></svg>PC</span>
                     <span class="paid-badge">PAID</span>
@@ -851,12 +835,14 @@
         </div>
     </main>
 
-    <!-- ===== QUẢNG CÁO GOOGLE ADSENSE ===== -->
+    <!-- ===== QUẢNG CÁO GOOGLE ADSENSE (responsive) ===== -->
     <div class="qc-container" style="text-align:center;overflow:hidden;max-width:100%;margin:24px auto">
         <ins class="adsbygoogle"
-             style="display:inline-block;width:360px;height:800px"
+             style="display:block"
              data-ad-client="ca-pub-6027245552172428"
-             data-ad-slot="2301481154"></ins>
+             data-ad-slot="2301481154"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
         <script>
              (adsbygoogle = window.adsbygoogle || []).push({});
         </script>
@@ -875,7 +861,6 @@
         </div>
     </section>
 
-    <!-- ===== NỔI: DISCORD & BACK TO TOP ===== -->
     <a class="discord-float" id="discordFloat" href="https://discord.gg/GrTCy2DHEX" target="_blank" rel="noopener noreferrer" aria-label="Tham gia Discord server" title="Tham gia Discord">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
         <span>Join Discord</span>
@@ -884,7 +869,6 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
     </button>
 
-    <!-- ===== FOOTER ===== -->
     <footer>
         <div class="footer-links">
             <button type="button" data-info="about">About</button>
@@ -897,7 +881,6 @@
         <small class="footer-disclaimer">Trang web không liên kết với Roblox Corporation.</small>
     </footer>
 
-    <!-- ===== COOKIE BANNER ===== -->
     <div class="cookie-banner" id="cookieBanner" hidden>
         <div class="cookie-content">
             <div><strong>🍪 Cookies</strong><p>Trang web dùng bộ nhớ trình duyệt để ghi nhớ theme và lựa chọn của bạn, cùng thống kê truy cập ẩn danh.</p></div>
@@ -911,5 +894,19 @@
     <script src="script.js" defer></script>
     <script src="downloads.js" defer></script>
     <script src="snow.js" defer></script>
+
+    <!-- Dự phòng: nếu script.js lỗi, vẫn ẩn loader sau 10 giây -->
+    <script>
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                var l = document.getElementById('loader');
+                if (l && getComputedStyle(l).display !== 'none') {
+                    l.style.opacity = '0';
+                    l.style.pointerEvents = 'none';
+                    setTimeout(function () { l.style.display = 'none'; }, 400);
+                }
+            }, 10000);
+        });
+    </script>
 </body>
-                                                                    </html>
+    </html>
