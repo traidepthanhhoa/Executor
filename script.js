@@ -9,10 +9,10 @@
     // CẤU HÌNH BẢO TRÌ (true = đang bảo trì)
     // ============================================================
     const MAINTENANCE_MODE = {
-        client: false, D32: true, fluxusmobile: false, nx: true, pc: false, px: true, pv: true,
+        client: false, D32: true, fluxusmobile: false, nx: true, pc: true, px: false, pv: true,
         solara: false, xeno: true, umi: true, volcano: true, nam: true, nexomia: true,
         supq: true, zynova: true, saiko: false, vortex: true, yubx: true, codex: true,
-        moon: true, Athena: true, rosemary: false, fluxus: true, bytebreaker: false, arctic: false, silicate: false,
+        moon: true, athena: true, rosemary: false, fluxus: true, bytebreaker: false, arctic: false, silicate: false,
         mist: false, sailfish: true,
         worldclient: false, yuari: true, luna: false, madius: false,
         emberly: true, fluxusz: true, xinject: false, bunni: true,
