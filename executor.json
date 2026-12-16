@@ -22,7 +22,7 @@
   "yubx": { "name": "Yub-X Executor", "pc": true },
   "volcano": { "name": "Volcano Executor", "pc": true },
   "umi": { "name": "Umi Executor", "pc": true },
-  "pc": { "name": "Executor Real", "pc": true },
+  "pc": { "name": "Executor Real", "pc": false },
   "px": { "name": "Executor Medium", "pc": true },
   "pv": { "name": "Executor Velocity", "pc": true },
   "solara": { "name": "Solara Executor", "pc": true },
