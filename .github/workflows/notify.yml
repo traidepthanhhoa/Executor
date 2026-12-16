@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 2 }
-      - run: node notify.js
+      - run: node .github/notify.js
         env:
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           BEFORE: ${{ github.event.before }}
