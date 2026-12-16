@@ -60,6 +60,7 @@
         fluxus: { url: 'https://vuotnhanh.com/3sW6' },
         bytebreaker: { url: 'https://vuotnhanh.com/D64U' },
         arctic: { url: 'https://vuotnhanh.com/lHXv' },
+        sailfish: { url: 'https://vuotnhanh.com/Nwc4' },
         silicate: { url: 'https://vuotnhanh.com/d6JN' },
         mist: { url: 'https://vuotnhanh.com/tFDy' },
         worldclient: { url: 'https://vuotnhanh.com/xaAE', filename: 'World-Client.exe' },
