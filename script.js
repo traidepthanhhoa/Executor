@@ -56,7 +56,7 @@
         yubx: { url: 'https://vuotnhanh.com/DXWz', filename: 'Yub-X.exe' },
         codex: { url: 'https://vuotnhanh.com/ITGM', filename: 'CodeX.exe' },
         Athena: { url: 'https://vuotnhanh.com/J7N1' },
-        rosemary: { url: 'https://vuotnhanh.com/8dhk' },
+        rosemary: { url: 'https://vuotnhanh.com/BkY9' },
         fluxus: { url: 'https://vuotnhanh.com/3sW6' },
         bytebreaker: { url: 'https://vuotnhanh.com/D64U' },
         arctic: { url: 'https://vuotnhanh.com/lHXv' },
