@@ -5,7 +5,7 @@
   "arctic": { "name": "Arctic", "pc": true },
   "fox": { "name": "Fox", "pc": true },
   "filipino": { "name": "Filipino", "pc": true },
-  "silicate": { "name": "Silicate", "pc": true },
+  "silicate": { "name": "Silicate", "pc": false },
   "selina": { "name": "Selina", "pc": true },
   "rosemary": { "name": "Rosemary", "pc": true },
   "fluxus": { "name": "FluxusX", "pc": true },
