@@ -14,7 +14,7 @@
         supq: false, zynova: false, saiko: false, vortex: false, yubx: true, codex: false,
         moon: true, athena: true, rosemary: false, fluxus: true, bytebreaker: false, arctic: false, silicate: false,
         mist: false, sailfish: false,
-        worldclient: false, yuari: true, luna: false, madius: false,
+        worldclient: false, yuari: false, luna: false, madius: false,
         emberly: true, fluxusz: true, xinject: false, bunni: true,
         'yuari-ext': false, 'fluxusz-ext': false, 'vexor-ext': false,
         'worldclient-ext': false, 'rift-ext': false, 'erbium-ext': false,
