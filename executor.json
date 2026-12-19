@@ -1,4 +1,6 @@
 {
+  "z4": { "name": "Z4", "pc": true },
+  "mindo": { "name": "Mindo", "pc" },
   "sailfish": { "name": "Sailfish", "pc": true },
   "mist": { "name": "Mist", "pc": true },
   "bytebreaker": { "name": "Bytebreaker", "pc": true },
