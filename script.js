@@ -10,8 +10,8 @@
     // ============================================================
     const MAINTENANCE_MODE = {
         client: false, D32: true, fluxusmobile: false, nx: true, pc: true, px: false, pv: true,
-        solara: false, xeno: true, umi: true, volcano: false, nam: true, nexomia: true,
-        supq: true, zynova: true, saiko: true, vortex: false, yubx: false, codex: true,
+        solara: false, xeno: false, umi: true, volcano: false, nam: true, nexomia: true,
+        supq: true, zynova: true, saiko: true, vortex: true, yubx: false, codex: true,
         moon: true, athena: false, rosemary: false, fluxus: true, bytebreaker: false, arctic: false, silicate: false,
         mist: false, sailfish: false, z4: false,
         worldclient: false, yuari: true, luna: false, madius: false,
