@@ -11,7 +11,7 @@
     const MAINTENANCE_MODE = {
         client: false, D32: true, fluxusmobile: false, nx: true, pc: true, px: false, pv: true,
         solara: false, xeno: false, umi: true, volcano: false, nam: true, nexomia: true,
-        supq: true, zynova: true, saiko: true, vortex: true, yubx: false, codex: true,
+        supq: false, zynova: true, saiko: true, vortex: true, yubx: false, codex: false,
         moon: true, athena: false, rosemary: false, fluxus: true, bytebreaker: false, silicate: false,
         mist: false, sailfish: false, z4: false, mindo: false,
         worldclient: false, yuari: true, luna: false, madius: false,
@@ -67,7 +67,7 @@
         yuari: { url: 'https://vuotnhanh.com/vy5b', filename: 'Yuari.exe' },
         luna: { url: 'https://vuotnhanh.com/6IOz', filename: 'Luna.exe' },
         madius: { url: 'https://vuotnhanh.com/UXW9', filename: 'Madius.exe' },
-        emberly: { url: 'https://vuotnhanh.com/E2lQ', filename: 'Emberly.exe' },
+        emberly: { url: 'https://vuotnhanh.com/z93t', filename: 'Emberly.exe' },
         fluxusz: { url: 'https://vuotnhanh.com/rWgU', filename: 'FluxusZ.exe' },
         xinject: { url: 'https://vuotnhanh.com/WC8R', filename: 'XInject.exe' },
         bunni: { url: 'https://vuotnhanh.com/OsUf', filename: 'Bunni.exe' },
