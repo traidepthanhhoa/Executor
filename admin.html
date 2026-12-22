@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><style>body{background:#050510;color:#eee;font-family:sans-serif;max-width:640px;margin:32px auto;padding:0 16px}input,button{padding:11px;margin:4px 0;border-radius:8px;border:1px solid #555;background:#15152a;color:#eee}a{color:#ffd54a}li{margin:12px 0;overflow-wrap:anywhere}</style><title>Quản lý key</title></head><body>
+<h1>Quản lý key</h1>
+<input id="s" type="password" placeholder="Mật khẩu admin"><br>
+<input id="n" placeholder="Ghi chú (tên người donate)"> <input id="d" type="number" value="30" min="0" size="5"> ngày (0 = vĩnh viễn)<br>
+<button id="c">Tạo key</button> <button id="r">Tải danh sách</button><br><input id="o" placeholder="Mã đơn P3..."> <button id="a">Duyệt</button> <button id="g">Xem thông báo nhận được</button><p id="m"></p><ul id="l"></ul>
+<script>
+const api=async b=>{const r=await fetch('/api/key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw new Error(j.error);return j};const $=i=>document.getElementById(i);
+const call=(action,x)=>api({action,secret:$('s').value,...x});
+const run=f=>f().catch(e=>$('m').textContent=e.message);
+async function load(){
+  const {keys}=await call('list');$('l').textContent='';
+  keys.forEach(k=>{
+    const li=document.createElement('li');
+    li.textContent=`${k.key} | ${k.note} | ${k.exp?new Date(k.exp).toLocaleDateString('vi-VN'):'vĩnh viễn'} | ${k.device?'đã kích hoạt':'chưa dùng'} `;
+    [['Xóa','revoke'],['Đổi máy','reset']].forEach(([t,a])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>run(async()=>{await call(a,{key:k.key});await load()});li.append(b)});
+    $('l').append(li);
+  });
+}
+$('c').onclick=()=>run(async()=>{const j=await call('create',{note:$('n').value,days:$('d').value});await load();$('m').textContent='Key mới: '+j.key});
+$('r').onclick=()=>run(load);
+$('a').onclick=()=>run(async()=>{await call('approve',{code:$('o').value});await load();$('m').textContent='Đã duyệt'});
+$('g').onclick=()=>run(async()=>{const {logs}=await call('logs');$('l').textContent='';logs.forEach(t=>{const li=document.createElement('li');li.textContent=t;$('l').append(li)})});
+</script></body></html>
