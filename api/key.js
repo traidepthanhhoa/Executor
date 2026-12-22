@@ -77,7 +77,9 @@ module.exports = async (req, res) => {
     }
 
     // Từ đây là lệnh admin
-    if (!process.env.ADMIN_SECRET || secret !== process.env.ADMIN_SECRET) return send(401, { error: 'Sai mật khẩu admin' });
+    const pass = (process.env.ADMIN_SECRET || '').trim();
+if (!pass) return send(401, { error: 'Server chưa có ADMIN_SECRET' });
+if (String(secret || '').trim() !== pass) return send(401, { error: 'Sai mật khẩu admin' });
 
     if (action === 'approve') {
       const code = String(req.body.code || '').trim().toUpperCase();
