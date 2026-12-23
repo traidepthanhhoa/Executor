@@ -1,4 +1,4 @@
-
+// file: api/key.js
 const crypto = require('crypto');
 const LINKS = require('./_links');
 const URL_ = process.env.PREMIUM_KEY_KV_REST_API_URL;
@@ -13,11 +13,21 @@ async function db(...cmd) {
 const PLANS = { 7: 10000, 30: 35000 }; // số ngày: giá
 const newKey = () => 'P03-' + crypto.randomBytes(8).toString('hex').toUpperCase();
 
+const normKey  = v => String(v || '').trim().toUpperCase();
+const normDev  = v => String(v || '').trim().slice(0, 64);
+const normHwid = v => String(v || '').trim().toUpperCase().slice(0, 64);
+
 async function fulfill(code, order) {
   // NX: mỗi đơn chỉ cấp đúng một key
   if (!(await db('SET', 'lock:' + code, 1, 'NX', 'EX', 86400))) return;
   order.key = newKey();
-  await db('HSET', 'keys', order.key, JSON.stringify({ note: code, exp: Date.now() + order.days * 864e5, device: order.device }));
+  await db('HSET', 'keys', order.key, JSON.stringify({
+    note: code,
+    exp: Date.now() + order.days * 864e5,
+    device: normDev(order.device),
+    hwid: normHwid(order.hwid),   // gắn sẵn HWID người mua → người khác có mã đơn cũng không dùng được
+    created: Date.now()
+  }));
   await db('SET', 'order:' + code, JSON.stringify(order), 'EX', 86400);
 }
 
@@ -40,25 +50,46 @@ module.exports = async (req, res) => {
       return send(200, {});
     }
 
-    const { action, key, device, secret, days, note } = req.body || {};
+    const { action, key, device, hwid, secret, days, note } = req.body || {};
+    const PUBLIC_ACTIONS = ['check', 'order', 'status'];
 
-    // Chống dò key / mật khẩu: 20 lần mỗi phút mỗi IP
-    const rl = 'rl:' + String(req.headers['x-forwarded-for'] || '').split(',')[0];
-    const n = await db('INCR', rl);
-    if (n === 1) await db('EXPIRE', rl, 60);
-    if (n > 40) return send(429, { error: 'Thử lại sau 1 phút' });
+    // Chống dò key: 40 lần mỗi phút mỗi IP — chỉ áp cho khách, không áp cho admin (để xóa loạt không bị 429)
+    if (PUBLIC_ACTIONS.includes(action)) {
+      const rl = 'rl:' + String(req.headers['x-forwarded-for'] || '').split(',')[0];
+      const n = await db('INCR', rl);
+      if (n === 1) await db('EXPIRE', rl, 60);
+      if (n > 40) return send(429, { error: 'Thử lại sau 1 phút' });
+    }
 
     const get = async k => JSON.parse((await db('HGET', 'keys', k)) || 'null');
     const save = (k, v) => db('HSET', 'keys', k, JSON.stringify(v));
 
     if (action === 'check') {
-      const k = String(key || '').trim().toUpperCase();
+      const k = normKey(key);
       const info = await get(k);
       if (!info) return send(403, { error: 'Key không tồn tại' });
       if (info.exp && Date.now() > info.exp) return send(403, { error: 'Key đã hết hạn' });
-      if (!device) return send(400, { error: 'Thiếu mã thiết bị' });
-      if (info.device && info.device !== device) return send(403, { error: 'Key đã dùng trên thiết bị khác' });
-      if (!info.device) { info.device = String(device).slice(0, 64); await save(k, info); }
+
+      const d = normDev(device);
+      const h = normHwid(hwid);
+      if (!d && !h) return send(400, { error: 'Thiếu mã thiết bị' });
+
+      if (info.hwid) {
+        // Key đã gắn HWID → so HWID (không phụ thuộc localStorage của trình duyệt)
+        // Vẫn cho trang cũ (chưa gửi hwid) qua nếu device cũ khớp
+        const okHw  = h && h === info.hwid;
+        const okOld = d && info.device && d === info.device;
+        if (!okHw && !okOld) return send(403, { error: 'Key đã dùng trên thiết bị khác' });
+      } else if (info.device) {
+        // Key cũ chỉ gắn device (UUID) → so như trước, và gắn bổ sung HWID để lần sau ổn định hơn
+        if (d !== info.device && h !== info.device) return send(403, { error: 'Key đã dùng trên thiết bị khác' });
+        if (h) { info.hwid = h; await save(k, info); }
+      } else {
+        // Key chưa gắn máy → gắn ngay lần kích hoạt đầu
+        info.hwid = h || (/^HW-/i.test(d) ? d.toUpperCase() : '');
+        info.device = d || h;
+        await save(k, info);
+      }
       return send(200, { exp: info.exp, links: LINKS });
     }
 
@@ -67,7 +98,10 @@ module.exports = async (req, res) => {
       if (!Object.hasOwn(PLANS, plan) || !device) return send(400, { error: 'Gói không hợp lệ' });
       const code = 'P3' + crypto.randomBytes(3).toString('hex').toUpperCase();
       const token = crypto.randomBytes(16).toString('hex');
-      await db('SET', 'order:' + code, JSON.stringify({ days: Number(plan), price: PLANS[plan], token, device: String(device).slice(0, 64), key: '' }), 'EX', 86400);
+      await db('SET', 'order:' + code, JSON.stringify({
+        days: Number(plan), price: PLANS[plan], token,
+        device: normDev(device), hwid: normHwid(hwid), key: ''
+      }), 'EX', 86400);
       return send(200, { code, token, price: PLANS[plan] });
     }
     if (action === 'status') {
@@ -78,8 +112,8 @@ module.exports = async (req, res) => {
 
     // Từ đây là lệnh admin
     const pass = (process.env.ADMIN_SECRET || '').trim();
-if (!pass) return send(401, { error: 'Server chưa có ADMIN_SECRET' });
-if (String(secret || '').trim() !== pass) return send(401, { error: 'Sai mật khẩu admin' });
+    if (!pass) return send(401, { error: 'Server chưa có ADMIN_SECRET' });
+    if (String(secret || '').trim() !== pass) return send(401, { error: 'Sai mật khẩu admin' });
 
     if (action === 'approve') {
       const code = String(req.body.code || '').trim().toUpperCase();
@@ -92,7 +126,7 @@ if (String(secret || '').trim() !== pass) return send(401, { error: 'Sai mật k
     if (action === 'create') {
       const k = newKey();
       const d = Number(days) || 0; // 0 = vĩnh viễn
-      await save(k, { note: String(note || ''), exp: d ? Date.now() + d * 864e5 : 0, device: '' });
+      await save(k, { note: String(note || ''), exp: d ? Date.now() + d * 864e5 : 0, device: '', hwid: '', created: Date.now() });
       return send(200, { key: k });
     }
     if (action === 'list') {
@@ -100,10 +134,16 @@ if (String(secret || '').trim() !== pass) return send(401, { error: 'Sai mật k
       for (let i = 0; i < a.length; i += 2) keys.push({ key: a[i], ...JSON.parse(a[i + 1]) });
       return send(200, { keys });
     }
-    if (action === 'revoke') { await db('HDEL', 'keys', key); return send(200, {}); }
+    if (action === 'revoke') {
+      const n = await db('HDEL', 'keys', normKey(key));
+      if (!n) return send(404, { error: 'Không thấy key' });
+      return send(200, {});
+    }
     if (action === 'reset') {
-      const info = await get(key);
-      if (info) { info.device = ''; await save(key, info); }
+      // Đổi máy: xóa cả device lẫn hwid để máy mới kích hoạt lại
+      const k = normKey(key);
+      const info = await get(k);
+      if (info) { info.device = ''; info.hwid = ''; info.resetAt = Date.now(); await save(k, info); }
       return send(200, {});
     }
     return send(400, { error: 'Lệnh không hợp lệ' });
