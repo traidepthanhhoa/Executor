@@ -625,8 +625,7 @@ document.querySelectorAll('[data-plan]').forEach(btn => btn.onclick = async () =
     toast('Đã tạo đơn ' + o.code, 'ok');
     setTimeout(() => $('order').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
   }catch(e){
-    show('msg
-             show('msg', errText(e), 'error');
+        show('msg', errText(e), 'error');
   }finally{
     all.forEach(b => b.disabled = false);
   }
