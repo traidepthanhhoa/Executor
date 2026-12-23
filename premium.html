@@ -41,11 +41,6 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .msg.error{color:#ffb3b3;border-color:var(--err)}
 .msg.info{color:var(--info);border-color:#3b5bdb}
 [hidden]{display:none!important}
-ul{list-style:none;display:grid;gap:8px;margin-top:12px}
-li{display:flex;gap:8px}
-li a{flex:1;display:flex;align-items:center;padding:14px 16px;background:var(--panel2);border:1px solid var(--line);border-left:2px solid var(--accent);color:var(--text);text-decoration:none;font-weight:600;font-size:.85rem}
-li a:hover{background:#141414}
-li .copy{flex:0 0 auto}
 details{font-size:.82rem;padding:9px 0;border-bottom:1px solid var(--line)}
 summary{cursor:pointer}
 details p{color:var(--muted);margin-top:6px}
@@ -99,7 +94,66 @@ footer a:hover{color:var(--accent)}
 .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 18px 18px}
 .modal-actions button{width:100%}
 
-@media(max-width:560px){.grid{grid-template-columns:1fr}}
+/* ===== LINK TẢI HIỆN ĐẠI ===== */
+.result-head{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;
+  margin-top:16px;padding:14px 16px;border:1px solid rgba(61,220,132,.3);border-radius:2px;
+  background:linear-gradient(180deg,rgba(61,220,132,.09),rgba(61,220,132,.015));
+}
+.result-head .lbl{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ok);font-weight:700;display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.result-head .lbl::before{content:"";width:6px;height:6px;background:var(--ok);display:block;box-shadow:0 0 8px var(--ok)}
+#exp{margin:0}
+.dl-count{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:16px 0 8px}
+.dl-count b{color:var(--accent);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#links{list-style:none;display:grid;gap:10px;margin-top:0}
+.dl-item{
+  position:relative;display:flex;align-items:center;gap:14px;padding:14px 14px 14px 18px;
+  background:linear-gradient(180deg,#121212,#0c0c0c);border:1px solid var(--line);border-radius:2px;
+  overflow:hidden;animation:dlIn .38s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay:calc(var(--i,0) * 70ms);
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.dl-item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent);transition:width .2s ease}
+.dl-item::after{content:"";position:absolute;top:0;left:-70%;width:40%;height:100%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.07),transparent);transform:skewX(-18deg);transition:left .65s ease}
+.dl-item:hover{border-color:rgba(198,255,61,.45);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.dl-item:hover::before{width:4px}
+.dl-item:hover::after{left:130%}
+@keyframes dlIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dl-icon{
+  flex:0 0 auto;width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line2);
+  background:radial-gradient(circle at 30% 30%,rgba(198,255,61,.18),rgba(198,255,61,.02));
+  color:var(--accent);font-size:1rem;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  transition:transform .2s ease,border-color .2s ease;
+}
+.dl-item:hover .dl-icon{transform:scale(1.06);border-color:rgba(198,255,61,.5)}
+.dl-info{flex:1;min-width:0}
+.dl-name{font-weight:600;font-size:.88rem;color:var(--text);overflow-wrap:anywhere;line-height:1.35}
+.dl-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.dl-chip{font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border:1px solid var(--line2);color:var(--muted);background:#0f0f0f;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-chip.accent{color:var(--accent);border-color:rgba(198,255,61,.3);background:rgba(198,255,61,.06)}
+.dl-actions{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+.dl-go{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:2px;
+  background:var(--accent);border:1px solid var(--accent);color:#000;text-decoration:none;
+  font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-family:inherit;
+  transition:background .15s,border-color .15s;
+}
+.dl-go span{display:inline-block;transition:transform .2s ease}
+.dl-go:hover{background:#d6ff66;border-color:#d6ff66}
+.dl-go:hover span{transform:translateY(2px)}
+.dl-copy{padding:10px 11px;font-size:.74rem;line-height:1;border:1px solid var(--line2);background:var(--panel2);color:var(--muted)}
+.dl-copy:hover:not(:disabled){color:var(--accent);border-color:var(--accent)}
+.dl-empty{list-style:none;padding:20px;text-align:center;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;border:1px dashed var(--line);border-radius:2px}
+
+@media(max-width:560px){
+  .grid{grid-template-columns:1fr}
+  .dl-item{flex-wrap:wrap;gap:12px;padding:14px 14px 14px 16px}
+  .dl-info{flex:1 1 calc(100% - 56px)}
+  .dl-actions{flex:1 1 100%}
+  .dl-go{flex:1;justify-content:center}
+  .dl-copy{flex:0 0 auto}
+  .result-head{flex-direction:column;align-items:stretch}
+}
 </style>
 </head>
 <body>
@@ -157,9 +211,16 @@ footer a:hover{color:var(--accent)}
   </div>
   <div class="msg" id="keyMsg" hidden aria-live="polite"></div>
   <div id="result" hidden>
-    <p class="muted" id="exp" style="margin-top:12px"></p>
+    <div class="result-head">
+      <div>
+        <div class="lbl">Kích hoạt thành công</div>
+        <p class="muted" id="exp"></p>
+      </div>
+      <button id="copyAllLinks" type="button">Chép tất cả link</button>
+    </div>
+    <div class="dl-count"><span><b id="dlCount">0</b> link tải khả dụng</span><span class="muted" style="letter-spacing:.02em;text-transform:none;font-weight:400">Mở trong tab mới</span></div>
     <ul id="links"></ul>
-    <button id="forget" style="margin-top:12px">Quên key trên máy này</button>
+    <button id="forget" style="margin-top:14px">Quên key trên máy này</button>
   </div>
 </div>
 
@@ -586,6 +647,131 @@ function renderSaved(){
   });
 }
 
+/* ---------- Link tải hiện đại ---------- */
+let lastLinks = [];
+
+const FILE_TYPES = {
+  mp4:  { label: 'MP4',  icon: '▶' },
+  mkv:  { label: 'MKV',  icon: '▶' },
+  mov:  { label: 'MOV',  icon: '▶' },
+  webm: { label: 'WEBM', icon: '▶' },
+  mp3:  { label: 'MP3',  icon: '♪' },
+  zip:  { label: 'ZIP',  icon: '▣' },
+  rar:  { label: 'RAR',  icon: '▣' },
+  '7z': { label: '7Z',   icon: '▣' },
+  apk:  { label: 'APK',  icon: '◈' },
+  exe:  { label: 'EXE',  icon: '◈' },
+  pdf:  { label: 'PDF',  icon: '▤' },
+  doc:  { label: 'DOC',  icon: '▤' },
+  docx: { label: 'DOC',  icon: '▤' },
+  txt:  { label: 'TXT',  icon: '≡' }
+};
+const KNOWN_HOSTS = [
+  [/drive\.google\./i, 'Google Drive'],
+  [/docs\.google\./i, 'Google Docs'],
+  [/mega\.nz/i, 'MEGA'],
+  [/dropbox\./i, 'Dropbox'],
+  [/1drv\.ms|onedrive\.live/i, 'OneDrive'],
+  [/mediafire\./i, 'MediaFire'],
+  [/fshare\./i, 'Fshare'],
+  [/youtube\.|youtu\.be/i, 'YouTube'],
+  [/github\./i, 'GitHub']
+];
+
+function parseLink(url){
+  let host = '', path = '';
+  try{
+    const u = new URL(url, location.href);
+    host = u.hostname.replace(/^www\./, '');
+    path = u.pathname || '';
+  }catch(_){}
+  const ext = (path.split('.').pop() || '').toLowerCase();
+  const type = FILE_TYPES[ext] || { label: 'FILE', icon: '↓' };
+  let hostLabel = host || 'Link ngoài';
+  for(const [re, label] of KNOWN_HOSTS){
+    if(re.test(host)){ hostLabel = label; break; }
+  }
+  return { host: hostLabel, type };
+}
+
+function renderLinks(links){
+  lastLinks = Array.isArray(links) ? links : [];
+  const list = $('links');
+  list.textContent = '';
+  $('dlCount').textContent = lastLinks.length;
+  $('copyAllLinks').disabled = lastLinks.length === 0;
+
+  if(!lastLinks.length){
+    const li = document.createElement('li');
+    li.className = 'dl-empty';
+    li.textContent = 'Chưa có link tải cho key này.';
+    list.append(li);
+    return;
+  }
+
+  lastLinks.forEach((x, i) => {
+    const meta = parseLink(x.url || '');
+    const li = document.createElement('li');
+    li.className = 'dl-item';
+    li.style.setProperty('--i', i);
+
+    const icon = document.createElement('span');
+    icon.className = 'dl-icon';
+    icon.textContent = meta.type.icon;
+    icon.setAttribute('aria-hidden', 'true');
+
+    const info = document.createElement('div');
+    info.className = 'dl-info';
+    const name = document.createElement('div');
+    name.className = 'dl-name';
+    name.textContent = x.name || 'Tệp tải xuống';
+
+    const metaRow = document.createElement('div');
+    metaRow.className = 'dl-meta';
+    const cHost = document.createElement('span');
+    cHost.className = 'dl-chip';
+    cHost.textContent = meta.host;
+    const cType = document.createElement('span');
+    cType.className = 'dl-chip accent';
+    cType.textContent = meta.type.label;
+    metaRow.append(cHost, cType);
+    info.append(name, metaRow);
+
+    const actions = document.createElement('div');
+    actions.className = 'dl-actions';
+
+    const go = document.createElement('a');
+    go.className = 'dl-go';
+    go.href = x.url || '#';
+    go.target = '_blank';
+    go.rel = 'noopener';
+    go.textContent = 'Tải xuống';
+    const arrow = document.createElement('span');
+    arrow.textContent = '↓';
+    arrow.setAttribute('aria-hidden', 'true');
+    go.append(arrow);
+
+    const cp = document.createElement('button');
+    cp.type = 'button';
+    cp.className = 'dl-copy';
+    cp.textContent = '⧉';
+    cp.title = 'Chép link';
+    cp.setAttribute('aria-label', 'Chép link');
+    cp.onclick = () => copyText(x.url || '', cp);
+    cp.disabled = !x.url;
+
+    actions.append(go, cp);
+    li.append(icon, info, actions);
+    list.append(li);
+  });
+}
+
+$('copyAllLinks').onclick = () => {
+  if(!lastLinks.length) return;
+  const text = lastLinks.map(x => (x.name || 'Tải xuống') + '\n' + x.url).join('\n\n');
+  copyText(text, $('copyAllLinks'), 'Đã chép ' + lastLinks.length + ' link');
+};
+
 /* ---------- Kích hoạt key ---------- */
 let expAt = 0, expTimer = null;
 
@@ -625,24 +811,12 @@ async function activate(){
     $('pill').className = 'pill live';
     startExp(data.exp);
 
-    $('links').textContent = '';
-    (data.links || []).forEach(x => {
-      const li = document.createElement('li');
-      const a = document.createElement('a');
-      a.href = x.url; a.target = '_blank'; a.rel = 'noopener';
-      a.textContent = '↓ ' + x.name;
-      const cp = document.createElement('button');
-      cp.className = 'copy';
-      cp.type = 'button';
-      cp.textContent = 'Chép link';
-      cp.onclick = () => copyText(x.url, cp, 'Đã chép');
-      li.append(a, cp);
-      $('links').append(li);
-    });
+    renderLinks(data.links || []);
     $('result').hidden = false;
     show('keyMsg', 'Kích hoạt thành công!', 'ok');
     toast('Kích hoạt thành công!', 'ok');
     buzz(25);
+    setTimeout(() => $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
   }catch(e){
     $('result').hidden = true;
     $('pill').textContent = 'Chưa kích hoạt';
@@ -695,6 +869,7 @@ window.addEventListener('online', () => { updateNet(); toast('Đã có mạng tr
 window.addEventListener('offline', () => { updateNet(); });
 document.addEventListener('visibilitychange', () => { if(!document.hidden) checkOrder(false); });
 
+/* ---------
 /* ---------- Khôi phục trạng thái ---------- */
 $('key').value = store.get('lastKey') || store.get('pkey') || '';
 renderSaved();
