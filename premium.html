@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Mua key tải trực tiếp</title>
+<title>Phuc03 Premium – Mua key tải trực tiếp</title>
 <style>
 :root{--bg:#050505;--panel:#0b0b0b;--panel2:#101010;--line:#1f1f1f;--line2:#2b2b2b;--text:#f5f5f5;--muted:#8a8a8a;--accent:#c6ff3d;--ok:#3ddc84;--err:#ff5a5a;--info:#8fc0ff}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -36,7 +36,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .row span:first-child{color:var(--muted)}
 .row b{margin-left:auto;text-align:right;overflow-wrap:anywhere}
 .copy{padding:5px 9px;font-size:.66rem}
-.msg{margin-top:12px;padding:10px 14px;font-size:.82rem;border:1px solid var(--line2);overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.msg{margin-top:12px;padding:10px 14px;font-size:.82rem;border:1px solid var(--line2);overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-line}
 .msg.ok{color:var(--ok);border-color:var(--ok)}
 .msg.error{color:#ffb3b3;border-color:var(--err)}
 .msg.info{color:var(--info);border-color:#3b5bdb}
@@ -67,6 +67,13 @@ footer a:hover{color:var(--accent)}
 .toast.info{border-color:#3b5bdb;color:var(--info)}
 @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #left{color:var(--accent)}
+
+/* HWID */
+.hwid-row{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 11px;border:1px dashed var(--line);background:#0d0d0d;font-size:.72rem}
+.hwid-row .lbl{color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-size:.6rem;font-weight:700;flex:0 0 auto}
+.hwid-row b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent);font-weight:600;margin-left:auto;overflow-wrap:anywhere;text-align:right;letter-spacing:.04em;user-select:all}
+.hwid-row .status{flex:0 0 auto;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border:1px solid var(--line2);color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.hwid-row .status.hw{color:var(--accent);border-color:rgba(198,255,61,.35);background:rgba(198,255,61,.06)}
 
 /* Bước thanh toán */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
@@ -153,6 +160,8 @@ footer a:hover{color:var(--accent)}
   .dl-go{flex:1;justify-content:center}
   .dl-copy{flex:0 0 auto}
   .result-head{flex-direction:column;align-items:stretch}
+  .hwid-row{flex-wrap:wrap}
+  .hwid-row b{flex:1 1 100%;text-align:left;order:3}
 }
 </style>
 </head>
@@ -204,6 +213,12 @@ footer a:hover{color:var(--accent)}
 <div class="card">
   <h2>02 · Kích hoạt key</h2>
   <input id="key" placeholder="P03-XXXXXXXXXXXXXXXX" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="Key Premium">
+  <div class="hwid-row">
+    <span class="lbl">Mã máy (HWID)</span>
+    <span class="status" id="hwidType">…</span>
+    <b id="hwidText">…</b>
+    <button class="copy" id="copyHwid" type="button">Chép</button>
+  </div>
   <div class="chips" id="saved" hidden></div>
   <div class="actions">
     <button class="primary" id="activate">Mở khóa</button>
@@ -228,7 +243,8 @@ footer a:hover{color:var(--accent)}
   <h2>Câu hỏi thường gặp</h2>
   <details><summary>Tải lại trang có mất đơn không?</summary><p>Không. Đơn được lưu trên trình duyệt này trong 24 giờ. Đừng dùng tab ẩn danh hoặc xóa dữ liệu trình duyệt.</p></details>
   <details><summary>Đã chuyển tiền mà chưa có key?</summary><p>Bấm “Kiểm tra ngay”. Vẫn chưa có thì gửi mã đơn và ảnh giao dịch lên Discord.</p></details>
-  <details><summary>Đổi điện thoại thì sao?</summary><p>Mỗi key dùng trên một trình duyệt. Liên hệ Discord để được đổi máy.</p></details>
+  <details><summary>HWID là gì?</summary><p>HWID (mã máy) là mã định danh được tạo từ chính thiết bị và trình duyệt của bạn, không phải mã ngẫu nhiên. Nhờ vậy nếu bạn xóa dữ liệu trình duyệt, key vẫn nhận ra đúng máy và hoạt động tiếp bình thường — không bị mất quyền. Mã hiển thị ở mục “Mã máy (HWID)”.</p></details>
+  <details><summary>Đổi điện thoại thì sao?</summary><p>Mỗi key gắn với một HWID. Khi cần đổi máy, sao chép HWID của máy mới rồi gửi lên Discord kèm key để được đổi.</p></details>
   <details><summary>Mua nhiều lần thì sao?</summary><p>Mỗi key đã kích hoạt được lưu thành một ô nhỏ dưới ô nhập key, kèm chấm màu trạng thái (xanh: còn hạn, vàng: vĩnh viễn, đỏ: hết hạn). Bấm vào ô để chuyển qua lại giữa các key.</p></details>
 </div>
 
@@ -257,12 +273,101 @@ const store = {
   del(...k){ try{ k.forEach(x => localStorage.removeItem(x)); }catch(_){ } }
 };
 
-/* ---------- Thiết bị (giữ tương thích tên cũ) ---------- */
-let device = store.get('deviceId') || store.get('device');
-if(!device){
-  device = (typeof crypto !== 'undefined' && crypto.randomUUID)
-    ? crypto.randomUUID()
-    : 'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,10);
+/* =========================================================
+   HWID – mã máy ổn định (fingerprint + lưu đệm)
+   ========================================================= */
+const PREFER_HWID = false; // false: giữ UUID cũ nếu máy đã từng dùng (không làm lệch key cũ)
+                           // true : luôn dùng HWID (key cũ phải bấm "Đổi máy" ở admin 1 lần)
+
+function safe(fn, fb = ''){
+  try{ const v = fn(); return v === undefined || v === null ? fb : v; }catch(_){ return fb; }
+}
+
+/* Mix chuỗi -> 16 ký tự hex (2 khối 32-bit, không cần BigInt / crypto.subtle) */
+function hash16(str){
+  let h1 = 0x811c9dc5, h2 = 0x9e3779b9 ^ 0x01000193;
+  for(let i = 0; i < str.length; i++){
+    const c = str.charCodeAt(i);
+    h1 ^= c; h1 = Math.imul(h1, 0x01000193);
+    h2 ^= (c + i); h2 = Math.imul(h2, 0x85ebca6b); h2 ^= h2 >>> 13;
+  }
+  h1 ^= h1 >>> 16; h1 = Math.imul(h1, 0x85ebca6b); h1 ^= h1 >>> 13;
+  h2 ^= h2 >>> 16; h2 = Math.imul(h2, 0xc2b2ae35); h2 ^= h2 >>> 16;
+  return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+}
+
+/* Chữ ký canvas – phần rất đặc trưng cho GPU/font/OS */
+function canvasSig(){
+  return safe(() => {
+    const c = document.createElement('canvas');
+    c.width = 240; c.height = 60;
+    const ctx = c.getContext('2d');
+    if(!ctx) return '';
+    const g = ctx.createLinearGradient(0, 0, 240, 60);
+    g.addColorStop(0, '#c6ff3d'); g.addColorStop(1, '#3ddc84');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 240, 60);
+    ctx.fillStyle = '#050505';
+    ctx.font = '16px Inter, Arial, sans-serif';
+    ctx.fillText('Phuc03 HWID ✓ 0123456789', 8, 24);
+    ctx.font = '12px ui-monospace, monospace';
+    ctx.fillText('fingerprint-v1 – P03', 8, 44);
+    ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(210, 30, 18, 0, Math.PI * 1.5); ctx.stroke();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = 'rgba(198,255,61,.4)'; ctx.fillRect(150, 8, 40, 30);
+    return c.toDataURL();
+  }, '');
+}
+
+/* Chữ ký WebGL – vendor + renderer thật của GPU */
+function webglSig(){
+  return safe(() => {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+    if(!gl) return '';
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const vendor = ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+    const renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    const ver = gl.getParameter(gl.VERSION);
+    return String(vendor || '') + '/' + String(renderer || '') + '/' + String(ver || '');
+  }, '');
+}
+
+function computeHWID(){
+  const nav = typeof navigator !== 'undefined' ? navigator : {};
+  const scr = typeof screen !== 'undefined' ? screen : {};
+  const parts = [
+    'v1',
+    'ua:' + (nav.userAgent || ''),
+    'lang:' + safe(() => (nav.languages && nav.languages.join(',')) || nav.language, ''),
+    'plat:' + (nav.platform || ''),
+    'cores:' + (nav.hardwareConcurrency || 0),
+    'mem:' + (nav.deviceMemory || 0),
+    'touch:' + (nav.maxTouchPoints || 0),
+    'dnt:' + (nav.doNotTrack || ''),
+    'tz:' + safe(() => Intl.DateTimeFormat().resolvedOptions().timeZone, ''),
+    'scr:' + [scr.width, scr.height, scr.colorDepth, scr.availWidth, scr.availHeight].join('x'),
+    'dpr:' + (window.devicePixelRatio || 1),
+    'canvas:' + canvasSig(),
+    'webgl:' + webglSig()
+  ].join('|');
+  const hex = hash16(parts);
+  return 'HW-' + hex.match(/.{4}/g).join('-').toUpperCase();
+}
+
+/* Ưu tiên giá trị đã lưu để máy không bị "đổi mã" khi trình duyệt cập nhật nhỏ */
+let HWID = store.get('hwid');
+if(!HWID){
+  HWID = computeHWID();
+  store.set('hwid', HWID);
+}
+
+/* Thiết bị gửi lên server: giữ tương thích UUID cũ cho máy đã kích hoạt trước đây */
+const legacyDevice = store.get('deviceId') || store.get('device') || '';
+let device;
+if(PREFER_HWID || !legacyDevice || /^HW-/.test(legacyDevice)){
+  device = HWID;
+}else{
+  device = legacyDevice;
 }
 store.set('deviceId', device);
 store.set('device', device);
@@ -330,7 +435,7 @@ async function api(body){
     const res = await fetch('/api/key', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ hwid: HWID, ...body }),
       signal: ctrl.signal
     });
     const data = await res.json().catch(() => ({}));
@@ -346,6 +451,9 @@ function errText(e){
   if(e && e.status === 429) return 'Bạn thao tác quá nhanh, vui lòng đợi 1 phút rồi thử lại.';
   if(e && e.status === 401) return 'Key hoặc đơn không hợp lệ.';
   return (e && e.message) || 'Có lỗi xảy ra, thử lại nhé.';
+}
+function isDeviceMismatch(e){
+  return /thiết bị|thiết bị khác|máy khác|device|hwid|kích hoạt trên/i.test((e && e.message) || '');
 }
 
 /* ---------- Sao chép (có fallback) ---------- */
@@ -369,6 +477,17 @@ async function copyText(text, btn, okLabel='Đã chép'){
   }
   if(ok) buzz(20);
   toast(ok ? 'Đã chép vào bộ nhớ tạm' : 'Không tự chép được, hãy chép tay', ok ? 'ok' : 'error');
+}
+
+/* ---------- Hiển thị HWID ---------- */
+function renderHwid(){
+  const isHw = /^HW-/.test(device);
+  $('hwidText').textContent = device;
+  $('hwidType').textContent = isHw ? 'HWID' : 'ID cũ';
+  $('hwidType').className = 'status' + (isHw ? ' hw' : '');
+  $('hwidType').title = isHw
+    ? 'Mã máy được tạo từ thiết bị và trình duyệt'
+    : 'Máy này đã kích hoạt trước khi có HWID – đang giữ mã cũ để không mất key';
 }
 
 /* ---------- Định dạng thời gian ---------- */
@@ -506,7 +625,8 @@ document.querySelectorAll('[data-plan]').forEach(btn => btn.onclick = async () =
     toast('Đã tạo đơn ' + o.code, 'ok');
     setTimeout(() => $('order').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
   }catch(e){
-    show('msg', errText(e), 'error');
+    show('msg
+             show('msg', errText(e), 'error');
   }finally{
     all.forEach(b => b.disabled = false);
   }
@@ -822,7 +942,15 @@ async function activate(){
     $('pill').textContent = 'Chưa kích hoạt';
     $('pill').className = 'pill';
     clearInterval(expTimer);
-    show('keyMsg', errText(e), 'error');
+    if(isDeviceMismatch(e)){
+      /* Key đang dùng trên máy khác → hiện HWID hiện tại để gửi admin đổi máy */
+      renderHwid();
+      const msg = e.message + '\n\nMã máy (HWID) của bạn: ' + device
+        + '\nGửi mã này kèm key lên Discord để được đổi máy.';
+      show('keyMsg', msg, 'error');
+    }else{
+      show('keyMsg', errText(e), 'error');
+    }
   }finally{
     $('activate').disabled = false;
     $('activate').textContent = 'Mở khóa';
@@ -844,6 +972,8 @@ $('copyKey').onclick = () => {
   if(!v) return toast('Chưa có key để chép', 'error');
   copyText(v, $('copyKey'), 'Đã chép key');
 };
+$('copyHwid').onclick = () => copyText(device, $('copyHwid'), 'Đã chép HWID');
+
 $('forget').onclick = async () => {
   const ok = await openModal({
     title: 'Quên key',
@@ -869,9 +999,9 @@ window.addEventListener('online', () => { updateNet(); toast('Đã có mạng tr
 window.addEventListener('offline', () => { updateNet(); });
 document.addEventListener('visibilitychange', () => { if(!document.hidden) checkOrder(false); });
 
-/* ---------
 /* ---------- Khôi phục trạng thái ---------- */
 $('key').value = store.get('lastKey') || store.get('pkey') || '';
+renderHwid();
 renderSaved();
 updateNet();
 if(order) renderOrder();
