@@ -4,469 +4,236 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Phuc03 Premium – Mua key tải trực tiếp</title>
+<title>Mua key tải trực tiếp</title>
 <style>
-  :root{
-    --bg:#050505;
-    --panel:#0b0b0b;
-    --panel-2:#101010;
-    --line:#1f1f1f;
-    --line-2:#2b2b2b;
-    --text:#f5f5f5;
-    --muted:#8a8a8a;
-    --accent:#c6ff3d;
-    --ok:#3ddc84;
-    --ok-bg:#0d2b1a;
-    --err:#ff5a5a;
-    --err-bg:#2b0d0d;
-    --info-bg:#0d1a2b;
-    --radius:2px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{
-    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    background:var(--bg);color:var(--text);line-height:1.45;
-    padding:32px 20px 48px;min-height:100vh;
-    -webkit-font-smoothing:antialiased;
-    background-image:
-      linear-gradient(to right,#111 1px,transparent 1px),
-      linear-gradient(to bottom,#111 1px,transparent 1px);
-    background-size:48px 48px;
-    background-position:center top;
-  }
-  .wrap{max-width:640px;margin:0 auto;position:relative}
-
-  /* Header */
-  header{
-    text-align:left;margin-bottom:28px;padding-bottom:18px;
-    border-bottom:1px solid var(--line);
-    display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
-  }
-  .brand{display:flex;align-items:center;gap:12px}
-  .brand-badge{
-    width:36px;height:36px;border:1px solid var(--accent);border-radius:var(--radius);
-    display:grid;place-items:center;color:var(--accent);font-weight:700;font-size:13px;
-    background:rgba(198,255,61,.06);letter-spacing:.02em;
-  }
-  header h1{font-size:1.05rem;font-weight:600;letter-spacing:-.01em}
-  header p{color:var(--muted);font-size:.78rem;margin-top:3px;letter-spacing:.02em}
-  .status-pill{
-    display:inline-flex;align-items:center;gap:6px;font-size:.7rem;letter-spacing:.08em;
-    text-transform:uppercase;color:var(--muted);border:1px solid var(--line);
-    padding:5px 10px;border-radius:var(--radius);background:var(--panel);
-  }
-  .status-pill::before{content:"";width:6px;height:6px;background:var(--muted);display:block}
-  .status-pill.live{color:var(--accent);border-color:rgba(198,255,61,.3)}
-  .status-pill.live::before{background:var(--accent);box-shadow:0 0 8px var(--accent)}
-
-  /* Cards */
-  .card{
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    padding:22px;margin-bottom:16px;position:relative;
-  }
-  .card-head{
-    display:flex;justify-content:space-between;align-items:center;gap:10px;
-    margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line);
-  }
-  .card-head h2{
-    font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--muted);display:flex;align-items:center;gap:8px;
-  }
-  .card-head h2 .dot{width:5px;height:5px;background:var(--accent);display:block}
-  .card-index{
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-    font-size:.68rem;color:var(--muted);letter-spacing:.05em;
-  }
-
-  /* Form */
-  label{
-    display:block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
-    color:var(--muted);margin-bottom:7px;font-weight:600;
-  }
-  input{
-    width:100%;padding:12px 14px;border-radius:var(--radius);
-    border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);
-    font-size:.9rem;font-family:inherit;transition:border-color .15s,background .15s;
-  }
-  input::placeholder{color:#555}
-  input:focus{outline:none;border-color:var(--accent);background:#0d0d0d}
-  .field{margin-bottom:14px}
-
-  /* Buttons */
-  button{
-    padding:11px 18px;border-radius:var(--radius);border:1px solid var(--line-2);
-    cursor:pointer;font-size:.78rem;font-weight:600;letter-spacing:.06em;
-    text-transform:uppercase;font-family:inherit;background:var(--panel-2);
-    color:var(--text);transition:background .15s,border-color .15s,color .15s,transform .08s;
-    display:inline-flex;align-items:center;gap:7px;justify-content:center;
-  }
-  button:active:not(:disabled){transform:translateY(1px)}
-  button:disabled{opacity:.4;cursor:not-allowed}
-  .btn-primary{background:var(--accent);border-color:var(--accent);color:#000}
-  .btn-primary:hover:not(:disabled){background:#d6ff66;border-color:#d6ff66}
-  .btn-ghost{background:transparent;border-color:var(--line-2);color:var(--text)}
-  .btn-ghost:hover:not(:disabled){border-color:var(--text);background:#141414}
-  .btn-block{width:100%}
-
-  /* Plan grid */
-  .plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .plan-btn{
-    background:var(--panel-2);border:1px solid var(--line-2);border-radius:var(--radius);
-    padding:18px 16px;cursor:pointer;color:var(--text);text-align:left;
-    display:flex;flex-direction:column;gap:6px;transition:border-color .15s,background .15s;
-    font-family:inherit;
-  }
-  .plan-btn:hover:not(:disabled){border-color:var(--accent);background:#0d0d0d}
-  .plan-btn:disabled{opacity:.4;cursor:not-allowed}
-  .plan-name{
-    font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
-    font-weight:600;
-  }
-  .plan-price{
-    font-size:1.25rem;font-weight:700;color:var(--accent);letter-spacing:-.02em;
-  }
-  .plan-meta{font-size:.72rem;color:var(--muted)}
-
-  /* QR area */
-  .qr-wrap{
-    margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:var(--radius);
-    background:var(--panel-2);
-  }
-  .qr-wrap .qr-head{
-    display:flex;justify-content:space-between;align-items:center;
-    margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line);
-  }
-  .qr-wrap .qr-head span:first-child{
-    font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;
-  }
-  .qr-body{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
-  .qr-body img{
-    width:200px;max-width:100%;border-radius:var(--radius);
-    border:1px solid var(--line-2);background:#fff;padding:6px;flex-shrink:0;
-  }
-  .qr-info{flex:1;min-width:200px;display:flex;flex-direction:column;gap:10px}
-  .qr-row{
-    display:flex;justify-content:space-between;align-items:baseline;gap:10px;
-    font-size:.82rem;padding-bottom:8px;border-bottom:1px dashed var(--line);
-  }
-  .qr-row:last-child{border-bottom:none;padding-bottom:0}
-  .qr-row .k{color:var(--muted);letter-spacing:.04em;font-size:.72rem;text-transform:uppercase;font-weight:600}
-  .qr-row .v{color:var(--text);text-align:right;overflow-wrap:anywhere}
-  .qr-row .v.amount{color:var(--accent);font-weight:700;font-size:1rem}
-  .qr-row .v.code{
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-    color:var(--accent);font-weight:600;letter-spacing:.04em;
-  }
-  .qr-note{
-    font-size:.78rem;color:var(--muted);margin-top:4px;line-height:1.5;
-  }
-  .qr-note b{color:var(--accent);font-weight:600}
-
-  /* Result */
-  .result-wrap{margin-top:16px}
-  .result-exp{
-    font-size:.8rem;color:var(--muted);margin-bottom:12px;
-    padding-bottom:10px;border-bottom:1px solid var(--line);
-    letter-spacing:.04em;text-transform:uppercase;
-  }
-  .result-exp b{color:var(--accent);letter-spacing:0;text-transform:none}
-  .link-list{list-style:none;display:flex;flex-direction:column;gap:8px}
-  .link-item{
-    background:var(--panel-2);border:1px solid var(--line);border-left:2px solid var(--accent);
-    border-radius:var(--radius);transition:border-color .15s,background .15s;
-  }
-  .link-item:hover{border-color:var(--line-2);border-left-color:var(--accent);background:#141414}
-  .link-item a{
-    display:flex;justify-content:space-between;align-items:center;gap:12px;
-    padding:14px 16px;color:var(--text);text-decoration:none;font-size:.85rem;
-    font-weight:600;letter-spacing:.02em;
-  }
-  .link-item a::after{
-    content:"↓";color:var(--accent);font-size:1rem;font-weight:400;
-  }
-
-  /* Messages */
-  .msg{
-    margin-top:14px;padding:10px 14px;border-radius:var(--radius);font-size:.82rem;
-    display:none;overflow-wrap:anywhere;border:1px solid transparent;
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  }
-  .msg.show{display:block}
-  .msg.ok{background:var(--ok-bg);color:var(--ok);border-color:rgba(61,220,132,.35)}
-  .msg.error{background:var(--err-bg);color:#ffb3b3;border-color:rgba(255,90,90,.35)}
-  .msg.info{background:var(--info-bg);color:#8fc0ff;border-color:rgba(100,150,255,.3)}
-
-  .hidden{display:none !important}
-
-  /* Footer */
-  .foot{
-    display:flex;justify-content:space-between;align-items:center;
-    margin-top:8px;padding-top:16px;border-top:1px solid var(--line);
-    font-size:.75rem;color:var(--muted);
-  }
-  .foot a{
-    color:var(--muted);text-decoration:none;letter-spacing:.05em;
-    text-transform:uppercase;font-size:.7rem;font-weight:600;transition:color .15s;
-  }
-  .foot a:hover{color:var(--accent)}
-
-  @media (max-width:560px){
-    body{padding:20px 14px 36px}
-    header{flex-direction:column;align-items:flex-start}
-    .plan-grid{grid-template-columns:1fr}
-    .qr-body{flex-direction:column;align-items:stretch}
-    .qr-body img{width:100%;max-width:240px;margin:0 auto}
-    .foot{flex-direction:column;gap:10px;align-items:flex-start}
-  }
+:root{--bg:#050505;--panel:#0b0b0b;--panel2:#101010;--line:#1f1f1f;--line2:#2b2b2b;--text:#f5f5f5;--muted:#8a8a8a;--accent:#c6ff3d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg) linear-gradient(to right,#111 1px,transparent 1px) center top/48px 48px;background-image:linear-gradient(to right,#111 1px,transparent 1px),linear-gradient(to bottom,#111 1px,transparent 1px);color:var(--text);line-height:1.45;padding:28px 16px 40px;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+h1{font-size:1.05rem}header p,.muted{color:var(--muted);font-size:.78rem}
+.pill{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);padding:5px 10px;background:var(--panel)}
+.pill.live{color:var(--accent);border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);padding:20px;margin-bottom:16px}
+h2{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+input{width:100%;padding:12px 14px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-size:.9rem}
+input:focus{outline:none;border-color:var(--accent)}
+button,.btn{padding:11px 14px;border:1px solid var(--line2);border-radius:2px;background:var(--panel2);color:var(--text);cursor:pointer;font:600 .76rem inherit;font-family:inherit;text-transform:uppercase;letter-spacing:.05em;text-decoration:none;text-align:center}
+button:hover,.btn:hover{border-color:var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:var(--accent);border-color:var(--accent);color:#000}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plan{text-align:left;padding:18px 16px;text-transform:none}
+.plan b{display:block;color:var(--accent);font-size:1.25rem;margin:4px 0}
+.box{margin-top:14px;padding:16px;border:1px solid var(--line);background:var(--panel2)}
+#qr{display:block;width:240px;max-width:100%;margin:0 auto 12px;background:#fff;padding:6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.82rem}
+.row span:first-child{color:var(--muted)}
+.row b{margin-left:auto;text-align:right;overflow-wrap:anywhere}
+.copy{padding:5px 9px;font-size:.66rem}
+.msg{margin-top:12px;padding:10px 14px;font-size:.82rem;border:1px solid var(--line2);overflow-wrap:anywhere}
+.msg.ok{color:#3ddc84;border-color:#3ddc84}.msg.error{color:#ffb3b3;border-color:#ff5a5a}
+[hidden]{display:none!important}
+ul{list-style:none;display:grid;gap:8px;margin-top:12px}
+li a{display:block;padding:14px 16px;background:var(--panel2);border-left:2px solid var(--accent);color:var(--text);text-decoration:none;font-weight:600;font-size:.85rem}
+details{font-size:.82rem;padding:9px 0;border-bottom:1px solid var(--line)}
+summary{cursor:pointer}details p{color:var(--muted);margin-top:6px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+footer{display:flex;justify-content:space-between;gap:10px;font-size:.75rem}
+footer a{color:var(--muted);text-decoration:none}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
+<header>
+  <div><h1>Phuc03 Premium</h1><p>Nhập key để tải trực tiếp, không quảng cáo</p></div>
+  <span class="pill" id="pill">Chưa kích hoạt</span>
+</header>
 
-  <header>
-    <div class="brand">
-      <div class="brand-badge">P03</div>
-      <div>
-        <h1>Phuc03 Premium</h1>
-        <p>Nhập key để tải trực tiếp, không quảng cáo</p>
-      </div>
-    </div>
-    <span class="status-pill" id="statusPill">Chưa kích hoạt</span>
-  </header>
-
-  <!-- Chọn gói -->
-  <div class="card">
-    <div class="card-head">
-      <h2><span class="dot"></span>Chọn gói dịch vụ</h2>
-      <span class="card-index">01 / PLANS</span>
-    </div>
-    <div class="plan-grid">
-      <button class="plan-btn" data-plan="7" data-price="10000">
-        <span class="plan-name">Gói tuần</span>
-        <span class="plan-price">10.000đ</span>
-        <span class="plan-meta">7 ngày sử dụng</span>
-      </button>
-      <button class="plan-btn" data-plan="30" data-price="35000">
-        <span class="plan-name">Gói tháng</span>
-        <span class="plan-price">35.000đ</span>
-        <span class="plan-meta">30 ngày sử dụng</span>
-      </button>
-    </div>
-
-    <!-- QR thanh toán -->
-    <div id="order" class="qr-wrap hidden">
-      <div class="qr-head">
-        <span>Thanh toán VietQR</span>
-        <span class="card-index">AUTO</span>
-      </div>
-      <div class="qr-body">
-        <img id="qr" alt="Mã VietQR">
-        <div class="qr-info">
-          <div class="qr-row">
-            <span class="k">Số tiền</span>
-            <span class="v amount" id="qAmount"></span>
-          </div>
-          <div class="qr-row">
-            <span class="k">Ngân hàng</span>
-            <span class="v">BVBank</span>
-          </div>
-          <div class="qr-row">
-            <span class="k">Số TK</span>
-            <span class="v">99ZP26232M67242839</span>
-          </div>
-          <div class="qr-row">
-            <span class="k">Chủ TK</span>
-            <span class="v">TRUONG THANH LONG</span>
-          </div>
-          <div class="qr-row">
-            <span class="k">Nội dung</span>
-            <span class="v code" id="qCode"></span>
-          </div>
-        </div>
-      </div>
-      <p class="qr-note">Chuyển <b>đúng số tiền</b> và <b>đúng nội dung</b> trên. Giữ trang này mở, key sẽ tự động hiện khi hệ thống xác nhận.</p>
-    </div>
-
-    <div id="msg" class="msg"></div>
+<div class="card">
+  <h2>01 · Chọn gói</h2>
+  <div class="grid">
+    <button class="plan" data-plan="7">Gói tuần<b>10.000đ</b><span class="muted">7 ngày sử dụng</span></button>
+    <button class="plan" data-plan="30">Gói tháng<b>35.000đ</b><span class="muted">30 ngày sử dụng</span></button>
   </div>
-
-  <!-- Kích hoạt key -->
-  <div class="card">
-    <div class="card-head">
-      <h2><span class="dot"></span>Kích hoạt key</h2>
-      <span class="card-index">02 / ACTIVATE</span>
-    </div>
-    <div class="field">
-      <label for="key">Key Premium</label>
-      <input id="key" placeholder="P03-XXXXXXXXXXXXXXXX" autocomplete="off" spellcheck="false">
-    </div>
-    <button class="btn-primary btn-block" id="activate">Mở khóa</button>
-    <div id="activateMsg" class="msg"></div>
-
-    <div id="result" class="result-wrap hidden">
-      <div class="result-exp" id="expText"></div>
-      <ul id="links" class="link-list"></ul>
+  <div class="box" id="order" hidden>
+    <img id="qr" alt="Mã VietQR">
+    <div class="row"><span>Ngân hàng</span><b>BVBank</b></div>
+    <div class="row"><span>Số TK</span><b id="acc">99ZP26232M67242839</b><button class="copy" data-copy="acc">Chép</button></div>
+    <div class="row"><span>Chủ TK</span><b>TRUONG THANH LONG</b></div>
+    <div class="row"><span>Số tiền</span><b id="amount"></b><button class="copy" data-copy="amount">Chép</button></div>
+    <div class="row"><span>Nội dung</span><b id="code"></b><button class="copy" data-copy="code">Chép</button></div>
+    <p class="muted" style="margin-top:10px">Chuyển đúng số tiền và nội dung. Hãy chụp lại mã đơn. Đơn còn hiệu lực <span id="left"></span>.</p>
+    <div class="actions">
+      <button id="checkNow">Kiểm tra ngay</button>
+      <a class="btn" id="openQr" target="_blank" rel="noopener">Mở ảnh QR</a>
+      <a class="btn" href="https://discord.gg/GrTCy2DHEX" target="_blank" rel="noopener">Hỗ trợ Discord</a>
+      <button id="cancel">Hủy đơn</button>
     </div>
   </div>
+  <div class="msg" id="msg" hidden></div>
+</div>
 
-  <div class="foot">
-    <span>© Phuc03 Premium</span>
-    <a href="admin.html">⚙ Quản trị</a>
+<div class="card">
+  <h2>02 · Kích hoạt key</h2>
+  <input id="key" placeholder="P03-XXXXXXXXXXXXXXXX" autocomplete="off" spellcheck="false" aria-label="Key Premium">
+  <div class="actions">
+    <button class="primary" id="activate">Mở khóa</button>
+    <button id="copyKey">Chép key</button>
+  </div>
+  <div class="msg" id="keyMsg" hidden></div>
+  <div id="result" hidden>
+    <p class="muted" id="exp" style="margin-top:12px"></p>
+    <ul id="links"></ul>
+    <button id="forget" style="margin-top:12px">Quên key trên máy này</button>
   </div>
 </div>
 
+<div class="card">
+  <h2>Câu hỏi thường gặp</h2>
+  <details><summary>Tải lại trang có mất đơn không?</summary><p>Không. Đơn được lưu trên trình duyệt này trong 24 giờ. Đừng dùng tab ẩn danh hoặc xóa dữ liệu trình duyệt.</p></details>
+  <details><summary>Đã chuyển tiền mà chưa có key?</summary><p>Bấm “Kiểm tra ngay”. Vẫn chưa có thì gửi mã đơn và ảnh giao dịch lên Discord.</p></details>
+  <details><summary>Đổi điện thoại thì sao?</summary><p>Mỗi key dùng trên một trình duyệt. Liên hệ Discord để được đổi máy.</p></details>
+</div>
+
+<footer><span>© Phuc03 Premium</span><a href="/">← Trang chủ</a></footer>
+</div>
+
 <script>
-const API = '/api/key';
 const $ = id => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
+  del(...k) { try { k.forEach(x => localStorage.removeItem(x)); } catch (_) {} }
+};
+// Đọc cả tên lưu cũ để khách không mất key, mất đơn
+const device = store.get('deviceId') || store.get('device') || crypto.randomUUID();
+store.set('deviceId', device);
 
-const showMsg = (el, text, type = 'error') => {
+let order = null, timer = null, busy = false;
+try { order = JSON.parse(store.get('pendingOrder') || store.get('order')); } catch (_) {}
+
+function show(id, text, type = '') {
+  const el = $(id);
   el.textContent = text;
-  el.className = 'msg show ' + type;
-};
-const clearMsg = el => { el.className = 'msg'; el.textContent = ''; };
-
-const setStatus = (live, text) => {
-  const pill = $('statusPill');
-  pill.textContent = text;
-  pill.classList.toggle('live', live);
-};
-
-let deviceId = localStorage.getItem('deviceId');
-if (!deviceId) {
-  deviceId = crypto.randomUUID();
-  localStorage.setItem('deviceId', deviceId);
+  el.className = 'msg ' + type;
+  el.hidden = !text;
 }
-$('key').value = localStorage.getItem('lastKey') || '';
 
-async function api(payload) {
-  const res = await fetch(API, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-  let data = {};
-  try { data = await res.json(); } catch (_) {}
-  if (!res.ok) throw new Error(data.error || ('Lỗi HTTP ' + res.status));
+async function api(body) {
+  const res = await fetch('/api/key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Lỗi HTTP ' + res.status), { status: res.status });
   return data;
 }
 
-/* ---------- Tạo đơn hàng ---------- */
-let pollTimer = null;
+async function copy(text, button) {
+  const old = button.textContent;
+  try { await navigator.clipboard.writeText(text); button.textContent = 'Đã chép'; }
+  catch (_) { button.textContent = 'Hãy chép tay'; }
+  setTimeout(() => button.textContent = old, 1500);
+}
 
-async function createOrder(plan) {
-  clearMsg($('msg'));
-  document.querySelectorAll('.plan-btn').forEach(b => b.disabled = true);
+function closeOrder() {
+  clearInterval(timer);
+  order = null;
+  store.del('pendingOrder', 'order');
+  $('order').hidden = true;
+}
+
+function renderOrder() {
+  $('order').hidden = false;
+  const url = 'https://img.vietqr.io/image/970454-99ZP26232M67242839-compact2.png?amount=' + order.price +
+    '&addInfo=' + order.code + '&accountName=' + encodeURIComponent('TRUONG THANH LONG');
+  $('qr').src = url;
+  $('openQr').href = url;
+  $('amount').textContent = order.price.toLocaleString('vi-VN') + 'đ';
+  $('code').textContent = order.code;
+  if (!order.created) order.created = Date.now();
+  store.set('pendingOrder', JSON.stringify(order));
+  clearInterval(timer);
+  timer = setInterval(checkOrder, 8000);
+  checkOrder();
+}
+
+async function checkOrder(manual) {
+  if (!order || busy) return;
+  busy = true;
+  const mins = Math.max(0, Math.floor((order.created + 864e5 - Date.now()) / 60000));
+  $('left').textContent = Math.floor(mins / 60) + ' giờ ' + (mins % 60) + ' phút';
   try {
-    const order = await api({ action: 'order', plan, device: deviceId });
-    localStorage.setItem('pendingOrder', JSON.stringify(order));
-    renderOrder(order);
+    const res = await api({ action: 'status', code: order.code, token: order.token });
+    if (res.key) {
+      store.set('lastKey', res.key);
+      $('key').value = res.key;
+      closeOrder();
+      show('msg', 'Thanh toán thành công! Hãy lưu lại key.', 'ok');
+      activate();
+    } else if (manual) show('msg', 'Chưa nhận được thanh toán. Vui lòng đợi thêm.');
+    else show('msg', '');
   } catch (e) {
-    showMsg($('msg'), e.message);
-  } finally {
-    document.querySelectorAll('.plan-btn').forEach(b => b.disabled = false);
-  }
+    // Lỗi mạng thì giữ đơn, chỉ xóa khi máy chủ báo đơn không còn
+    if (e.status === 404) { closeOrder(); show('msg', e.message, 'error'); }
+    else show('msg', 'Kết nối chập chờn, đơn vẫn được giữ.', 'error');
+  } finally { busy = false; }
 }
 
-function renderOrder(order) {
-  $('order').classList.remove('hidden');
-  const code = order.code;
-  const amount = order.price;
-  $('qr').src = 'https://img.vietqr.io/image/970454-99ZP26232M67242839-compact2.png'
-    + '?amount=' + amount
-    + '&addInfo=' + code
-    + '&accountName=' + encodeURIComponent('TRUONG THANH LONG');
-  $('qAmount').textContent = amount.toLocaleString('vi-VN') + 'đ';
-  $('qCode').textContent = code;
-  startPolling(order);
-}
-
-function startPolling(order) {
-  if (pollTimer) clearInterval(pollTimer);
-  pollTimer = setInterval(async () => {
-    try {
-      const res = await api({ action: 'status', code: order.code, token: order.token });
-      if (res.key) {
-        clearInterval(pollTimer);
-        pollTimer = null;
-        localStorage.removeItem('pendingOrder');
-        $('order').classList.add('hidden');
-        $('key').value = res.key;
-        localStorage.setItem('lastKey', res.key);
-        showMsg($('msg'), 'Thanh toán thành công! Đang kích hoạt key…', 'ok');
-        setTimeout(activateKey, 400);
-      }
-    } catch (e) {
-      clearInterval(pollTimer);
-      pollTimer = null;
-      localStorage.removeItem('pendingOrder');
-      showMsg($('msg'), e.message);
-    }
-  }, 8000);
-}
-
-document.querySelectorAll('.plan-btn').forEach(btn => {
-  btn.addEventListener('click', () => createOrder(btn.dataset.plan));
-});
-
-/* ---------- Kích hoạt key ---------- */
-async function activateKey() {
-  clearMsg($('activateMsg'));
-  const key = ($('key').value || '').trim().toUpperCase();
-  if (!key) return showMsg($('activateMsg'), 'Vui lòng nhập key');
+async function activate() {
+  const key = $('key').value.trim().toUpperCase();
+  if (!key) return show('keyMsg', 'Vui lòng nhập key', 'error');
   $('activate').disabled = true;
   try {
-    const data = await api({ action: 'check', key, device: deviceId });
-    localStorage.setItem('lastKey', key);
-    setStatus(true, 'Đã kích hoạt');
-
-    $('result').classList.remove('hidden');
-    $('expText').innerHTML = data.exp
-      ? 'Hạn sử dụng: <b>' + new Date(data.exp).toLocaleDateString('vi-VN') + '</b>'
-      : 'Loại key: <b>Vĩnh viễn</b>';
-
-    const list = $('links');
-    list.innerHTML = '';
-    (data.links || []).forEach(item => {
-      const li = document.createElement('li');
-      li.className = 'link-item';
-      const a = document.createElement('a');
-      a.href = item.url;
-      a.textContent = item.name;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      li.appendChild(a);
-      list.appendChild(li);
+    const data = await api({ action: 'check', key, device });
+    store.set('lastKey', key);
+    $('pill').textContent = 'Đã kích hoạt';
+    $('pill').className = 'pill live';
+    $('exp').textContent = data.exp
+      ? 'Hạn dùng: ' + new Date(data.exp).toLocaleString('vi-VN') + ' (còn ' + Math.ceil((data.exp - Date.now()) / 864e5) + ' ngày)'
+      : 'Key vĩnh viễn';
+    $('links').textContent = '';
+    data.links.forEach(x => {
+      const li = document.createElement('li'), a = document.createElement('a');
+      a.href = x.url; a.textContent = '↓ ' + x.name; a.target = '_blank'; a.rel = 'noopener';
+      li.append(a);
+      $('links').append(li);
     });
-    showMsg($('activateMsg'), 'Kích hoạt thành công!', 'ok');
+    $('result').hidden = false;
+    show('keyMsg', 'Kích hoạt thành công!', 'ok');
   } catch (e) {
-    setStatus(false, 'Chưa kích hoạt');
-    showMsg($('activateMsg'), e.message);
-  } finally {
-    $('activate').disabled = false;
-  }
+    $('result').hidden = true;
+    $('pill').textContent = 'Chưa kích hoạt';
+    $('pill').className = 'pill';
+    show('keyMsg', e.message, 'error');
+  } finally { $('activate').disabled = false; }
 }
 
-$('activate').onclick = activateKey;
-$('key').addEventListener('keydown', e => {
-  if (e.key === 'Enter') $('activate').click();
+document.querySelectorAll('[data-plan]').forEach(btn => btn.onclick = async () => {
+  if (order && !confirm('Đang có đơn ' + order.code + '. Nếu đã chuyển tiền, hãy bấm Hủy. Vẫn tạo đơn mới?')) return;
+  const all = document.querySelectorAll('[data-plan]');
+  all.forEach(b => b.disabled = true);
+  try {
+    order = await api({ action: 'order', plan: btn.dataset.plan, device });
+    show('msg', '');
+    renderOrder();
+  } catch (e) { show('msg', e.message, 'error'); }
+  finally { all.forEach(b => b.disabled = false); }
 });
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
+  const id = b.dataset.copy;
+  copy(id === 'amount' ? String(order.price) : $(id).textContent, b);
+});
+$('checkNow').onclick = () => checkOrder(true);
+$('cancel').onclick = () => { if (confirm('Nếu đã chuyển tiền thì đừng hủy. Bạn chắc chắn muốn hủy đơn?')) closeOrder(); };
+$('activate').onclick = activate;
+$('key').onkeydown = e => { if (e.key === 'Enter') activate(); };
+$('copyKey').onclick = () => { if ($('key').value) copy($('key').value, $('copyKey')); };
+$('forget').onclick = () => { if (confirm('Hãy chắc là bạn đã lưu key. Xóa key khỏi máy này?')) { store.del('lastKey', 'pkey'); location.reload(); } };
+// Quay lại từ app ngân hàng thì kiểm tra ngay
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkOrder(); });
 
-/* ---------- Khôi phục đơn đang chờ & tự kích hoạt ---------- */
-(function init() {
-  const pending = localStorage.getItem('pendingOrder');
-  if (pending) {
-    try {
-      renderOrder(JSON.parse(pending));
-    } catch (_) {
-      localStorage.removeItem('pendingOrder');
-    }
-  }
-  const last = localStorage.getItem('lastKey');
-  if (last && $('key').value === last) {
-    activateKey();
-  }
-})();
+$('key').value = store.get('lastKey') || store.get('pkey') || '';
+if (order && order.code) renderOrder();
+if ($('key').value) activate();
 </script>
 </body>
 </html>
