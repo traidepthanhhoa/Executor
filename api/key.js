@@ -13,12 +13,14 @@ const ADMIN_SECRET = (process.env.ADMIN_SECRET || '').trim();
 const NOTIFY_SECRET = process.env.NOTIFY_SECRET || '';
 const VERIFY_SECRET = process.env.VERIFY_SECRET || ADMIN_SECRET || 'phuc03-verify';
 const CRON_SECRET = (process.env.CRON_SECRET || ADMIN_SECRET).trim();
-const CAPTCHA_OFF = process.env.CAPTCHA_OFF === '1';
+const CAPTCHA_OFF = ['1', 'true', 'on', 'yes'].includes(String(process.env.CAPTCHA_OFF || '').toLowerCase());
 const FUZZY_ON = process.env.HWID_FUZZY !== '0';
 const SESSION_TTL = 8 * 3600 * 1000;
 const WARN_WITHIN = 2 * 864e5;
+const CAPTCHA_TTL = 600;
+const CAPTCHA_TRIES = 5;
 
-/* ============ Ký tự đặc biệt tạo bằng mã, không gõ trực tiếp ============ */
+/* ============ Ký tự đặc biệt tạo bằng mã ============ */
 const BT = String.fromCharCode(96);
 const FENCE = BT + BT + BT;
 const codeStr = v => BT + v + BT;
@@ -87,7 +89,7 @@ function getSession(req) {
   try { const o = JSON.parse(unb64(p)); return o && o.exp > Date.now() ? o : null; } catch (_) { return null; }
 }
 
-/* Fuzzy HWID: khớp theo từng thành phần, cần >= 75% (3/4 thành phần) */
+/* Fuzzy HWID: khớp theo từng thành phần, cần >= 75% */
 function hwidMatch(stored, given, device) {
   const s = String(stored || '').toUpperCase();
   const g = String(given || '').toUpperCase();
@@ -105,7 +107,35 @@ function hwidMatch(stored, given, device) {
   return same >= need && same > 1;
 }
 
-/* ================= Discord ================= */
+/* Nhận captcha theo mọi kiểu frontend có thể gửi */
+function parseCaptcha(body) {
+  const c = body.captcha;
+  let id = body.captchaId || body.capId || body.cap_id || body.challengeId || body.challenge_id || body.cid || '';
+  let ans = body.captchaAnswer ?? body.captcha_answer ?? body.captcha_ans ?? body.capAns ?? body.captchaCode ?? body.answer ?? body.ans ?? null;
+
+  if (c && typeof c === 'object') {
+    id = c.id || c.cid || c.challengeId || id;
+    ans = (c.ans ?? c.answer ?? c.value ?? c.code ?? ans);
+  } else if (typeof c === 'string') {
+    const s = c.trim();
+    if (s.includes(':')) {
+      const p = s.split(':');
+      id = p[0] || id;
+      ans = p[1] ?? ans;
+    } else if (s.includes('=')) {
+      const m = s.match(/id=([^&]+)/i), n = s.match(/ans(?:wer)?=([^&]+)/i);
+      if (m) id = m[1];
+      if (n) ans = n[1];
+    } else if (ans == null || ans === '') {
+      ans = s;
+    }
+  } else if (typeof c === 'number') {
+    ans = c;
+  }
+  return { id: String(id || '').trim(), ans: String(ans == null ? '' : ans).trim() };
+}
+
+/* ================= Discord webhook ================= */
 async function notify(req, title, lines = [], opts = {}) {
   const wh = opts.webhook || WEBHOOK;
   if (!wh) return;
@@ -132,7 +162,7 @@ async function notify(req, title, lines = [], opts = {}) {
   const t = setTimeout(() => ctrl.abort(), 2500);
   try {
     await fetch(wh, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl.signal });
-  } catch (_) { /* webhook lỗi không làm hỏng API */ }
+  } catch (_) { }
   finally { clearTimeout(t); }
 }
 
@@ -215,8 +245,10 @@ async function fulfill(code, order, req, source = 'auto') {
     '**Coupon:** ' + (order.coupon || '(không)'),
     '**Liên hệ:** ' + (data.contact || '(trống)'),
     '**Key:** ' + codeStr(order.key),
-    '**HWID:** ' + (data.hwid || '(trống)')
+    '**HWID:** ' + (data.hwid || '(trống)'),
+    '_Hãy chép key này gửi cho khách qua Zalo/liên hệ ở trên._'
   ], { color: COLOR.ok, button: 'Quản lý key' });
+
   return true;
 }
 
@@ -319,10 +351,9 @@ module.exports = async (req, res) => {
     const { action, key, device, hwid, secret, days, note } = body;
     const ip = ipOf(req);
 
-    /* Rate limit chung cho lệnh công khai */
     const PUBLIC_ACTIONS = ['check', 'order', 'status', 'lookup', 'challenge'];
     if (PUBLIC_ACTIONS.includes(action)) {
-      if (await hitLimit('pub:' + ip, 40, 60)) return send(429, { error: 'Thử lại sau 1 phút' });
+      if (await hitLimit('pub:' + ip, 60, 60)) return send(429, { error: 'Thử lại sau 1 phút' });
     }
 
     const get  = async k => JSON.parse((await db('HGET', 'keys', k)) || 'null');
@@ -330,10 +361,11 @@ module.exports = async (req, res) => {
 
     /* ---------- challenge: câu hỏi captcha ---------- */
     if (action === 'challenge') {
+      if (CAPTCHA_OFF) return send(200, { off: true, id: '', question: '', a: 0, b: 0 });
       const a = crypto.randomInt(1, 10), b = crypto.randomInt(1, 10);
       const id = crypto.randomBytes(8).toString('hex');
-      await db('SET', 'captcha:' + id, JSON.stringify({ a: a + b }), 'EX', 300);
-      return send(200, { id, question: a + ' + ' + b });
+      await db('SET', 'captcha:' + id, JSON.stringify({ a: a + b, n: 0 }), 'EX', CAPTCHA_TTL);
+      return send(200, { id, a, b, question: a + ' + ' + b, ttl: CAPTCHA_TTL });
     }
 
     /* ---------- check: kích hoạt key ---------- */
@@ -377,28 +409,45 @@ module.exports = async (req, res) => {
       return send(200, { exp: info.exp, serverTime: Date.now(), links: LINKS, sig: hmac(VERIFY_SECRET, sigPayload), sigPayload });
     }
 
-    /* ---------- order: tạo đơn (có captcha + coupon + liên hệ) ---------- */
+    /* ---------- order: tạo đơn ---------- */
     if (action === 'order') {
-      if (await hitLimit('ord:' + ip, 3, 60)) return send(429, { error: 'Tạo đơn quá nhanh, thử lại sau 1 phút' });
+      if (await hitLimit('ord:' + ip, 5, 60)) return send(429, { error: 'Tạo đơn quá nhanh, thử lại sau 1 phút' });
 
       if (!CAPTCHA_OFF) {
-        const cap = body.captcha || {};
-        const cj = cap.id ? JSON.parse((await db('GET', 'captcha:' + cap.id)) || 'null') : null;
-        if (!cj || Number(cap.ans) !== Number(cj.a)) return send(400, { error: 'Mã xác nhận sai hoặc hết hạn' });
-        await db('DEL', 'captcha:' + cap.id);
+        const cap = parseCaptcha(body);
+        if (!cap.id || cap.ans === '') {
+          return send(400, { error: 'Thiếu mã xác nhận. Hãy lấy câu hỏi bằng action "challenge" rồi gửi kèm captcha: {id, ans}.', code: 'CAPTCHA_MISSING', captcha: true });
+        }
+        const ck = 'captcha:' + cap.id;
+        const raw = await db('GET', ck);
+        let cj = null;
+        if (raw != null) {
+          try { const p = JSON.parse(raw); cj = (typeof p === 'number') ? { a: p, n: 0 } : p; } catch (_) { cj = null; }
+        }
+        if (!cj) return send(400, { error: 'Mã xác nhận đã hết hạn. Hãy lấy câu hỏi mới.', code: 'CAPTCHA_EXPIRED', captcha: true });
+        const expected = Number(cj.a);
+        const given = Number(String(cap.ans).replace(/\s+/g, ''));
+        if (!Number.isFinite(given) || given !== expected) {
+          cj.n = (Number(cj.n) || 0) + 1;
+          if (cj.n >= CAPTCHA_TRIES) {
+            await db('DEL', ck);
+            return send(400, { error: 'Sai quá ' + CAPTCHA_TRIES + ' lần. Hãy lấy câu hỏi mới.', code: 'CAPTCHA_TOO_MANY', captcha: true });
+          }
+          await db('SET', ck, JSON.stringify(cj), 'EX', CAPTCHA_TTL);
+          return send(400, { error: 'Mã xác nhận sai, còn ' + (CAPTCHA_TRIES - cj.n) + ' lần thử.', code: 'CAPTCHA_WRONG', captcha: true, triesLeft: CAPTCHA_TRIES - cj.n });
+        }
+        await db('DEL', ck);
       }
 
       const { plan } = body;
       if (!has(PLANS, plan) || !device) return send(400, { error: 'Gói không hợp lệ' });
 
-      let price = PLANS[plan];
-      let couponCode = '';
-      let couponRec = null;
+      let price = PLANS[plan], couponCode = '', couponRec = null;
       if (body.coupon) {
         const cc = String(body.coupon).trim().toUpperCase();
         const c = JSON.parse((await db('HGET', 'coupons', cc)) || 'null');
         if (!c || (c.exp && c.exp <= Date.now()) || (c.maxUses && (c.used || 0) >= c.maxUses)) {
-          return send(400, { error: 'Mã giảm giá không hợp lệ hoặc đã hết' });
+          return send(400, { error: 'Mã giảm giá không hợp lệ hoặc đã hết', code: 'COUPON_INVALID' });
         }
         const disc = c.percent ? Math.round(price * c.percent / 100) : (c.fixed || 0);
         price = Math.max(0, price - disc);
@@ -419,7 +468,6 @@ module.exports = async (req, res) => {
         await db('HSET', 'coupons', couponCode, JSON.stringify(couponRec));
       }
 
-      /* Coupon giảm 100% -> cấp key ngay, không cần chuyển khoản */
       if (price === 0) {
         const ok = await fulfill(code, order, req, 'coupon');
         return send(200, { code, token, price: 0, key: order.key, free: true, ok });
@@ -438,7 +486,7 @@ module.exports = async (req, res) => {
       return send(200, { code, token, price, basePrice: PLANS[plan], coupon: couponCode });
     }
 
-    /* ---------- status: kiểm tra đơn đã có key chưa ---------- */
+    /* ---------- status ---------- */
     if (action === 'status') {
       const c = String(body.code || '').trim().toUpperCase();
       const o = JSON.parse((await db('GET', 'order:' + c)) || 'null');
@@ -446,7 +494,7 @@ module.exports = async (req, res) => {
       return send(200, { key: o.key, price: o.price, serverTime: Date.now() });
     }
 
-    /* ---------- lookup: khách tìm lại key theo liên hệ (SĐT/Zalo) ---------- */
+    /* ---------- lookup ---------- */
     if (action === 'lookup') {
       const contact = normContact(body.contact);
       if (contact.length < 4) return send(400, { error: 'Liên hệ quá ngắn' });
@@ -458,12 +506,7 @@ module.exports = async (req, res) => {
       for (let i = 0; i < a.length; i += 2) {
         let info; try { info = JSON.parse(a[i + 1]); } catch (_) { continue; }
         if (String(info.contact || '').trim() === contact) {
-          found.push({
-            key: a[i],
-            exp: info.exp || 0,
-            active: !info.exp || info.exp > now,
-            note: info.note || ''
-          });
+          found.push({ key: a[i], exp: info.exp || 0, active: !info.exp || info.exp > now, note: info.note || '' });
         }
       }
       if (found.length) {
@@ -476,7 +519,7 @@ module.exports = async (req, res) => {
       return send(200, { found: found.slice(0, 10), serverTime: now });
     }
 
-    /* ================= ĐĂNG NHẬP ADMIN (cookie session) ================= */
+    /* ================= ADMIN ================= */
     if (action === 'login') {
       if (await hitLimit('login:' + ip, 10, 600)) {
         await secNotify(req, '🚨 Sai mật khẩu admin nhiều lần', [
@@ -506,7 +549,6 @@ module.exports = async (req, res) => {
       return send(200, { admin: !!s, expiresAt: s ? s.exp : 0, serverTime: Date.now() });
     }
 
-    /* ================= XÁC THỰC ADMIN (session hoặc secret) ================= */
     const sess = getSession(req);
     const secretOk = !!ADMIN_SECRET && eq(String(secret || '').trim(), ADMIN_SECRET);
     if (!sess && !secretOk) {
@@ -515,7 +557,7 @@ module.exports = async (req, res) => {
     }
     const actor = sess ? 'session' : 'secret';
 
-    /* ---------- approve: duyệt tay đơn ---------- */
+    /* ---------- approve ---------- */
     if (action === 'approve') {
       const code = String(body.code || '').trim().toUpperCase();
       const o = JSON.parse((await db('GET', 'order:' + code)) || 'null');
@@ -526,19 +568,16 @@ module.exports = async (req, res) => {
       return send(200, { key: o.key });
     }
 
-    /* ---------- logs: tin nhắn CK gần nhất ---------- */
-    if (action === 'logs') {
-      return send(200, { logs: await db('LRANGE', 'log', 0, 19) });
-    }
+    /* ---------- logs / audit ---------- */
+    if (action === 'logs') return send(200, { logs: await db('LRANGE', 'log', 0, 19) });
 
-    /* ---------- audit: lịch sử hành động admin ---------- */
     if (action === 'audit') {
       const raw = await db('LRANGE', 'audit', 0, 99);
       const items = raw.map(s => { try { return JSON.parse(s); } catch (_) { return { raw: s }; } });
       return send(200, { audit: items });
     }
 
-    /* ---------- create: tạo key mới ---------- */
+    /* ---------- create ---------- */
     if (action === 'create') {
       const k = newKey();
       const d = Number(days) || 0;
@@ -553,22 +592,19 @@ module.exports = async (req, res) => {
       return send(200, { key: k, exp: info.exp });
     }
 
-    /* ---------- list: liệt kê toàn bộ key ---------- */
+    /* ---------- list ---------- */
     if (action === 'list') {
       const a = await db('HGETALL', 'keys');
       const now = Date.now();
       const keys = [];
       for (let i = 0; i < a.length; i += 2) {
         let info; try { info = JSON.parse(a[i + 1]); } catch (_) { info = {}; }
-        keys.push({
-          key: a[i], ...info,
-          state: !info.exp ? 'forever' : (info.exp > now ? 'active' : 'expired')
-        });
+        keys.push({ key: a[i], ...info, state: !info.exp ? 'forever' : (info.exp > now ? 'active' : 'expired') });
       }
       return send(200, { keys, serverTime: now });
     }
 
-    /* ---------- revoke: xoá key ---------- */
+    /* ---------- revoke ---------- */
     if (action === 'revoke') {
       const k = normKey(key);
       const n = await db('HDEL', 'keys', k);
@@ -578,7 +614,7 @@ module.exports = async (req, res) => {
       return send(200, {});
     }
 
-    /* ---------- reset: đổi máy ---------- */
+    /* ---------- reset máy ---------- */
     if (action === 'reset') {
       const k = normKey(key);
       const info = await get(k);
@@ -596,7 +632,7 @@ module.exports = async (req, res) => {
       return send(200, {});
     }
 
-    /* ---------- resend: gửi lại key lên Discord ---------- */
+    /* ---------- resend ---------- */
     if (action === 'resend') {
       const k = normKey(key);
       const info = await get(k);
@@ -606,7 +642,7 @@ module.exports = async (req, res) => {
       return send(200, {});
     }
 
-    /* ---------- extend: gia hạn key ---------- */
+    /* ---------- extend ---------- */
     if (action === 'extend') {
       const k = normKey(key);
       const add = Number(days) || 0;
@@ -623,7 +659,7 @@ module.exports = async (req, res) => {
       return send(200, { exp: info.exp });
     }
 
-    /* ---------- coupons: tạo / liệt kê / xoá mã giảm giá ---------- */
+    /* ---------- coupon ---------- */
     if (action === 'coupon_create') {
       const code = String(body.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
       if (code.length < 3) return send(400, { error: 'Mã coupon quá ngắn' });
@@ -661,7 +697,7 @@ module.exports = async (req, res) => {
       return send(200, {});
     }
 
-    /* ---------- stats: thống kê doanh thu & key ---------- */
+    /* ---------- stats ---------- */
     if (action === 'stats') {
       const now = Date.now();
       const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
@@ -670,10 +706,7 @@ module.exports = async (req, res) => {
       const d30 = now - 30 * 864e5;
 
       const salesRaw = await db('LRANGE', 'sales', 0, 1999);
-      const stats = {
-        revenueToday: 0, revenue7d: 0, revenue30d: 0, revenueAll: 0,
-        ordersToday: 0, orders7d: 0, orders30d: 0, ordersAll: salesRaw.length
-      };
+      const stats = { revenueToday: 0, revenue7d: 0, revenue30d: 0, revenueAll: 0, ordersToday: 0, orders7d: 0, orders30d: 0, ordersAll: salesRaw.length };
       for (const s of salesRaw) {
         let r; try { r = JSON.parse(s); } catch (_) { continue; }
         const p = Number(r.price) || 0, t = Number(r.t) || 0;
@@ -690,25 +723,19 @@ module.exports = async (req, res) => {
       for (let i = 0; i < a.length; i += 2) {
         let info; try { info = JSON.parse(a[i + 1]); } catch (_) { continue; }
         if (!info.exp) forever++;
-        else if (info.exp > now) {
-          active++;
-          if (info.exp - now <= WARN_WITHIN) expiring++;
-        } else expired++;
+        else if (info.exp > now) { active++; if (info.exp - now <= WARN_WITHIN) expiring++; }
+        else expired++;
         if (!info.hwid && !info.device) unused++;
       }
       return send(200, {
         serverTime: now,
-        revenue: {
-          today: stats.revenueToday, d7: stats.revenue7d, d30: stats.revenue30d, all: stats.revenueAll
-        },
-        orders: {
-          today: stats.ordersToday, d7: stats.orders7d, d30: stats.orders30d, all: stats.ordersAll
-        },
+        revenue: { today: stats.revenueToday, d7: stats.revenue7d, d30: stats.revenue30d, all: stats.revenueAll },
+        orders: { today: stats.ordersToday, d7: stats.orders7d, d30: stats.orders30d, all: stats.ordersAll },
         keys: { total: a.length / 2, active, expired, forever, unused, expiring }
       });
     }
 
-    /* ---------- chạy tác vụ thủ công từ admin ---------- */
+    /* ---------- run_expiry / run_backup / backup_get ---------- */
     if (action === 'run_expiry') {
       const n = await runExpiry(req);
       await audit(req, actor, 'run_expiry', 'warned=' + n);
