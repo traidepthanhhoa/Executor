@@ -2,30 +2,50 @@
 const crypto = require('crypto');
 const LINKS = require('./_links');
 
-/* ===== Biến môi trường (Vercel → Settings → Environment Variables, Visibility: Secret) ===== */
-const KV_URL   = process.env.PREMIUM_KEY_KV_REST_API_URL;
+/* ================= Biến môi trường ================= */
+const KV_URL = process.env.PREMIUM_KEY_KV_REST_API_URL;
 const KV_TOKEN = process.env.PREMIUM_KEY_KV_REST_API_TOKEN;
-const WEBHOOK  = process.env.DISCORD_WEBHOOK_URL || '';
-const PING     = process.env.DISCORD_PING || '';
+const WEBHOOK = process.env.DISCORD_WEBHOOK_URL || '';
+const WEBHOOK_SEC = process.env.DISCORD_WEBHOOK_SECURITY || WEBHOOK;
+const PING = process.env.DISCORD_PING || '';
 const APP_BASE_URL = (process.env.APP_BASE_URL || '').replace(/\/$/, '');
+const ADMIN_SECRET = (process.env.ADMIN_SECRET || '').trim();
+const NOTIFY_SECRET = process.env.NOTIFY_SECRET || '';
+const VERIFY_SECRET = process.env.VERIFY_SECRET || ADMIN_SECRET || 'phuc03-verify';
+const CRON_SECRET = (process.env.CRON_SECRET || ADMIN_SECRET).trim();
+const CAPTCHA_OFF = process.env.CAPTCHA_OFF === '1';
+const FUZZY_ON = process.env.HWID_FUZZY !== '0';
+const SESSION_TTL = 8 * 3600 * 1000;
+const WARN_WITHIN = 2 * 864e5;
 
-/* ===== Ký tự đặc biệt tạo bằng mã, không gõ trực tiếp ===== */
-const BT    = String.fromCharCode(96);          // dấu backtick đơn
-const FENCE = BT + BT + BT;                     // khối code của Discord
-const codeStr = v => BT + v + BT;               // inline code của Discord
+/* ============ Ký tự đặc biệt tạo bằng mã, không gõ trực tiếp ============ */
+const BT = String.fromCharCode(96);
+const FENCE = BT + BT + BT;
+const codeStr = v => BT + v + BT;
 
-/* ===== Hằng số ===== */
+/* ================= Hằng số & tiện ích ================= */
 const COLOR = { wait: 0xffd54a, ok: 0x3ddc84, err: 0xff5a5a, info: 0x8fc0ff };
-const PLANS = { 7: 10000, 30: 35000 };          // số ngày: giá (đ)
+const PLANS = { 7: 10000, 30: 35000 };
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
-/* ===== Tiện ích ===== */
+const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
+const hmac = (secret, s) => crypto.createHmac('sha256', String(secret)).update(String(s)).digest('hex');
+const b64 = s => Buffer.from(String(s)).toString('base64url');
+const unb64 = s => Buffer.from(String(s), 'base64url').toString('utf8');
+function eq(a, b) {
+  a = String(a == null ? '' : a); b = String(b == null ? '' : b);
+  if (a.length !== b.length) return false;
+  try { return crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b)); } catch (_) { return false; }
+}
+
 const normKey  = v => String(v || '').trim().toUpperCase();
 const normDev  = v => String(v || '').trim().slice(0, 64);
 const normHwid = v => String(v || '').trim().toUpperCase().slice(0, 64);
+const normContact = v => String(v || '').trim().slice(0, 32);
 const maskKey  = k => (!k ? '' : k.slice(0, 8) + '…' + k.slice(-4));
 const money    = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';
 const newKey   = () => 'P03-' + crypto.randomBytes(8).toString('hex').toUpperCase();
+const ipOf     = req => String((req && req.headers && req.headers['x-forwarded-for']) || '').split(',')[0].trim() || 'unknown';
 
 function baseUrl(req) {
   if (APP_BASE_URL) return APP_BASE_URL;
@@ -37,19 +57,61 @@ function baseUrl(req) {
 
 function parseBody(req) {
   let b = req.body;
-  if (typeof b === 'string') {
-    try { b = JSON.parse(b); } catch (_) { return null; }
-  }
+  if (typeof b === 'string') { try { b = JSON.parse(b); } catch (_) { return null; } }
   return b && typeof b === 'object' ? b : null;
 }
 
-/* ===== Discord webhook ===== */
-async function notify(req, title, lines = [], { color = COLOR.info, button = '' } = {}) {
-  if (!WEBHOOK) return;
-  const base = baseUrl(req);
-  const url  = base ? base + '/admin.html' : '';
-  const desc = lines.filter(Boolean).join('\n').slice(0, 4000);
+function cookies(req) {
+  const out = {};
+  String((req && req.headers && req.headers.cookie) || '').split(';').forEach(p => {
+    const i = p.indexOf('=');
+    if (i > 0) out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim());
+  });
+  return out;
+}
 
+function makeSession() {
+  const raw = b64(JSON.stringify({ exp: Date.now() + SESSION_TTL }));
+  return raw + '.' + hmac(ADMIN_SECRET + ':sess', raw);
+}
+function getSession(req) {
+  if (!ADMIN_SECRET) return null;
+  const raw = cookies(req)['p03adm'];
+  if (!raw) return null;
+  const i = raw.lastIndexOf('.');
+  if (i < 0) return null;
+  const p = raw.slice(0, i), sig = raw.slice(i + 1);
+  if (!eq(hmac(ADMIN_SECRET + ':sess', p), sig)) return null;
+  try { const o = JSON.parse(unb64(p)); return o && o.exp > Date.now() ? o : null; } catch (_) { return null; }
+}
+
+/* Fuzzy HWID: khớp theo từng thành phần, cần >= 75% (3/4 thành phần) */
+function hwidMatch(stored, given, device) {
+  const s = String(stored || '').toUpperCase();
+  const g = String(given || '').toUpperCase();
+  const d = String(device || '');
+  if (!s || !g) return false;
+  if (g === s) return true;
+  if (d && d.toUpperCase() === s) return true;
+  if (!FUZZY_ON) return false;
+  const a = s.split('-').filter(Boolean);
+  const setB = new Set(g.split('-').filter(Boolean));
+  if (!a.length || !setB.size) return false;
+  let same = 0;
+  for (const p of a) if (setB.has(p)) same++;
+  const need = Math.max(2, Math.ceil(a.length * 0.75));
+  return same >= need && same > 1;
+}
+
+/* ================= Discord ================= */
+async function notify(req, title, lines = [], opts = {}) {
+  const wh = opts.webhook || WEBHOOK;
+  if (!wh) return;
+  const color = opts.color || COLOR.info;
+  const button = opts.button || '';
+  const base = baseUrl(req);
+  const url = base ? base + '/admin.html' : '';
+  const desc = lines.filter(Boolean).join('\n').slice(0, 4000);
   const payload = {
     username: 'Phuc03 Bot',
     content: PING || undefined,
@@ -63,58 +125,77 @@ async function notify(req, title, lines = [], { color = COLOR.info, button = '' 
       footer: { text: 'Phuc03 Premium' }
     }]
   };
-  if (button && url) {
-    payload.components = [{ type: 1, components: [{ type: 2, style: 5, label: button, url }] }];
-  }
-
+  if (button && url) payload.components = [{ type: 1, components: [{ type: 2, style: 5, label: button, url }] }];
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 2500);
   try {
-    await fetch(WEBHOOK, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: ctrl.signal
-    });
-  } catch (_) { /* lỗi webhook không được làm hỏng API */ }
+    await fetch(wh, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl.signal });
+  } catch (_) { /* webhook lỗi không làm hỏng API */ }
   finally { clearTimeout(t); }
 }
+function secNotify(req, title, lines = []) {
+  return notify(req, title, lines, { webhook: WEBHOOK_SEC, color: COLOR.err, button: 'Mở trang admin' });
+}
 
-/* ===== Upstash Redis REST ===== */
+async function postBackup(req, jsonStr) {
+  if (!WEBHOOK) return;
+  const fd = new FormData();
+  const payload = {
+    username: 'Phuc03 Bot',
+    allowed_mentions: { parse: [] },
+    embeds: [{
+      title: '💾 Backup key · ' + new Date().toLocaleString('vi-VN'),
+      color: COLOR.info,
+      description: 'File JSON đính kèm: toàn bộ key hiện có. Hãy tải về và cất giữ an toàn.',
+      timestamp: new Date().toISOString()
+    }]
+  };
+  fd.append('payload_json', JSON.stringify(payload));
+  fd.append('files[0]', new Blob([jsonStr], { type: 'application/json' }), 'keys-backup.json');
+  try { await fetch(WEBHOOK, { method: 'POST', body: fd }); } catch (_) { }
+}
+
+/* ================= Upstash Redis ================= */
 async function db(...cmd) {
   if (!KV_URL || !KV_TOKEN) throw new Error('Thiếu biến KV trên server');
-  const r = await fetch(KV_URL, {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + KV_TOKEN },
-    body: JSON.stringify(cmd)
-  });
+  const r = await fetch(KV_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + KV_TOKEN }, body: JSON.stringify(cmd) });
   const j = await r.json();
   if (j.error) throw new Error(j.error);
   return j.result;
 }
 
-/* ===== Gửi thông tin key lên Discord ===== */
+async function hitLimit(name, limit, windowSec) {
+  const k = 'rl:' + name;
+  const n = await db('INCR', k);
+  if (n === 1) await db('EXPIRE', k, windowSec);
+  return n > limit;
+}
+
+async function audit(req, actor, act, detail) {
+  const rec = { t: Date.now(), actor, act, detail: String(detail || '').slice(0, 200), ip: ipOf(req) };
+  await db('LPUSH', 'audit', JSON.stringify(rec));
+  await db('LTRIM', 'audit', 0, 199);
+}
+
+/* ================= Nghiệp vụ ================= */
 async function notifyKey(req, k, info, title, color = COLOR.ok) {
-  const exp = !info.exp
-    ? 'Vĩnh viễn'
-    : (info.exp > Date.now()
-        ? new Date(info.exp).toLocaleString('vi-VN')
-        : 'Đã hết hạn ' + new Date(info.exp).toLocaleString('vi-VN'));
+  const exp = !info.exp ? 'Vĩnh viễn' : (info.exp > Date.now() ? new Date(info.exp).toLocaleString('vi-VN') : 'Đã hết hạn ' + new Date(info.exp).toLocaleString('vi-VN'));
   await notify(req, title, [
     '**Key:** ' + codeStr(k),
     '**Ghi chú:** ' + (info.note || '(không có)'),
+    '**Liên hệ:** ' + (info.contact || '(không có)'),
     '**Hạn dùng:** ' + exp,
     '**HWID:** ' + (info.hwid || '(chưa kích hoạt)'),
     '**ID cũ:** ' + (info.device || '(không có)')
   ], { color, button: 'Mở trang admin' });
 }
 
-/* ===== Cấp key cho một đơn (chỉ 1 lần nhờ lock NX) ===== */
 async function fulfill(code, order, req, source = 'auto') {
   if (!(await db('SET', 'lock:' + code, 1, 'NX', 'EX', 86400))) return false;
   order.key = newKey();
   const data = {
     note: code,
+    contact: normContact(order.contact),
     exp: Date.now() + order.days * 864e5,
     device: normDev(order.device),
     hwid: normHwid(order.hwid),
@@ -122,30 +203,93 @@ async function fulfill(code, order, req, source = 'auto') {
   };
   await db('HSET', 'keys', order.key, JSON.stringify(data));
   await db('SET', 'order:' + code, JSON.stringify(order), 'EX', 86400);
+  await db('LPUSH', 'sales', JSON.stringify({ t: Date.now(), code, days: order.days, price: order.price || 0, contact: data.contact, coupon: order.coupon || '' }));
+  await db('LTRIM', 'sales', 0, 1999);
 
   await notify(req, '✅ Đã cấp key · ' + code, [
-    '**Nguồn:** ' + (source === 'admin' ? 'Admin duyệt tay' : 'ZaloPay tự khớp'),
+    '**Nguồn:** ' + (source === 'admin' ? 'Admin duyệt tay' : (source === 'coupon' ? 'Mã 100% (miễn phí)' : 'ZaloPay tự khớp')),
     '**Gói:** ' + order.days + ' ngày — ' + money(order.price),
+    '**Coupon:** ' + (order.coupon || '(không)'),
+    '**Liên hệ:** ' + (data.contact || '(trống)'),
     '**Key:** ' + codeStr(order.key),
     '**HWID:** ' + (data.hwid || '(trống)')
   ], { color: COLOR.ok, button: 'Quản lý key' });
-
   return true;
 }
 
-/* ===== Handler chính ===== */
+async function runExpiry(req) {
+  const a = await db('HGETALL', 'keys');
+  const now = Date.now(), soon = [];
+  for (let i = 0; i < a.length; i += 2) {
+    const k = a[i];
+    let info; try { info = JSON.parse(a[i + 1]); } catch (_) { continue; }
+    if (info.exp && info.exp > now && info.exp - now <= WARN_WITHIN && !info.warned) {
+      info.warned = 1;
+      await db('HSET', 'keys', k, JSON.stringify(info));
+      soon.push('**' + maskKey(k) + '** · còn ' + Math.ceil((info.exp - now) / 864e5) + ' ngày · liên hệ: ' + (info.contact || '(trống)'));
+    }
+  }
+  if (soon.length) {
+    await notify(req, '⏰ ' + soon.length + ' key sắp hết hạn (≤ 2 ngày)', soon.slice(0, 20), { color: COLOR.wait, button: 'Mở trang admin' });
+  }
+  return soon.length;
+}
+
+async function runBackup(req) {
+  const a = await db('HGETALL', 'keys');
+  const obj = { time: new Date().toISOString(), count: a.length / 2, keys: {} };
+  for (let i = 0; i < a.length; i += 2) {
+    try { obj.keys[a[i]] = JSON.parse(a[i + 1]); } catch (_) { }
+  }
+  const json = JSON.stringify(obj, null, 2);
+  await db('SET', 'backup:last', json);
+  await db('SET', 'backup:at', Date.now());
+  await postBackup(req, json);
+  return obj.count;
+}
+
+/* ================= Handler chính ================= */
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const send = (code, data) => res.status(code).json(data);
+  let q;
+  try { q = new URL(req.url, 'http://x').searchParams; } catch (_) { q = new URLSearchParams(''); }
 
-  if (req.method === 'GET') return send(200, { ok: true, service: 'key-api' });
+  /* ---------- GET: cron, debug, health ---------- */
+  if (req.method === 'GET') {
+    if (q.get('task')) {
+      const auth = String(req.headers.authorization || '');
+      const tok = auth.startsWith('Bearer ') ? auth.slice(7).trim() : String(req.headers['x-cron-secret'] || q.get('secret') || '').trim();
+      if (!CRON_SECRET || !eq(tok, CRON_SECRET)) return send(401, { error: 'Sai cron secret' });
+      try {
+        const task = q.get('task');
+        const out = {};
+        if (task === 'expiry' || task === 'all') out.warned = await runExpiry(req);
+        if (task === 'backup' || task === 'all') out.backedUp = await runBackup(req);
+        return send(200, { ok: true, task, ...out });
+      } catch (e) { return send(500, { error: e.message }); }
+    }
+    if (q.get('debug') === '1') {
+      return send(200, {
+        ok: true, node: process.version, time: Date.now(),
+        env: {
+          KV_URL: !!KV_URL, KV_TOKEN: !!KV_TOKEN, ADMIN_SECRET: !!ADMIN_SECRET,
+          NOTIFY_SECRET: !!NOTIFY_SECRET, DISCORD_WEBHOOK_URL: !!WEBHOOK,
+          DISCORD_WEBHOOK_SECURITY: !!process.env.DISCORD_WEBHOOK_SECURITY,
+          DISCORD_PING: !!PING, APP_BASE_URL: !!APP_BASE_URL, CRON_SECRET: !!CRON_SECRET,
+          VERIFY_SECRET: !!process.env.VERIFY_SECRET, CAPTCHA_OFF: CAPTCHA_OFF, HWID_FUZZY: FUZZY_ON
+        }
+      });
+    }
+    return send(200, { ok: true, service: 'key-api', time: Date.now() });
+  }
   if (req.method !== 'POST') return send(405, { error: 'Sai phương thức' });
 
   try {
-    /* ---------- Nhánh 1: thông báo chuyển khoản từ điện thoại ZaloPay ---------- */
+    /* ---------- Nhánh 1: thông báo chuyển khoản ZaloPay ---------- */
     const ns = req.headers['x-notify-secret'];
     if (ns !== undefined) {
-      if (!process.env.NOTIFY_SECRET || ns !== process.env.NOTIFY_SECRET) return send(401, {});
+      if (!NOTIFY_SECRET || !eq(ns, NOTIFY_SECRET)) return send(401, {});
       let raw = req.body;
       if (typeof raw !== 'string') raw = raw == null ? '' : JSON.stringify(raw);
       const text = String(raw).slice(0, 500).normalize('NFC');
@@ -153,187 +297,432 @@ module.exports = async (req, res) => {
       await db('LTRIM', 'log', 0, 19);
 
       const code = (text.match(/P3[0-9A-F]{6}/i) || [''])[0].toUpperCase();
-      const amounts = [...text.matchAll(/(\d[\d.,]*)\s*(?:đ|₫|vnd)/gi)]
-        .map(m => Number(m[1].replace(/\D/g, ''))).filter(Boolean);
+      const amounts = [...text.matchAll(/(\d[\d.,]*)\s*(?:đ|₫|vnd)/gi)].map(m => Number(m[1].replace(/\D/g, ''))).filter(Boolean);
       const order = code ? JSON.parse((await db('GET', 'order:' + code)) || 'null') : null;
 
       let done = false;
       if (order && /nhận|received|\+/i.test(text) && amounts.length && Math.min(...amounts) >= order.price) {
         done = await fulfill(code, order, req, 'auto');
       }
-
       const bodyBlock = FENCE + '\n' + text.slice(0, 900) + '\n' + FENCE;
-      await notify(
-        req,
-        done ? '💰 Thanh toán khớp đơn ' + code + ' — đã tự cấp key'
-             : (code ? '💰 Có thông báo CK cho ' + code + ' (chưa khớp điều kiện)'
-                     : '💰 Có thông báo chuyển khoản (không thấy mã đơn)'),
-        [bodyBlock],
-        { color: done ? COLOR.ok : COLOR.wait, button: 'Mở trang admin' }
-      );
+      await notify(req, done ? '💰 Thanh toán khớp đơn ' + code + ' — đã tự cấp key' : (code ? '💰 Có thông báo CK cho ' + code + ' (chưa khớp điều kiện)' : '💰 Có thông báo chuyển khoản (không thấy mã đơn)'),
+        [bodyBlock], { color: done ? COLOR.ok : COLOR.wait, button: 'Mở trang admin' });
       return send(200, {});
     }
 
-    /* ---------- Nhánh 2: request JSON từ web/admin ---------- */
+    /* ---------- Nhánh 2: request JSON ---------- */
     const body = parseBody(req);
     if (!body) return send(400, { error: 'Body không hợp lệ' });
-
     const { action, key, device, hwid, secret, days, note } = body;
-    const PUBLIC_ACTIONS = ['check', 'order', 'status'];
+    const ip = ipOf(req);
 
-    /* Rate limit cho lệnh công khai: 40 lần/phút/IP */
+    /* Rate limit chung cho lệnh công khai */
+    const PUBLIC_ACTIONS = ['check', 'order', 'status', 'lookup', 'challenge'];
     if (PUBLIC_ACTIONS.includes(action)) {
-      const rl = 'rl:' + String(req.headers['x-forwarded-for'] || '').split(',')[0];
-      const n = await db('INCR', rl);
-      if (n === 1) await db('EXPIRE', rl, 60);
-      if (n > 40) return send(429, { error: 'Thử lại sau 1 phút' });
+      if (await hitLimit('pub:' + ip, 40, 60)) return send(429, { error: 'Thử lại sau 1 phút' });
     }
 
     const get  = async k => JSON.parse((await db('HGET', 'keys', k)) || 'null');
     const save = (k, v) => db('HSET', 'keys', k, JSON.stringify(v));
 
-    /* ---------- Kích hoạt key ---------- */
+    /* ---------- challenge: câu hỏi captcha ---------- */
+    if (action === 'challenge') {
+      const a = crypto.randomInt(1, 10), b = crypto.randomInt(1, 10);
+      const id = crypto.randomBytes(8).toString('hex');
+      await db('SET', 'captcha:' + id, JSON.stringify({ a: a + b }), 'EX', 300);
+      return send(200, { id, question: a + ' + ' + b });
+    }
+
+    /* ---------- check: kích hoạt key ---------- */
     if (action === 'check') {
       const k = normKey(key);
+      if (!k) return send(400, { error: 'Thiếu key' });
+      if (await hitLimit('chk:' + k, 30, 60)) return send(429, { error: 'Key thao tác quá nhanh' });
       const info = await get(k);
       if (!info) return send(403, { error: 'Key không tồn tại' });
       if (info.exp && Date.now() > info.exp) return send(403, { error: 'Key đã hết hạn' });
 
-      const d = normDev(device);
-      const h = normHwid(hwid);
+      const d = normDev(device), h = normHwid(hwid);
       if (!d && !h) return send(400, { error: 'Thiếu mã thiết bị' });
 
       if (info.hwid) {
-        const okHw  = h && h === info.hwid;
-        const okOld = d && info.device && d === info.device;
-        if (!okHw && !okOld) {
+        const ok = (h && hwidMatch(info.hwid, h, d)) || (d && info.device && d === info.device);
+        if (!ok) {
           if (await db('SET', 'alert:dev:' + k, 1, 'NX', 'EX', 600)) {
-            await notify(req, '⚠️ Có máy khác thử kích hoạt key', [
+            await secNotify(req, '⚠️ Có máy khác thử kích hoạt key', [
               '**Key:** ' + codeStr(maskKey(k)),
               '**HWID gửi lên:** ' + codeStr(h || '(trống)'),
               '**HWID đã gắn:** ' + codeStr(info.hwid),
-              '**ID cũ gửi lên:** ' + codeStr(d || '(trống)')
-            ], { color: COLOR.err, button: 'Mở trang admin' });
+              '**ID gửi lên:** ' + codeStr(d || '(trống)'),
+              '**IP:** ' + ip
+            ]);
           }
           return send(403, { error: 'Key đã dùng trên thiết bị khác' });
         }
+        if (h && h !== info.hwid) { info.hwid = h; await save(k, info); }
       } else if (info.device) {
-        if (d !== info.device && h !== info.device) {
-          return send(403, { error: 'Key đã dùng trên thiết bị khác' });
-        }
+        if (d !== info.device && !(h && hwidMatch(info.device, h, d))) return send(403, { error: 'Key đã dùng trên thiết bị khác' });
         if (h) { info.hwid = h; await save(k, info); }
       } else {
         info.hwid = h || (/^HW-/i.test(d) ? d.toUpperCase() : '');
         info.device = d || h;
         await save(k, info);
       }
-      return send(200, { exp: info.exp, links: LINKS });
+
+      const linkHash = sha(JSON.stringify(LINKS));
+      const sigPayload = [k, h || info.hwid || '', String(info.exp || 0), linkHash].join('|');
+      return send(200, { exp: info.exp, serverTime: Date.now(), links: LINKS, sig: hmac(VERIFY_SECRET, sigPayload), sigPayload });
     }
 
-    /* ---------- Tạo đơn hàng ---------- */
+    /* ---------- order: tạo đơn (có captcha + coupon + liên hệ) ---------- */
     if (action === 'order') {
+      if (await hitLimit('ord:' + ip, 3, 60)) return send(429, { error: 'Tạo đơn quá nhanh, thử lại sau 1 phút' });
+
+      if (!CAPTCHA_OFF) {
+        const cap = body.captcha || {};
+        const cj = cap.id ? JSON.parse((await db('GET', 'captcha:' + cap.id)) || 'null') : null;
+        if (!cj || Number(cap.ans) !== Number(cj.a)) return send(400, { error: 'Mã xác nhận sai hoặc hết hạn' });
+        await db('DEL', 'captcha:' + cap.id);
+      }
+
       const { plan } = body;
       if (!has(PLANS, plan) || !device) return send(400, { error: 'Gói không hợp lệ' });
 
-      const code  = 'P3' + crypto.randomBytes(3).toString('hex').toUpperCase();
+      let price = PLANS[plan];
+      let couponCode = '';
+      let couponRec = null;
+      if (body.coupon) {
+        const cc = String(body.coupon).trim().toUpperCase();
+        const c = JSON.parse((await db('HGET', 'coupons', cc)) || 'null');
+        if (!c || (c.exp && c.exp <= Date.now()) || (c.maxUses && (c.used || 0) >= c.maxUses)) {
+          return send(400, { error: 'Mã giảm giá không hợp lệ hoặc đã hết' });
+        }
+        const disc = c.percent ? Math.round(price * c.percent / 100) : (c.fixed || 0);
+        price = Math.max(0, price - disc);
+        couponCode = cc; couponRec = c;
+      }
+
+      const code = 'P3' + crypto.randomBytes(3).toString('hex').toUpperCase();
       const token = crypto.randomBytes(16).toString('hex');
       const order = {
-        days: Number(plan),
-        price: PLANS[plan],
-        token,
-        device: normDev(device),
-        hwid: normHwid(hwid),
-        key: ''
+        days: Number(plan), price, coupon: couponCode, token,
+        device: normDev(device), hwid: normHwid(hwid),
+        contact: normContact(body.contact), key: ''
       };
-      await db('SET', 'order:' + code, JSON.stringify(order), 'EX', 86400);
+            await db('SET', 'order:' + code, JSON.stringify(order), 'EX', 86400);
+
+      if (couponCode && couponRec) {
+        couponRec.used = (couponRec.used || 0) + 1;
+        await db('HSET', 'coupons', couponCode, JSON.stringify(couponRec));
+      }
+
+      /* Coupon giảm 100% -> cấp key ngay, không cần chuyển khoản */
+      if (price === 0) {
+        const ok = await fulfill(code, order, req, 'coupon');
+        return send(200, { code, token, price: 0, key: order.key, free: true, ok });
+      }
 
       await notify(req, '🟡 Đơn mới chờ chuyển khoản · ' + code, [
-        '**Gói:** ' + order.days + ' ngày — ' + money(order.price),
+        '**Gói:** ' + order.days + ' ngày — ' + money(PLANS[plan]),
+        '**Phải trả:** ' + money(price) + (couponCode ? ' (coupon ' + couponCode + ')' : ''),
         '**Nội dung CK:** ' + codeStr(code),
+        '**Liên hệ:** ' + (order.contact || '(trống)'),
         '**HWID khách:** ' + (order.hwid || '(trống)'),
         '**ID khách:** ' + (order.device || '(trống)'),
         '_Đơn tự hết hạn sau 24 giờ. Duyệt tay ở trang admin hoặc để ZaloPay tự khớp._'
       ], { color: COLOR.wait, button: 'Mở trang admin để duyệt' });
 
-      return send(200, { code, token, price: PLANS[plan] });
+      return send(200, { code, token, price, basePrice: PLANS[plan], coupon: couponCode });
     }
 
-    /* ---------- Kiểm tra trạng thái đơn ---------- */
+    /* ---------- status: kiểm tra đơn đã có key chưa ---------- */
     if (action === 'status') {
-      const o = JSON.parse((await db('GET', 'order:' + body.code)) || 'null');
-      if (!o || o.token !== body.token) return send(404, { error: 'Đơn đã hết hạn' });
-      return send(200, { key: o.key });
+      const c = String(body.code || '').trim().toUpperCase();
+      const o = JSON.parse((await db('GET', 'order:' + c)) || 'null');
+      if (!o || !eq(o.token, body.token || '')) return send(404, { error: 'Đơn đã hết hạn' });
+      return send(200, { key: o.key, price: o.price, serverTime: Date.now() });
     }
 
-    /* ---------- Từ đây là lệnh admin ---------- */
-    const pass = (process.env.ADMIN_SECRET || '').trim();
-    if (!pass) return send(401, { error: 'Server chưa có ADMIN_SECRET' });
-    if (String(secret || '').trim() !== pass) return send(401, { error: 'Sai mật khẩu admin' });
+    /* ---------- lookup: khách tìm lại key theo liên hệ (SĐT/Zalo) ---------- */
+    if (action === 'lookup') {
+      const contact = normContact(body.contact);
+      if (contact.length < 4) return send(400, { error: 'Liên hệ quá ngắn' });
+      if (await hitLimit('lk:' + ip, 5, 600)) return send(429, { error: 'Thử lại sau 10 phút' });
 
+      const a = await db('HGETALL', 'keys');
+      const now = Date.now();
+      const found = [];
+      for (let i = 0; i < a.length; i += 2) {
+        let info; try { info = JSON.parse(a[i + 1]); } catch (_) { continue; }
+        if (String(info.contact || '').trim() === contact) {
+          found.push({
+            key: a[i],
+            exp: info.exp || 0,
+            active: !info.exp || info.exp > now,
+            note: info.note || ''
+          });
+        }
+      }
+      if (found.length) {
+        await secNotify(req, '🔎 Tra cứu key theo liên hệ', [
+          '**Liên hệ:** ' + codeStr(contact),
+          '**Số key khớp:** ' + found.length,
+          '**IP:** ' + ip
+        ]);
+      }
+      return send(200, { found: found.slice(0, 10), serverTime: now });
+    }
+
+    /* ================= ĐĂNG NHẬP ADMIN (cookie session) ================= */
+    if (action === 'login') {
+      if (await hitLimit('login:' + ip, 10, 600)) {
+        await secNotify(req, '🚨 Sai mật khẩu admin nhiều lần', [
+          '**IP:** ' + ip,
+          '**UA:** ' + String(req.headers['user-agent'] || '').slice(0, 120),
+          '_Đã chặn 10 phút theo IP._'
+        ]);
+        return send(429, { error: 'Sai quá nhiều, thử lại sau 10 phút' });
+      }
+      if (!ADMIN_SECRET || !eq(String(secret || '').trim(), ADMIN_SECRET)) {
+        await audit(req, 'guest', 'login_fail', 'ip=' + ip);
+        return send(401, { error: 'Sai mật khẩu admin' });
+      }
+      const cookie = 'p03adm=' + makeSession() + '; HttpOnly; Path=/; SameSite=Lax; Max-Age=' + Math.floor(SESSION_TTL / 1000) + '; Secure';
+      res.setHeader('Set-Cookie', cookie);
+      await audit(req, 'admin', 'login', 'ip=' + ip);
+      return send(200, { ok: true, expiresIn: SESSION_TTL, serverTime: Date.now() });
+    }
+
+    if (action === 'logout') {
+      res.setHeader('Set-Cookie', 'p03adm=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0; Secure');
+      return send(200, { ok: true });
+    }
+
+    if (action === 'session') {
+      const s = getSession(req);
+      return send(200, { admin: !!s, expiresAt: s ? s.exp : 0, serverTime: Date.now() });
+    }
+
+    /* ================= XÁC THỰC ADMIN (session hoặc secret) ================= */
+    const sess = getSession(req);
+    const secretOk = !!ADMIN_SECRET && eq(String(secret || '').trim(), ADMIN_SECRET);
+    if (!sess && !secretOk) {
+      if (secret) await audit(req, 'guest', 'bad_secret', 'ip=' + ip);
+      return send(401, { error: 'Chưa đăng nhập admin' });
+    }
+    const actor = sess ? 'session' : 'secret';
+
+    /* ---------- approve: duyệt tay đơn ---------- */
     if (action === 'approve') {
       const code = String(body.code || '').trim().toUpperCase();
       const o = JSON.parse((await db('GET', 'order:' + code)) || 'null');
       if (!o) return send(404, { error: 'Không thấy đơn' });
-      await fulfill(code, o, req, 'admin');
-      return send(200, {});
+      const ok = await fulfill(code, o, req, 'admin');
+      if (!ok) return send(409, { error: 'Đơn đã được duyệt trước đó' });
+      await audit(req, actor, 'approve', code);
+      return send(200, { key: o.key });
     }
 
+    /* ---------- logs: tin nhắn CK gần nhất ---------- */
     if (action === 'logs') {
       return send(200, { logs: await db('LRANGE', 'log', 0, 19) });
     }
 
+    /* ---------- audit: lịch sử hành động admin ---------- */
+    if (action === 'audit') {
+      const raw = await db('LRANGE', 'audit', 0, 99);
+      const items = raw.map(s => { try { return JSON.parse(s); } catch (_) { return { raw: s }; } });
+      return send(200, { audit: items });
+    }
+
+    /* ---------- create: tạo key mới ---------- */
     if (action === 'create') {
       const k = newKey();
-      const d = Number(days) || 0;             // 0 = vĩnh viễn
-      await save(k, {
+      const d = Number(days) || 0;
+      const info = {
         note: String(note || ''),
+        contact: normContact(body.contact),
         exp: d ? Date.now() + d * 864e5 : 0,
-        device: '',
-        hwid: '',
-        created: Date.now()
-      });
-      return send(200, { key: k });
+        device: '', hwid: '', created: Date.now()
+      };
+      await save(k, info);
+      await audit(req, actor, 'create', k + ' days=' + d + ' note=' + info.note);
+      return send(200, { key: k, exp: info.exp });
     }
 
+    /* ---------- list: liệt kê toàn bộ key ---------- */
     if (action === 'list') {
       const a = await db('HGETALL', 'keys');
+      const now = Date.now();
       const keys = [];
-      for (let i = 0; i < a.length; i += 2) keys.push({ key: a[i], ...JSON.parse(a[i + 1]) });
-      return send(200, { keys });
+      for (let i = 0; i < a.length; i += 2) {
+        let info; try { info = JSON.parse(a[i + 1]); } catch (_) { info = {}; }
+        keys.push({
+          key: a[i], ...info,
+          state: !info.exp ? 'forever' : (info.exp > now ? 'active' : 'expired')
+        });
+      }
+      return send(200, { keys, serverTime: now });
     }
 
+    /* ---------- revoke: xoá key ---------- */
     if (action === 'revoke') {
       const k = normKey(key);
       const n = await db('HDEL', 'keys', k);
       if (!n) return send(404, { error: 'Không thấy key' });
+      await audit(req, actor, 'revoke', k);
+      await secNotify(req, '🗑️ Đã thu hồi key', ['**Key:** ' + codeStr(k), '**Bởi:** ' + actor]);
       return send(200, {});
     }
 
+    /* ---------- reset: đổi máy ---------- */
     if (action === 'reset') {
       const k = normKey(key);
       const info = await get(k);
       if (!info) return send(404, { error: 'Không thấy key' });
       const old = info.hwid || info.device || '(trống)';
-      info.device = '';
-      info.hwid = '';
-      info.resetAt = Date.now();
+      info.device = ''; info.hwid = ''; info.resetAt = Date.now();
       await save(k, info);
-
+      await audit(req, actor, 'reset', k + ' old=' + old);
       await notify(req, '🔄 Đổi máy (reset thiết bị)', [
         '**Key:** ' + codeStr(k),
         '**Thiết bị cũ:** ' + codeStr(old),
+        '**Bởi:** ' + actor,
         'Khách có thể kích hoạt lại trên máy mới.'
       ], { color: COLOR.info, button: 'Mở trang admin' });
-
       return send(200, {});
     }
 
+    /* ---------- resend: gửi lại key lên Discord ---------- */
     if (action === 'resend') {
       const k = normKey(key);
       const info = await get(k);
       if (!info) return send(404, { error: 'Không thấy key' });
       await notifyKey(req, k, info, '📨 Gửi lại key bởi admin');
+      await audit(req, actor, 'resend', k);
       return send(200, {});
+    }
+
+    /* ---------- extend: gia hạn key ---------- */
+    if (action === 'extend') {
+      const k = normKey(key);
+      const add = Number(days) || 0;
+      if (add <= 0 || add > 3650) return send(400, { error: 'Số ngày không hợp lệ' });
+      const info = await get(k);
+      if (!info) return send(404, { error: 'Không thấy key' });
+      if (!info.exp) return send(400, { error: 'Key vĩnh viễn, không cần gia hạn' });
+      const from = Math.max(Date.now(), info.exp);
+      info.exp = from + add * 864e5;
+      info.warned = 0;
+      await save(k, info);
+      await audit(req, actor, 'extend', k + ' +' + add + 'd');
+      await notifyKey(req, k, info, '⏳ Đã gia hạn key thêm ' + add + ' ngày');
+      return send(200, { exp: info.exp });
+    }
+
+    /* ---------- coupons: tạo / liệt kê mã giảm giá ---------- */
+    if (action === 'coupon_create') {
+      const code = String(body.code || '').trim().toUpperCase()
+        .replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
+      if (code.length < 3) return send(400, { error: 'Mã coupon quá ngắn' });
+      if (await db('HEXISTS', 'coupons', code)) return send(409, { error: 'Coupon đã tồn tại' });
+      const rec = {
+        percent: Math.max(0, Math.min(100, Number(body.percent) || 0)),
+        fixed: Math.max(0, Number(body.fixed) || 0),
+        maxUses: Math.max(0, Number(body.maxUses) || 0),
+        used: 0,
+        exp: Number(body.expDays) > 0 ? Date.now() + Number(body.expDays) * 864e5 : 0,
+        note: String(body.note || '').slice(0, 100),
+        created: Date.now()
+      };
+      if (!rec.percent && !rec.fixed) return send(400, { error: 'Cần percent hoặc fixed > 0' });
+      await db('HSET', 'coupons', code, JSON.stringify(rec));
+      await audit(req, actor, 'coupon_create', code + ' ' + JSON.stringify(rec));
+      return send(200, { code, coupon: rec });
+    }
+
+    if (action === 'coupon_list') {
+      const a = await db('HGETALL', 'coupons');
+      const coupons = [];
+      for (let i = 0; i < a.length; i += 2) {
+        let r; try { r = JSON.parse(a[i + 1]); } catch (_) { r = {}; }
+        coupons.push({ code: a[i], ...r });
+      }
+      return send(200, { coupons });
+    }
+
+    if (action === 'coupon_delete') {
+      const code = String(body.code || '').trim().toUpperCase();
+      const n = await db('HDEL', 'coupons', code);
+      if (!n) return send(404, { error: 'Không thấy coupon' });
+      await audit(req, actor, 'coupon_delete', code);
+      return send(200, {});
+    }
+
+    /* ---------- stats: thống kê doanh thu & key ---------- */
+    if (action === 'stats') {
+      const now = Date.now();
+      const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+      const d0 = dayStart.getTime();
+      const d7 = now - 7 * 864e5;
+      const d30 = now - 30 * 864e5;
+
+      const salesRaw = await db('LRANGE', 'sales', 0, 1999);
+      const stats = {
+        revenueToday: 0, revenue7d: 0, revenue30d: 0, revenueAll: 0,
+        ordersToday: 0, orders7d: 0, orders30d: 0, ordersAll: salesRaw.length
+      };
+      for (const s of salesRaw) {
+        let r; try { r = JSON.parse(s); } catch (_) { continue; }
+        const p = Number(r.price) || 0, t = Number(r.t) || 0;
+        stats.revenueAll += p;
+        if (t >= d30) stats.revenue30d += p;
+        if (t >= d7) stats.revenue7d += p;
+        if (t >= d0) { stats.revenueToday += p; stats.ordersToday++; }
+        if (t >= d7) stats.orders7d++;
+        if (t >= d30) stats.orders30d++;
+      }
+
+      const a = await db('HGETALL', 'keys');
+      let active = 0, expired = 0, forever = 0, unused = 0, expiring = 0;
+      for (let i = 0; i < a.length; i += 2) {
+        let info; try { info = JSON.parse(a[i + 1]); } catch (_) { continue; }
+        if (!info.exp) forever++;
+        else if (info.exp > now) {
+          active++;
+          if (info.exp - now <= WARN_WITHIN) expiring++;
+        } else expired++;
+        if (!info.hwid && !info.device) unused++;
+      }
+      return send(200, {
+        serverTime: now,
+        revenue: {
+          today: stats.revenueToday, d7: stats.revenue7d, d30: stats.revenue30d, all: stats.revenueAll
+        },
+        orders: {
+          today: stats.ordersToday, d7: stats.orders7d, d30: stats.orders30d, all: stats.ordersAll
+        },
+        keys: { total: a.length / 2, active, expired, forever, unused, expiring }
+      });
+    }
+
+    /* ---------- run tasks thủ công từ admin ---------- */
+    if (action === 'run_expiry') {
+      const n = await runExpiry(req);
+      await audit(req, actor, 'run_expiry', 'warned=' + n);
+      return send(200, { warned: n });
+    }
+
+    if (action === 'run_backup') {
+      const n = await runBackup(req);
+      await audit(req, actor, 'run_backup', 'keys=' + n);
+      return send(200, { backedUp: n });
+    }
+
+    if (action === 'backup_get') {
+      const raw = await db('GET', 'backup:last');
+      const at = await db('GET', 'backup:at');
+      return send(200, { backup: raw || null, at: Number(at) || 0 });
     }
 
     return send(400, { error: 'Lệnh không hợp lệ' });
