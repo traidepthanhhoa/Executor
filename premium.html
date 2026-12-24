@@ -58,6 +58,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .hintline{color:var(--muted);font-size:.72rem;margin-top:6px}
 
+/* Nhãn mã giảm giá */
+
+.promo-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:9px 11px;border:1px dashed rgba(198,255,61,.4);background:rgba(198,255,61,.05);border-radius:var(--r);font-size:.74rem;line-height:1.4}
+.promo-line .ic{color:var(--accent)}
+.promo-line .txt{color:var(--muted);flex:1;min-width:160px}
+.promo-line .txt b{color:var(--text);font-weight:600}
+.promo-code{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;border:1px solid rgba(198,255,61,.5);background:rgba(198,255,61,.1);color:var(--accent);font:700 .74rem ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:none;cursor:pointer}
+.promo-code:hover{border-color:var(--accent);background:rgba(198,255,61,.2)}
+.promo-use{padding:4px 9px;font-size:.66rem;border-radius:6px}
+
 .cap-box{margin-top:14px;padding:14px;border:1px dashed rgba(198,255,61,.4);background:rgba(198,255,61,.04);border-radius:var(--r)}
 .cap-q{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .cap-q .ask{display:flex;align-items:center;gap:8px;font-size:.86rem;font-weight:600}
@@ -94,7 +104,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 
-.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.68);-webkit-backdrop-filter:blur(4px);back-filter:blur(4px);display:grid;place-items:center;padding:16px;z-index:60;opacity:0;transition:opacity .15s}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.68);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;z-index:60;opacity:0;transition:opacity .15s}
 .modal-backdrop.show{opacity:1}
 .modal{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.7);transform:translateY(8px);transition:transform .18s ease}
 .modal-backdrop.show .modal{transform:none}
@@ -188,6 +198,7 @@ footer a:hover{color:var(--accent)}
   .hwid-row b{flex:1 1 100%;text-align:left;order:3}
   .cap-row{flex-direction:column}
   .cap-row button{width:100%}
+  .promo-line{align-items:flex-start}
 }
 </style>
 </head>
@@ -207,7 +218,7 @@ footer a:hover{color:var(--accent)}
     <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l3 3v15H7z"/><path d="M14 3v3h3"/><path d="M10 12h5M10 15h5"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l3 3v15H7z"/><path d="M14 3v3h3"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M19 4l2 2"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v10H9.5L4 19z"/><path d="M8 10h8M8 13h5"/></symbol>
     <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M9.5 12l2 2 3.5-3.5"/></symbol>
@@ -281,8 +292,13 @@ footer a:hover{color:var(--accent)}
       </div>
       <div>
         <label for="coupon">Mã giảm giá – nếu có</label>
-        <input id="coupon" class="mono" placeholder="VD: SALE20" autocomplete="off" spellcheck="false">
-        <div class="hintline">Mã giảm chỉ áp dụng cho đơn từ <b style="color:var(--accent)">20.000đ</b> (gói Tiêu chuẩn &amp; Độc quyền).</div>
+        <input id="coupon" class="mono" placeholder="VD: TETDADEN" autocomplete="off" spellcheck="false">
+        <div class="promo-line">
+          <svg class="ic ic-sm"><use href="#i-tag"/></svg>
+          <span class="txt">Mã đang chạy: <b>TETDADEN</b> · giảm 20% · đơn từ 20.000đ · hạn 1 tháng</span>
+          <button type="button" class="promo-code" id="copyCoupon">TETDADEN</button>
+          <button type="button" class="promo-use" id="fillCoupon">Điền mã</button>
+        </div>
       </div>
     </div>
 
@@ -385,7 +401,7 @@ footer a:hover{color:var(--accent)}
   <div class="card">
     <h2><svg class="ic"><use href="#i-shield"/></svg>Câu hỏi thường gặp</h2>
     <details><summary>Các gói khác nhau thế nào?</summary><p>Người mới (1 ngày – 3.000đ), Dùng thử (3 ngày – 6.000đ), Hạt dẻ (7 ngày – 10.000đ), Tiêu chuẩn (15 ngày – 24.000đ), Độc quyền (30 ngày – 35.500đ). Tất cả đều có đầy đủ tính năng, chỉ khác thời hạn.</p></details>
-    <details><summary>Mã giảm giá áp dụng thế nào?</summary><p>Nhập mã vào ô “Mã giảm giá” rồi chọn gói. Mã 20% áp dụng cho đơn từ 20.000đ nên chỉ dùng được với gói Tiêu chuẩn và Độc quyền: 24.000đ → 19.200đ, 35.500đ → 28.400đ.</p></details>
+    <details><summary>Mã giảm giá đang có?</summary><p>Mã <b>TETDADEN</b> giảm 20% cho đơn từ 20.000đ (áp dụng gói Tiêu chuẩn và Độc quyền), hạn dùng 1 tháng kể từ khi mã được tạo. Nhập đủ chữ <b>TETDADEN</b> vào ô “Mã giảm giá” rồi chọn gói: 24.000đ → 19.200đ, 35.500đ → 28.400đ.</p></details>
     <details><summary>Tải lại trang có mất đơn không?</summary><p>Không. Đơn được lưu trên trình duyệt này trong 24 giờ. Đừng dùng tab ẩn danh hoặc xóa dữ liệu trình duyệt khi đang chờ thanh toán.</p></details>
     <details><summary>Đã chuyển tiền mà chưa có key?</summary><p>Bấm “Kiểm tra ngay”. Vẫn chưa có thì gửi mã đơn và ảnh giao dịch lên Discord để shop kiểm tra.</p></details>
     <details><summary>HWID là gì?</summary><p>HWID (mã máy) là mã định danh được tạo từ chính thiết bị và trình duyệt của bạn, không phải mã ngẫu nhiên. Nhờ vậy nếu bạn xóa dữ liệu trình duyệt, key vẫn nhận ra đúng máy và hoạt động tiếp bình thường. Mã hiển thị ở mục “Mã máy (HWID)”.</p></details>
@@ -433,7 +449,7 @@ const store = {
 };
 
 /* =========================================================
-   TẮT ENTER: không tự submit / tự nhập khi bấm Enter
+   TẮT ENTER
    ========================================================= */
 document.addEventListener('keydown', function(e){
   if(e.key !== 'Enter') return;
@@ -624,7 +640,7 @@ async function api(body){
     const res = await fetch('/api/key', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ hwid: HWID, ...body }),
+           body: JSON.stringify({ hwid: HWID, ...body }),
       signal: ctrl.signal
     });
     const data = await res.json().catch(() => ({}));
@@ -944,6 +960,21 @@ $('capCancel').onclick = () => {
   show('msg', 'Đã hủy tạo đơn.', 'info');
 };
 
+/* ---------- Nhãn mã giảm giá TETDADEN ---------- */
+const PROMO_CODE = 'TETDADEN';
+
+if($('copyCoupon')){
+  $('copyCoupon').onclick = () => copyText(PROMO_CODE, $('copyCoupon'), 'Đã chép mã');
+}
+if($('fillCoupon')){
+  $('fillCoupon').onclick = () => {
+    $('coupon').value = PROMO_CODE;
+    $('coupon').focus();
+    try{ $('coupon').setSelectionRange(PROMO_CODE.length, PROMO_CODE.length); }catch(_){}
+    toast('Đã điền mã ' + PROMO_CODE, 'ok');
+  };
+}
+
 function transferText(){
   return [
     'Ngân hàng: BVBank',
@@ -956,7 +987,7 @@ function transferText(){
 
 document.querySelectorAll('[data-copy]').forEach(b => {
   b.onclick = () => {
-       const id = b.dataset.copy;
+    const id = b.dataset.copy;
     let text = '';
     if(id === 'amount') text = order ? String(order.price) : '';
     else if(id === 'name') text = 'TRUONG THANH LONG';
