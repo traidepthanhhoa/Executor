@@ -32,20 +32,21 @@ const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 const hmac = (secret, s) => crypto.createHmac('sha256', String(secret)).update(String(s)).digest('hex');
 const b64 = s => Buffer.from(String(s)).toString('base64url');
 const unb64 = s => Buffer.from(String(s), 'base64url').toString('utf8');
+
 function eq(a, b) {
   a = String(a == null ? '' : a); b = String(b == null ? '' : b);
   if (a.length !== b.length) return false;
   try { return crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b)); } catch (_) { return false; }
 }
 
-const normKey  = v => String(v || '').trim().toUpperCase();
-const normDev  = v => String(v || '').trim().slice(0, 64);
-const normHwid = v => String(v || '').trim().toUpperCase().slice(0, 64);
+const normKey     = v => String(v || '').trim().toUpperCase();
+const normDev     = v => String(v || '').trim().slice(0, 64);
+const normHwid    = v => String(v || '').trim().toUpperCase().slice(0, 64);
 const normContact = v => String(v || '').trim().slice(0, 32);
-const maskKey  = k => (!k ? '' : k.slice(0, 8) + '…' + k.slice(-4));
-const money    = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';
-const newKey   = () => 'P03-' + crypto.randomBytes(8).toString('hex').toUpperCase();
-const ipOf     = req => String((req && req.headers && req.headers['x-forwarded-for']) || '').split(',')[0].trim() || 'unknown';
+const maskKey     = k => (!k ? '' : k.slice(0, 8) + '…' + k.slice(-4));
+const money       = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';
+const newKey      = () => 'P03-' + crypto.randomBytes(8).toString('hex').toUpperCase();
+const ipOf        = req => String((req && req.headers && req.headers['x-forwarded-for']) || '').split(',')[0].trim() || 'unknown';
 
 function baseUrl(req) {
   if (APP_BASE_URL) return APP_BASE_URL;
@@ -74,6 +75,7 @@ function makeSession() {
   const raw = b64(JSON.stringify({ exp: Date.now() + SESSION_TTL }));
   return raw + '.' + hmac(ADMIN_SECRET + ':sess', raw);
 }
+
 function getSession(req) {
   if (!ADMIN_SECRET) return null;
   const raw = cookies(req)['p03adm'];
@@ -133,6 +135,7 @@ async function notify(req, title, lines = [], opts = {}) {
   } catch (_) { /* webhook lỗi không làm hỏng API */ }
   finally { clearTimeout(t); }
 }
+
 function secNotify(req, title, lines = []) {
   return notify(req, title, lines, { webhook: WEBHOOK_SEC, color: COLOR.err, button: 'Mở trang admin' });
 }
@@ -409,7 +412,7 @@ module.exports = async (req, res) => {
         device: normDev(device), hwid: normHwid(hwid),
         contact: normContact(body.contact), key: ''
       };
-            await db('SET', 'order:' + code, JSON.stringify(order), 'EX', 86400);
+      await db('SET', 'order:' + code, JSON.stringify(order), 'EX', 86400);
 
       if (couponCode && couponRec) {
         couponRec.used = (couponRec.used || 0) + 1;
@@ -620,10 +623,9 @@ module.exports = async (req, res) => {
       return send(200, { exp: info.exp });
     }
 
-    /* ---------- coupons: tạo / liệt kê mã giảm giá ---------- */
+    /* ---------- coupons: tạo / liệt kê / xoá mã giảm giá ---------- */
     if (action === 'coupon_create') {
-      const code = String(body.code || '').trim().toUpperCase()
-        .replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
+      const code = String(body.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
       if (code.length < 3) return send(400, { error: 'Mã coupon quá ngắn' });
       if (await db('HEXISTS', 'coupons', code)) return send(409, { error: 'Coupon đã tồn tại' });
       const rec = {
@@ -706,7 +708,7 @@ module.exports = async (req, res) => {
       });
     }
 
-    /* ---------- run tasks thủ công từ admin ---------- */
+    /* ---------- chạy tác vụ thủ công từ admin ---------- */
     if (action === 'run_expiry') {
       const n = await runExpiry(req);
       await audit(req, actor, 'run_expiry', 'warned=' + n);
