@@ -1104,5 +1104,44 @@
             }, 10000);
         });
     </script>
+<!-- PHUC03-POPUP -->
+<style>
+.pp-nen{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,5,16,.75)}
+.pp-nen[hidden]{display:none}
+.pp-hop{position:relative;width:100%;max-width:400px;max-height:90vh;overflow:auto;padding:12px;border-radius:16px;background:#111126;text-align:center;font-family:Inter,sans-serif}
+.pp-anh{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:10px}
+.pp-dong{position:absolute;top:18px;right:18px;width:36px;height:36px;border:0;border-radius:50%;background:#000;color:#fff;cursor:pointer}
+.pp-nut{display:block;margin-top:12px;padding:13px;border-radius:10px;background:#ffc93c;color:#14142b;font-weight:800;text-decoration:none}
+.pp-an{margin-top:8px;padding:8px;border:0;background:none;color:#b9b9d6;text-decoration:underline;cursor:pointer}
+</style>
+<div class="pp-nen" id="ppNen" role="dialog" aria-modal="true" aria-label="Quảng cáo" hidden>
+<div class="pp-hop">
+<img class="pp-anh" id="ppAnh" alt="Quảng cáo">
+<button class="pp-dong" id="ppDong" type="button" aria-label="Đóng">✕</button>
+<a class="pp-nut" id="ppNut" target="_blank" rel="noopener noreferrer sponsored">Xem ngay</a>
+<button class="pp-an" id="ppAn" type="button">Đóng và ẩn trong 2 giờ</button>
+</div>
+</div>
+<script>
+(function(){
+var LINK="https://www.phuc03.xyz/premium", ANH="https://i.postimg.cc/rKJ2MpqW/c3520515-9c89-4590-8ab5-e457bb709646.png", KEY='phuc03_popup_an_den';
+try{ if(Date.now()<Number(localStorage.getItem(KEY))) return; }catch(e){}
+function $(i){return document.getElementById(i)}
+var nen=$('ppNen'), anh=$('ppAnh');
+function dong(){ nen.hidden=true; try{localStorage.setItem(KEY,Date.now()+2*3600000)}catch(e){} }
+function hien(){
+  var l=$('loader');
+  if(l){var s=getComputedStyle(l); if(s.display!=='none'&&s.opacity!=='0'){setTimeout(hien,500);return;}}
+  nen.hidden=false;
+}
+$('ppNut').href=LINK;
+anh.onload=hien; anh.src=ANH;
+anh.onclick=function(){window.open(LINK,'_blank','noopener');dong()};
+$('ppNut').onclick=$('ppDong').onclick=$('ppAn').onclick=dong;
+nen.onclick=function(e){if(e.target===nen)dong()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')dong()});
+})();
+</script>
+<!-- /PHUC03-POPUP -->
 </body>
                                                                                                                                                                                                                                                          </html>
