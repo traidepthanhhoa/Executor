@@ -28,7 +28,7 @@
   "pv": { "name": "Velocity", "pc": true },
   "solara": { "name": "Solara", "pc": true },
   "xeno": { "name": "Xeno", "pc": true },
-  "nam": { "name": "Nam", "pc": true },
+  "nam": { "name": "Nam", "pc": false },
   "nexomia": { "name": "Nexomia", "pc": true },
   "emberly": { "name": "Emberly", "pc": false },
   "fluxusz": { "name": "FluxusZ ", "pc": true },
