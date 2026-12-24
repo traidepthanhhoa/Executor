@@ -27,7 +27,7 @@ const codeStr = v => BT + v + BT;
 
 /* ================= Hằng số & tiện ích ================= */
 const COLOR = { wait: 0xffd54a, ok: 0x3ddc84, err: 0xff5a5a, info: 0x8fc0ff };
-const PLANS = { 7: 10000, 30: 35000 };
+const PLANS = { 1: 3000, 3: 6000, 7: 10000, 15: 24000, 30: 35500 };
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
@@ -442,22 +442,26 @@ module.exports = async (req, res) => {
       const { plan } = body;
       if (!has(PLANS, plan) || !device) return send(400, { error: 'Gói không hợp lệ' });
 
-      let price = PLANS[plan], couponCode = '', couponRec = null;
+      const basePrice = PLANS[plan];
+      let price = basePrice, couponCode = '', couponRec = null, discount = 0;
       if (body.coupon) {
         const cc = String(body.coupon).trim().toUpperCase();
         const c = JSON.parse((await db('HGET', 'coupons', cc)) || 'null');
         if (!c || (c.exp && c.exp <= Date.now()) || (c.maxUses && (c.used || 0) >= c.maxUses)) {
           return send(400, { error: 'Mã giảm giá không hợp lệ hoặc đã hết', code: 'COUPON_INVALID' });
         }
-        const disc = c.percent ? Math.round(price * c.percent / 100) : (c.fixed || 0);
-        price = Math.max(0, price - disc);
+        if (c.minPrice && basePrice < c.minPrice) {
+          return send(400, { error: 'Mã này chỉ áp dụng cho đơn từ ' + money(c.minPrice), code: 'COUPON_INVALID' });
+        }
+        discount = c.percent ? Math.round(basePrice * c.percent / 100) : (c.fixed || 0);
+        price = Math.max(0, basePrice - discount);
         couponCode = cc; couponRec = c;
       }
 
       const code = 'P3' + crypto.randomBytes(3).toString('hex').toUpperCase();
       const token = crypto.randomBytes(16).toString('hex');
       const order = {
-        days: Number(plan), price, coupon: couponCode, token,
+        days: Number(plan), price, basePrice, discount, coupon: couponCode, token,
         device: normDev(device), hwid: normHwid(hwid),
         contact: normContact(body.contact), key: ''
       };
@@ -474,8 +478,9 @@ module.exports = async (req, res) => {
       }
 
       await notify(req, '🟡 Đơn mới chờ chuyển khoản · ' + code, [
-        '**Gói:** ' + order.days + ' ngày — ' + money(PLANS[plan]),
-        '**Phải trả:** ' + money(price) + (couponCode ? ' (coupon ' + couponCode + ')' : ''),
+        '**Gói:** ' + order.days + ' ngày — ' + money(basePrice),
+        couponCode ? '**Coupon:** ' + couponCode + ' (−' + money(discount) + ')' : '',
+        '**Phải trả:** ' + money(price),
         '**Nội dung CK:** ' + codeStr(code),
         '**Liên hệ:** ' + (order.contact || '(trống)'),
         '**HWID khách:** ' + (order.hwid || '(trống)'),
@@ -483,7 +488,7 @@ module.exports = async (req, res) => {
         '_Đơn tự hết hạn sau 24 giờ. Duyệt tay ở trang admin hoặc để ZaloPay tự khớp._'
       ], { color: COLOR.wait, button: 'Mở trang admin để duyệt' });
 
-      return send(200, { code, token, price, basePrice: PLANS[plan], coupon: couponCode });
+      return send(200, { code, token, price, basePrice, discount, coupon: couponCode });
     }
 
     /* ---------- status ---------- */
@@ -667,6 +672,7 @@ module.exports = async (req, res) => {
       const rec = {
         percent: Math.max(0, Math.min(100, Number(body.percent) || 0)),
         fixed: Math.max(0, Number(body.fixed) || 0),
+        minPrice: Math.max(0, Number(body.minPrice) || 0),
         maxUses: Math.max(0, Number(body.maxUses) || 0),
         used: 0,
         exp: Number(body.expDays) > 0 ? Date.now() + Number(body.expDays) * 864e5 : 0,
