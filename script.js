@@ -1,5 +1,5 @@
 /* ==========================================================
-   PHUC03 EXECUTOR HUB - SCRIPT
+   KHO TỔNG HỢP - SCRIPT
    Toàn bộ code nằm trong IIFE để không rò rỉ biến global.
    ========================================================== */
 (function () {
@@ -29,7 +29,7 @@
     // Khi executor ra mắt: xóa dòng ở đây và thêm link vào DOWNLOADS.
     // ============================================================
     const UPCOMING = {
-        filipino: true, selina: true, fox: true
+        
     };
 
     // ============================================================
@@ -55,7 +55,7 @@
         vortex: { url: 'https://vuotnhanh.com/OuPy', filename: 'Vortex.exe' },
         yubx: { url: 'https://vuotnhanh.com/DXWz', filename: 'Yub-X.exe' },
         codex: { url: 'https://vuotnhanh.com/ITGM', filename: 'CodeX.exe' },
-        Athena: { url: 'https://vuotnhanh.com/J7N1' },
+        athena: { url: 'https://vuotnhanh.com/J7N1' },
         z4: { url: 'https://vuotnhanh.com/npdP' },
         rosemary: { url: 'https://vuotnhanh.com/BkY9' },
         fluxus: { url: 'https://vuotnhanh.com/3sW6' },
@@ -116,7 +116,7 @@
         initDiscordFloat();
         initCookie();
         initInfoModal();
-        init3DTilt();
+        
         initEscClose();
         initAboutCounters();
     });
@@ -533,7 +533,7 @@
         const overlay = document.getElementById('infoOverlay');
         if (!overlay) return;
         const INFO = {
-            about: '<p>Phuc03 Executor Hub là trang tổng hợp liên kết Executor/Client Roblox cho Mobile, PC, External và Premium.</p>',
+            about: '<p>Kho Tổng Hợp là trang tổng hợp liên kết Executor/Client Roblox cho Mobile, PC, External và Premium.</p>',
             terms: '<p>Sử dụng executor có thể vi phạm Điều khoản dịch vụ của Roblox. Người dùng tự chịu hoàn toàn trách nhiệm và rủi ro.</p>',
             privacy: '<p>Trang dùng localStorage/sessionStorage để ghi nhớ theme, trạng thái popup, cookie và thời điểm bạn tải gần nhất. Trang dùng Vercel Web Analytics để thống kê lượt truy cập ở dạng tổng hợp. Khi bạn bấm Download, hệ thống cộng 1 vào bộ đếm lượt tải của executor đó; để chống đếm trùng, trang chỉ lưu bản băm (không đảo ngược được) của địa chỉ IP trong tối đa 1 giờ rồi tự xóa. Trang không yêu cầu và không lưu tên, email hay tài khoản của bạn.</p>',
             legal: '<p>Trang web không liên kết với Roblox Corporation. Mọi phần mềm thuộc quyền của nhà phát triển tương ứng.</p>',
