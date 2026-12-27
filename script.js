@@ -533,7 +533,7 @@
         const overlay = document.getElementById('infoOverlay');
         if (!overlay) return;
         const INFO = {
-            about: '<p>Kho Tổng Hợp là trang tổng hợp liên kết Executor/Client Roblox cho Mobile, PC, External và Premium.</p>',
+            about: '<p>Phuc03 Executor Hub là trang tổng hợp liên kết Executor/Client Roblox cho Mobile, PC, External và Premium.</p>',
             terms: '<p>Sử dụng executor có thể vi phạm Điều khoản dịch vụ của Roblox. Người dùng tự chịu hoàn toàn trách nhiệm và rủi ro.</p>',
             privacy: '<p>Trang dùng localStorage/sessionStorage để ghi nhớ theme, trạng thái popup, cookie và thời điểm bạn tải gần nhất. Trang dùng Vercel Web Analytics để thống kê lượt truy cập ở dạng tổng hợp. Khi bạn bấm Download, hệ thống cộng 1 vào bộ đếm lượt tải của executor đó; để chống đếm trùng, trang chỉ lưu bản băm (không đảo ngược được) của địa chỉ IP trong tối đa 1 giờ rồi tự xóa. Trang không yêu cầu và không lưu tên, email hay tài khoản của bạn.</p>',
             legal: '<p>Trang web không liên kết với Roblox Corporation. Mọi phần mềm thuộc quyền của nhà phát triển tương ứng.</p>',
