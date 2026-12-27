@@ -13,7 +13,7 @@
         solara: false, xeno: false, umi: false, volcano: false, nam: true, nexomia: false,
         supq: false, zynova: false, saiko: false, vortex: false, yubx: false, codex: false,
         athena: false, rosemary: false, fluxus: true, bytebreaker: false, silicate: false,
-        mist: false, sailfish: false, z4: false, mindo: true,
+        mist: false, sailfish: false, z4: false, mindo: false,
         worldclient: false, yuari: false, luna: false, madius: false,
         emberly: true, fluxusz: false, xinject: false, bunni: true,
         'yuari-ext': false, 'fluxusz-ext': false, 'vexor-ext': false,
