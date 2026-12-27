@@ -50,7 +50,7 @@
         nam: { url: 'https://vuotnhanh.com/90eV', filename: 'Nam.exe' },
         nexomia: { url: 'https://vuotnhanh.com/btLQ', filename: 'Nexomia.exe' },
         supq: { url: 'https://vuotnhanh.com/Vew6', filename: 'supQ.exe' },
-        zynova: { url: 'https://vuotnhanh.com/306c', filename: 'Zynova.exe' },
+        zynova: { url: 'https://vuotnhanh.com/FIM4', filename: 'Zynova.exe' },
         saiko: { url: 'https://vuotnhanh.com/JLGd', filename: 'Saiko.exe' },
         vortex: { url: 'https://vuotnhanh.com/OuPy', filename: 'Vortex.exe' },
         yubx: { url: 'https://vuotnhanh.com/DXWz', filename: 'Yub-X.exe' },
