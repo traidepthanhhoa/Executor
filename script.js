@@ -614,3 +614,97 @@
         if (loader) loader.classList.add('hidden');
     });
 })();
+
+/* Tìm kiếm nâng cấp. Dán toàn bộ vào CUỐI file script.js */
+(function () {
+  var old = document.getElementById('searchInput'), oldClear = document.getElementById('searchClear');
+  if (!old || !oldClear) return;
+  // nhân bản để gỡ các sự kiện tìm kiếm cũ
+  var input = old.cloneNode(true), clear = oldClear.cloneNode(true);
+  input.id = 'sxInput';   // đổi id để script cũ không lọc hay xóa ô này nữa
+  old.replaceWith(input); oldClear.replaceWith(clear);
+  var empty = document.getElementById('searchEmpty');
+  var tabs = [].slice.call(document.querySelectorAll('.tab-btn'));
+
+  var css = document.createElement('style');
+  css.textContent = '.sx-hide{display:none!important}.sx-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}' +
+    '.sx-chips button{font:inherit;font-size:.85rem;padding:5px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.4);background:none;color:inherit;cursor:pointer}' +
+    '.sx-chips button[aria-pressed=true]{background:rgba(127,127,127,.3);font-weight:700}.sx-info{text-align:center;font-size:.85rem;opacity:.7;margin:8px 0 0}';
+  document.head.appendChild(css);
+
+  var chips = document.createElement('div'), info = document.createElement('p');
+  chips.className = 'sx-chips'; info.className = 'sx-info'; info.setAttribute('aria-live', 'polite');
+  ['Keyless', 'Key', 'External', 'Premium'].forEach(function (t) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', 'false');
+    b.onclick = function () {
+      input.value = input.value.trim().toLowerCase() === t.toLowerCase() ? '' : t;
+      run();
+    };
+    chips.appendChild(b);
+  });
+  input.closest('.search-box').after(chips, info);
+
+  // bỏ dấu tiếng Việt, chữ thường
+  function norm(s) {
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  }
+  // sai tối đa 1 ký tự (thiếu, thừa, nhầm)
+  function near(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    var i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+  }
+
+  var cards = [].map.call(document.querySelectorAll('.tab-content .card'), function (el) {
+    var tab = el.closest('.tab-content').id.replace('tab-', '');
+    var name = norm(el.dataset.name || '');
+    var desc = el.querySelector('p') ? el.querySelector('p').textContent : '';
+    var text = norm([el.dataset.name, el.querySelector('h2').textContent, desc, tab].join(' '));
+    return { el: el, tab: tab, compact: name.replace(/[^a-z0-9]/g, ''), words: text.split(/[^a-z0-9]+/).filter(Boolean) };
+  });
+  var totals = {};
+  cards.forEach(function (c) { totals[c.tab] = (totals[c.tab] || 0) + 1; });
+
+  function match(card, term) {
+    if (term === 'key') return card.words.indexOf('key') > -1;   // không lẫn với keyless
+    if (card.compact.indexOf(term) > -1) return true;
+    return card.words.some(function (w) {
+      return w.indexOf(term) === 0 || (term.length >= 4 && near(term, w));
+    });
+  }
+
+  function run() {
+    var q = norm(input.value.trim()), terms = q.split(/\s+/).filter(Boolean), count = {}, total = 0;
+    cards.forEach(function (c) {
+      var ok = terms.every(function (t) { return match(c, t); });
+      c.el.classList.toggle('sx-hide', !ok);
+      if (ok) { count[c.tab] = (count[c.tab] || 0) + 1; total++; }
+    });
+    tabs.forEach(function (t) { t.querySelector('.tab-badge').textContent = q ? count[t.dataset.tab] || 0 : totals[t.dataset.tab]; });
+    // tab đang mở không có kết quả thì tự chuyển sang tab có
+    var active = document.querySelector('.tab-btn.active');
+    if (q && total && active && !count[active.dataset.tab]) {
+      tabs.filter(function (t) { return count[t.dataset.tab]; })[0].click();
+    }
+    [].forEach.call(chips.children, function (b) { b.setAttribute('aria-pressed', String(norm(b.textContent) === q)); });
+    clear.hidden = !q;
+    if (empty) empty.hidden = !q || total > 0;
+    info.textContent = q && total ? 'Tìm thấy ' + total + ' kết quả' : '';
+  }
+
+  input.addEventListener('input', run);
+  clear.addEventListener('click', function () { input.value = ''; run(); input.focus(); });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { input.value = ''; run(); }
+    if (e.key === 'Enter') {
+      var first = document.querySelector('.tab-content.active .card:not(.sx-hide)');
+      if (first) { input.blur(); first.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); input.focus(); }
+  });
+  run();
+})();
