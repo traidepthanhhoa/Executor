@@ -73,7 +73,6 @@
         fluxusz: { url: 'https://vuotnhanh.com/rWgU', filename: 'FluxusZ.exe' },
         xinject: { url: 'https://vuotnhanh.com/WC8R', filename: 'XInject.exe' },
         bunni: { url: 'https://vuotnhanh.com/OsUf', filename: 'Bunni.exe' },
-        moon: { url: 'https://vuotnhanh.com/RSLL', filename: 'moon.zip' },
         'yuari-ext': { url: 'https://vuotnhanh.com/LL57', filename: 'Yuari-External.exe' },
         'fluxusz-ext': { url: 'https://vuotnhanh.com/ZXy3', filename: 'FluxusZ-External.exe' },
         'vexor-ext': { url: 'https://vuotnhanh.com/evzH', filename: 'Vexor-External.exe' },
