@@ -67,7 +67,7 @@
         worldclient: { url: 'https://vuotnhanh.com/xaAE', filename: 'World-Client.exe' },
         aevix: { url: 'https://vuotnhanh.com/E0W7', filename: 'Aevix.exe' },
         yuari: { url: 'https://vuotnhanh.com/vy5b', filename: 'Yuari.exe' },
-        luna: { url: 'https://vuotnhanh.com/6IOz', filename: 'Luna.exe' },
+        luna: { url: 'https://vuotnhanh.com/YBcc' },
         madius: { url: 'https://vuotnhanh.com/UXW9', filename: 'Madius.exe' },
         emberly: { url: 'https://vuotnhanh.com/z93t', filename: 'Emberly.exe' },
         fluxusz: { url: 'https://vuotnhanh.com/rWgU', filename: 'FluxusZ.exe' },
