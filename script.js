@@ -12,7 +12,7 @@
         client: false, D32: true, sillicateglobal: false, sillicatevng: false, pc: false, px: false, pv: true,
         solara: false, xeno: false, umi: false, volcano: false, nam: true, nexomia: false,
         supq: false, zynova: true, saiko: true, vortex: false, yubx: true, codex: false,
-        athena: false, rosemary: true, fluxus: true, bytebreaker: false, silicate: true,
+        athena: false, rosemary: true, fluxus: true, bytebreaker: false, silicate: false,
         mist: false, sailfish: false, z4: false, mindo: false, xylo: false,
         worldclient: false, yuari: true, luna: false, madius: false,
         emberly: true, fluxusz: true, xinject: false, bunni: true,
