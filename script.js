@@ -68,7 +68,7 @@
         flow: { url: 'https://vuotnhanh.com/JhGT' },
         worldclient: { url: 'https://vuotnhanh.com/xaAE', filename: 'World-Client.exe' },
         aevix: { url: 'https://vuotnhanh.com/E0W7', filename: 'Aevix.exe' },
-        yuari: { url: 'https://vuotnhanh.com/vy5b', filename: 'Yuari.exe' },
+        yuari: { url: 'https://link4sub.com/wa6kdks2', filename: 'Yuari.exe' },
         luna: { url: 'https://vuotnhanh.com/YBcc' },
         madius: { url: 'https://vuotnhanh.com/UXW9', filename: 'Madius.exe' },
         emberly: { url: 'https://vuotnhanh.com/z93t', filename: 'Emberly.exe' },
