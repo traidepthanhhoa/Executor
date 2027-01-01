@@ -12,6 +12,10 @@ const APP_BASE_URL = (process.env.APP_BASE_URL || '').replace(/\/$/, '');
 const ADMIN_SECRET = (process.env.ADMIN_SECRET || '').trim();
 const NOTIFY_SECRET = process.env.NOTIFY_SECRET || '';
 const VERIFY_SECRET = process.env.VERIFY_SECRET || ADMIN_SECRET || 'phuc03-verify';
+const TURNSTILE_SECRET = (process.env.TURNSTILE_SECRET || '').trim();
+// Hostname được phép giải Turnstile (phân tách bằng dấu phẩy nếu đặt biến môi trường)
+const TURNSTILE_HOSTNAMES = (process.env.TURNSTILE_HOSTNAMES || 'phuc03.xyz,www.phuc03.xyz')
+  .split(',').map(h => h.trim().toLowerCase()).filter(Boolean);
 const CRON_SECRET = (process.env.CRON_SECRET || ADMIN_SECRET).trim();
 const CAPTCHA_OFF = ['1', 'true', 'on', 'yes'].includes(String(process.env.CAPTCHA_OFF || '').toLowerCase());
 const FUZZY_ON = process.env.HWID_FUZZY !== '0';
@@ -135,6 +139,19 @@ function parseCaptcha(body) {
   return { id: String(id || '').trim(), ans: String(ans == null ? '' : ans).trim() };
 }
 
+/* ================= Cloudflare Turnstile ================= */
+async function checkTurnstile(token) {
+  if (typeof token !== 'string' || !token || token.length > 2048) return false;
+  const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    body: new URLSearchParams({ secret: TURNSTILE_SECRET, response: token })
+  });
+  const j = await r.json();
+  const ok = j.success === true && j.action === 'order' && TURNSTILE_HOSTNAMES.includes(String(j.hostname || '').toLowerCase());
+  if (!ok) console.warn('TURNSTILE_REJECT:', j.action, j.hostname, j['error-codes']);
+  return ok;
+}
+
 /* ================= Discord webhook ================= */
 async function notify(req, title, lines = [], opts = {}) {
   const wh = opts.webhook || WEBHOOK;
@@ -210,6 +227,27 @@ async function audit(req, actor, act, detail) {
   await db('LTRIM', 'audit', 0, 199);
 }
 
+/* ================= Coupon: giữ lượt & chốt lượt (atomic) ================= */
+// used = số đơn đã thanh toán. cpres:<CODE> = lượt đang giữ cho đơn chờ (hết hạn cùng đơn).
+const LUA_RESERVE = `
+local raw = redis.call('HGET', KEYS[1], ARGV[1])
+if not raw then return 0 end
+local c = cjson.decode(raw)
+redis.call('ZREMRANGEBYSCORE', KEYS[2], '-inf', ARGV[2])
+local max = tonumber(c.maxUses) or 0
+if max > 0 and (tonumber(c.used) or 0) + redis.call('ZCARD', KEYS[2]) >= max then return 0 end
+redis.call('ZADD', KEYS[2], ARGV[4], ARGV[3])
+return 1`;
+
+const LUA_COMMIT = `
+redis.call('ZREM', KEYS[2], ARGV[2])
+local raw = redis.call('HGET', KEYS[1], ARGV[1])
+if not raw then return 0 end
+local c = cjson.decode(raw)
+c.used = (tonumber(c.used) or 0) + 1
+redis.call('HSET', KEYS[1], ARGV[1], cjson.encode(c))
+return 1`;
+
 /* ================= Nghiệp vụ ================= */
 async function notifyKey(req, k, info, title, color = COLOR.ok) {
   const exp = !info.exp ? 'Vĩnh viễn' : (info.exp > Date.now() ? new Date(info.exp).toLocaleString('vi-VN') : 'Đã hết hạn ' + new Date(info.exp).toLocaleString('vi-VN'));
@@ -235,6 +273,10 @@ async function fulfill(code, order, req, source = 'auto') {
     created: Date.now()
   };
   await db('HSET', 'keys', order.key, JSON.stringify(data));
+  // Đơn tạo trước bản vá không có couponReserved (đã bị trừ lượt lúc tạo)
+  if (order.coupon && order.couponReserved) {
+    await db('EVAL', LUA_COMMIT, 2, 'coupons', 'cpres:' + order.coupon, order.coupon, code);
+  }
   await db('SET', 'order:' + code, JSON.stringify(order), 'EX', 86400);
   await db('LPUSH', 'sales', JSON.stringify({ t: Date.now(), code, days: order.days, price: order.price || 0, contact: data.contact, coupon: order.coupon || '' }));
   await db('LTRIM', 'sales', 0, 1999);
@@ -302,9 +344,9 @@ module.exports = async (req, res) => {
         if (task === 'expiry' || task === 'all') out.warned = await runExpiry(req);
         if (task === 'backup' || task === 'all') out.backedUp = await runBackup(req);
         return send(200, { ok: true, task, ...out });
-      } catch (e) { return send(500, { error: e.message }); }
+      } catch (e) { console.error('KEY_CRON_ERROR:', e && e.message); return send(500, { error: 'Lỗi máy chủ' }); }
     }
-    if (q.get('debug') === '1') {
+    if (q.get('debug') === '1' && getSession(req)) {
       return send(200, {
         ok: true, node: process.version, time: Date.now(),
         env: {
@@ -312,6 +354,7 @@ module.exports = async (req, res) => {
           NOTIFY_SECRET: !!NOTIFY_SECRET, DISCORD_WEBHOOK_URL: !!WEBHOOK,
           DISCORD_WEBHOOK_SECURITY: !!process.env.DISCORD_WEBHOOK_SECURITY,
           DISCORD_PING: !!PING, APP_BASE_URL: !!APP_BASE_URL, CRON_SECRET: !!CRON_SECRET,
+          TURNSTILE_SECRET: !!TURNSTILE_SECRET,
           VERIFY_SECRET: !!process.env.VERIFY_SECRET, CAPTCHA_OFF: CAPTCHA_OFF, HWID_FUZZY: FUZZY_ON
         }
       });
@@ -414,36 +457,18 @@ module.exports = async (req, res) => {
       if (await hitLimit('ord:' + ip, 5, 60)) return send(429, { error: 'Tạo đơn quá nhanh, thử lại sau 1 phút' });
 
       if (!CAPTCHA_OFF) {
-        const cap = parseCaptcha(body);
-        if (!cap.id || cap.ans === '') {
-          return send(400, { error: 'Thiếu mã xác nhận. Hãy lấy câu hỏi bằng action "challenge" rồi gửi kèm captcha: {id, ans}.', code: 'CAPTCHA_MISSING', captcha: true });
+        if (!TURNSTILE_SECRET) return send(503, { error: 'Máy chủ chưa cấu hình xác minh. Vui lòng liên hệ admin.' });
+        if (!body.turnstileToken) return send(400, { error: 'Vui lòng xác minh trước khi tạo đơn.', code: 'CAPTCHA_MISSING', captcha: true });
+        if (!(await checkTurnstile(body.turnstileToken))) {
+          return send(400, { error: 'Xác minh thất bại, hãy thử lại.', code: 'CAPTCHA_WRONG', captcha: true });
         }
-        const ck = 'captcha:' + cap.id;
-        const raw = await db('GET', ck);
-        let cj = null;
-        if (raw != null) {
-          try { const p = JSON.parse(raw); cj = (typeof p === 'number') ? { a: p, n: 0 } : p; } catch (_) { cj = null; }
-        }
-        if (!cj) return send(400, { error: 'Mã xác nhận đã hết hạn. Hãy lấy câu hỏi mới.', code: 'CAPTCHA_EXPIRED', captcha: true });
-        const expected = Number(cj.a);
-        const given = Number(String(cap.ans).replace(/\s+/g, ''));
-        if (!Number.isFinite(given) || given !== expected) {
-          cj.n = (Number(cj.n) || 0) + 1;
-          if (cj.n >= CAPTCHA_TRIES) {
-            await db('DEL', ck);
-            return send(400, { error: 'Sai quá ' + CAPTCHA_TRIES + ' lần. Hãy lấy câu hỏi mới.', code: 'CAPTCHA_TOO_MANY', captcha: true });
-          }
-          await db('SET', ck, JSON.stringify(cj), 'EX', CAPTCHA_TTL);
-          return send(400, { error: 'Mã xác nhận sai, còn ' + (CAPTCHA_TRIES - cj.n) + ' lần thử.', code: 'CAPTCHA_WRONG', captcha: true, triesLeft: CAPTCHA_TRIES - cj.n });
-        }
-        await db('DEL', ck);
       }
 
       const { plan } = body;
       if (!has(PLANS, plan) || !device) return send(400, { error: 'Gói không hợp lệ' });
 
       const basePrice = PLANS[plan];
-      let price = basePrice, couponCode = '', couponRec = null, discount = 0;
+      let price = basePrice, couponCode = '', discount = 0;
       if (body.coupon) {
         const cc = String(body.coupon).trim().toUpperCase();
         const c = JSON.parse((await db('HGET', 'coupons', cc)) || 'null');
@@ -455,7 +480,7 @@ module.exports = async (req, res) => {
         }
         discount = c.percent ? Math.round(basePrice * c.percent / 100) : (c.fixed || 0);
         price = Math.max(0, basePrice - discount);
-        couponCode = cc; couponRec = c;
+        couponCode = cc;
       }
 
       const code = 'P3' + crypto.randomBytes(3).toString('hex').toUpperCase();
@@ -465,12 +490,13 @@ module.exports = async (req, res) => {
         device: normDev(device), hwid: normHwid(hwid),
         contact: normContact(body.contact), key: ''
       };
-      await db('SET', 'order:' + code, JSON.stringify(order), 'EX', 86400);
-
-      if (couponCode && couponRec) {
-        couponRec.used = (couponRec.used || 0) + 1;
-        await db('HSET', 'coupons', couponCode, JSON.stringify(couponRec));
+      if (couponCode) {
+        const now = Date.now();
+        const got = await db('EVAL', LUA_RESERVE, 2, 'coupons', 'cpres:' + couponCode, couponCode, now, code, now + 86400000);
+        if (!got) return send(400, { error: 'Mã giảm giá đã hết lượt', code: 'COUPON_INVALID' });
+        order.couponReserved = true;
       }
+      await db('SET', 'order:' + code, JSON.stringify(order), 'EX', 86400);
 
       if (price === 0) {
         const ok = await fulfill(code, order, req, 'coupon');
@@ -511,7 +537,10 @@ module.exports = async (req, res) => {
       for (let i = 0; i < a.length; i += 2) {
         let info; try { info = JSON.parse(a[i + 1]); } catch (_) { continue; }
         if (String(info.contact || '').trim() === contact) {
-          found.push({ key: a[i], exp: info.exp || 0, active: !info.exp || info.exp > now, note: info.note || '' });
+          // Chỉ trả key đầy đủ cho đúng thiết bị đã mua/kích hoạt
+          const d = normDev(device);
+          const own = !!d && (info.device === d || info.hwid === d.toUpperCase());
+          found.push({ key: own ? a[i] : maskKey(a[i]), masked: !own, exp: info.exp || 0, active: !info.exp || info.exp > now, note: own ? (info.note || '') : '' });
         }
       }
       if (found.length) {
@@ -538,6 +567,7 @@ module.exports = async (req, res) => {
         await audit(req, 'guest', 'login_fail', 'ip=' + ip);
         return send(401, { error: 'Sai mật khẩu admin' });
       }
+      await db('DEL', 'rl:login:' + ip);
       const cookie = 'p03adm=' + makeSession() + '; HttpOnly; Path=/; SameSite=Lax; Max-Age=' + Math.floor(SESSION_TTL / 1000) + '; Secure';
       res.setHeader('Set-Cookie', cookie);
       await audit(req, 'admin', 'login', 'ip=' + ip);
@@ -555,7 +585,13 @@ module.exports = async (req, res) => {
     }
 
     const sess = getSession(req);
-    const secretOk = !!ADMIN_SECRET && eq(String(secret || '').trim(), ADMIN_SECRET);
+    let secretOk = false;
+    if (!sess && secret) {
+      // Dùng chung giới hạn với login: 10 lần / 10 phút theo IP
+      if (await hitLimit('login:' + ip, 10, 600)) return send(429, { error: 'Sai quá nhiều, thử lại sau 10 phút' });
+      secretOk = !!ADMIN_SECRET && eq(String(secret).trim(), ADMIN_SECRET);
+      if (secretOk) await db('DEL', 'rl:login:' + ip);
+    }
     if (!sess && !secretOk) {
       if (secret) await audit(req, 'guest', 'bad_secret', 'ip=' + ip);
       return send(401, { error: 'Chưa đăng nhập admin' });
@@ -699,6 +735,7 @@ module.exports = async (req, res) => {
       const code = String(body.code || '').trim().toUpperCase();
       const n = await db('HDEL', 'coupons', code);
       if (!n) return send(404, { error: 'Không thấy coupon' });
+      await db('DEL', 'cpres:' + code);
       await audit(req, actor, 'coupon_delete', code);
       return send(200, {});
     }
@@ -763,6 +800,6 @@ module.exports = async (req, res) => {
     return send(400, { error: 'Lệnh không hợp lệ' });
   } catch (e) {
     console.error('KEY_API_ERROR:', e && e.message, e && e.stack);
-    return send(500, { error: 'Lỗi máy chủ', detail: e && e.message });
+    return send(500, { error: 'Lỗi máy chủ' });
   }
 };
