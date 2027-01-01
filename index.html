@@ -66,6 +66,7 @@
 <link rel="apple-touch-icon" href="https://i.postimg.cc/bDgTFM1M/03.png">
 </head>
 <body>
+<script src="/captcha.js"></script>
 
     <div class="top-progress" aria-hidden="true"><div class="top-progress-fill" id="topProgressFill"></div></div>
     <div class="reading-progress" aria-hidden="true"><div class="reading-progress-fill" id="readingProgressFill"></div></div>
@@ -1159,7 +1160,7 @@ Object.assign(D,{'Đang bảo trì':'Under maintenance','Đang tải...':'Downlo
 var lang='vi';try{lang=localStorage.getItem('lang')||'vi'}catch(e){}
 var seen=new WeakMap(),btn=document.createElement('button');
 function tr(s){var k=s.replace(/\s+/g,' ').trim(),v=D[k];var w=k.match(/^Chờ (\d+)s\.\.\.$/);if(w)v='Wait '+w[1]+'s...';if(!v&&k.indexOf('Cập nhật:')===0)v=k.replace('Cập nhật:','Updated:');return v?s.replace(s.trim(),function(){return v}):s}
-function text(n){if(btn.contains(n)||/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))return;var o=seen.get(n);if(!o||o.out!==n.nodeValue)o={vi:n.nodeValue.replace(/Kho Tổng Hợp/g,'Phuc03 Executor Hub')};o.out=lang==='en'?tr(o.vi):o.vi;seen.set(n,o);if(n.nodeValue!==o.out)n.nodeValue=o.out}
+function text(n){if(!n.parentNode||btn.contains(n)||/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))return;var o=seen.get(n);if(!o||o.out!==n.nodeValue)o={vi:n.nodeValue.replace(/Kho Tổng Hợp/g,'Phuc03 Executor Hub')};o.out=lang==='en'?tr(o.vi):o.vi;seen.set(n,o);if(n.nodeValue!==o.out)n.nodeValue=o.out}
 function attrs(el){['placeholder','aria-label','title'].forEach(function(a){var v=el.getAttribute(a);if(v===null)return;var k='data-vi-'+a;if(!el.hasAttribute(k))el.setAttribute(k,v);var s=el.getAttribute(k),o=lang==='en'?tr(s):s;if(o!==v)el.setAttribute(a,o)})}
 function walk(r){if(r.nodeType===3)return text(r);if(r.nodeType!==1)return;attrs(r);for(var c=r.firstChild;c;c=c.nextSibling)walk(c)}
 function apply(){document.documentElement.lang=lang;btn.textContent=lang==='vi'?'EN':'VI';walk(document.body)}
