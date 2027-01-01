@@ -223,6 +223,9 @@ code{
 .sc-check{display:flex;align-items:center;gap:8px;font-size:.85rem}
 [data-panel="scripts"] .sc-check input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
 #scPreview{width:100%;max-height:200px;object-fit:contain;background:#000}
+.sc-seg{display:grid;grid-template-columns:1fr 1fr;flex:1 1 200px}
+.sc-seg button{min-height:42px}
+[data-panel="scripts"] .sc-seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#000}
 .sc-actions{display:grid;grid-template-columns:2fr 1fr;gap:10px}
 .sc-actions button{min-height:46px}
 </style>
@@ -380,7 +383,11 @@ code{
         <div class="row" style="margin:12px 0">
           <input id="scName" maxlength="80" placeholder="Tên script">
           <input id="scVer" maxlength="20" placeholder="Phiên bản">
-          <select id="scStatus"><option value="draft">Bản nháp</option><option value="published">Công khai</option></select>
+          <select id="scStatus" hidden><option value="draft">Bản nháp</option><option value="published">Công khai</option></select>
+          <div class="sc-seg" role="group" aria-label="Trạng thái">
+            <button type="button" data-v="draft" aria-pressed="true">Bản nháp</button>
+            <button type="button" data-v="published" aria-pressed="false">Công khai</button>
+          </div>
         </div>
         <input id="scUrl" maxlength="300" placeholder="Link tải (https://, không bắt buộc)" style="width:100%;margin-bottom:10px">
         <input id="scDesc" maxlength="500" placeholder="Mô tả" style="width:100%;margin-bottom:10px">
@@ -395,11 +402,6 @@ code{
             </div>
             <span class="sc-name" data-for="scImg">Chưa chọn ảnh mới</span>
             <label class="sc-check"><input type="checkbox" id="scImgPublic" checked> Hiện ảnh công khai</label>
-          </div>
-          <div class="sc-box">
-            <b>Nhập từ file</b>
-            <div class="row"><label class="sc-pick"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM12 18v-7M9 14l3-3 3 3"/></svg>Chọn file .lua / .txt<input type="file" id="scFile" accept=".lua,.txt"></label></div>
-            <span class="sc-name" data-for="scFile">Chưa chọn file</span>
           </div>
         </div>
         <div class="sc-actions">
@@ -844,9 +846,14 @@ document.addEventListener('submit', function (e) { e.preventDefault(); }, true);
   let scId = '', scImage = '';
   function fileName(id) {
     const box = document.querySelector('.sc-name[data-for="' + id + '"]'), f = $(id).files[0];
-    box.textContent = f ? f.name : id === 'scImg' ? 'Chưa chọn ảnh mới' : 'Chưa chọn file';
+    box.textContent = f ? f.name : 'Chưa chọn ảnh mới';
   }
-  ['scImg', 'scFile'].forEach(id => $(id).addEventListener('change', () => fileName(id)));
+  $('scImg').addEventListener('change', () => fileName('scImg'));
+  // Hai nút thay cho menu chọn mặc định của trình duyệt
+  function syncStatus() {
+    document.querySelectorAll('.sc-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === $('scStatus').value)));
+  }
+  document.querySelectorAll('.sc-seg button').forEach(b => b.addEventListener('click', () => { $('scStatus').value = b.dataset.v; syncStatus(); }));
   function preview(src) {
     $('scPreview').hidden = !src;
     if (src) $('scPreview').src = src; else $('scPreview').removeAttribute('src');
@@ -876,10 +883,9 @@ document.addEventListener('submit', function (e) { e.preventDefault(); }, true);
   function fillScript(s) {
     scId = s.id || '';
     Object.keys(scFields).forEach(f => { $(scFields[f]).value = s[f] || (f === 'status' ? 'draft' : ''); });
-    $('scFile').value = '';
     scImage = ''; $('scImg').value = '';
     $('scImgPublic').checked = s.id ? !!s.imgPublic : true;
-    fileName('scImg'); fileName('scFile');
+    fileName('scImg'); syncStatus();
     preview(s.img ? API + '?img=' + scId + '&v=' + s.img : '');
     $('scTitle').textContent = scId ? 'Sửa script' : 'Thêm script';
   }
@@ -889,13 +895,6 @@ document.addEventListener('submit', function (e) { e.preventDefault(); }, true);
     $('scBody').innerHTML = j.scripts.map(s => '<tr><td>' + esc(s.name) + '</td><td class="hide-mob">' + esc(s.version || '—') + '</td><td>' + (s.status === 'published' ? 'Công khai' : 'Nháp') + '</td><td class="hide-mob">' + dt(s.updated) + '</td><td>' + actBtn('ghost', 'edit', s.id, 'Sửa') + actBtn('danger', 'del', s.id, 'Xoá') + '</td></tr>').join('') || emptyRow(5, 'Chưa có script');
   }
   $('scNew').addEventListener('click', () => fillScript({}));
-  $('scFile').addEventListener('change', async () => {
-    const f = $('scFile').files[0];
-    if (!f) return;
-    if (f.size > 200000) { $('scFile').value = ''; return showMsg('File quá 200 KB', false); }
-    $('scContent').value = await f.text();
-    if (!$('scName').value) $('scName').value = f.name.replace(/\.(lua|txt)$/i, '');
-  });
   $('scSave').addEventListener('click', async () => {
     const data = { action: 'script_save', id: scId, image: scImage, imgPublic: $('scImgPublic').checked };
     Object.keys(scFields).forEach(f => { data[f] = $(scFields[f]).value; });
