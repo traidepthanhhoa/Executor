@@ -117,11 +117,31 @@ body #q{min-width:0;font-size:16px}
   body #list{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
   .nav{padding-left:calc((100% - 1440px)/2);padding-right:calc((100% - 1440px)/2)}
 }
+/* shader, kính lỏng, animation */
+#gl{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+:root[data-theme="light"] #gl{opacity:.28}
+body .card,body .search-box,body .theme-toggle,body .guide-open-btn,body .actions .btn,.nav,.toast{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--p-card) 72%,transparent),color-mix(in srgb,var(--p-card) 40%,transparent));
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  border-color:color-mix(in srgb,var(--p-text) 14%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.06),0 10px 30px -18px rgba(0,0,0,.5)}
+.toast{color:var(--p-text);border:1px solid var(--p-line)}
+body .actions #copy{background:linear-gradient(110deg,var(--p-accent) 35%,#38bdf8 50%,var(--p-accent) 65%) 0 0/250% 100%;animation:shine 3s linear infinite}
+.logo{animation:float 3s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-3px) rotate(4deg)}}
+.w{display:inline-block;white-space:pre;animation:rise .8s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes rise{from{opacity:0;transform:translateY(.6em) rotateX(-70deg);filter:blur(8px)}}
+.shot.blank svg{animation:float 2.4s ease-in-out infinite alternate}
+.ripple{position:fixed;z-index:20;width:20px;height:20px;margin:-10px;border-radius:50%;pointer-events:none;background:var(--p-accent);animation:ripple .6s ease-out forwards}
+@keyframes ripple{from{opacity:.5}to{opacity:0;transform:scale(9)}}
+body a.card,body .btn,body .theme-toggle,body .guide-open-btn{-webkit-tap-highlight-color:transparent}
+@media (hover:none){body a.card:active{transform:scale(.97);border-color:var(--p-accent)}}
+@media (prefers-reduced-motion:reduce){.w,.logo,.shot.blank svg,body .actions #copy{animation:none}.ripple{display:none}}
 </style>
 </head>
 <body>
 <script src="/captcha.js"></script>
-<div class="bg" aria-hidden="true"><i></i><i></i></div>
+<div class="bg" aria-hidden="true"><canvas id="gl"></canvas><i></i><i></i></div>
 <nav class="nav"><a class="brand" href="/"><img class="logo" src="https://i.postimg.cc/TKpQXdhy/03.png" alt="" width="36" height="36">Phuc03.xyz</a>
 <div class="header-actions">
       <button class="theme-toggle" id="theme" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span id="themeName"></span></button>
@@ -275,7 +295,87 @@ $('copy').addEventListener('click', async () => {
 });
 addEventListener('hashchange', route);
 route();
-enter('#intro > *');
+enter('#intro p');
+// tiêu đề hiện từng chữ
+let order = 0;
+[...document.querySelector('#intro h1').childNodes].forEach(node => {
+  if (node.nodeType !== 3) return;
+  node.replaceWith(...node.textContent.split(/(\s+)/).filter(Boolean).map(t => {
+    const w = el('span', t, 'w'); w.style.animationDelay = order++ * .05 + 's'; return w;
+  }));
+});
+// gợn nước khi chạm / bấm
+addEventListener('pointerdown', e => {
+  if (calm || !e.target.closest('a.card,button,.guide-open-btn')) return;
+  const d = el('span', '', 'ripple');
+  d.style.left = e.clientX + 'px'; d.style.top = e.clientY + 'px';
+  d.onanimationend = () => d.remove();
+  document.body.append(d);
+});
+// vuốt từ trái sang phải để quay lại danh sách (điện thoại, pad)
+let sx = 0, sy = 0, swipe = false;
+addEventListener('touchstart', e => {
+  swipe = !e.target.closest('pre') && e.touches.length === 1;
+  sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+}, { passive: true });
+addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (swipe && !$('detail').hidden && dx > 90 && Math.abs(dy) < 50) location.hash = '';
+}, { passive: true });
+// thẻ trồi lên khi cuộn tới
+if (window.IntersectionObserver && !calm) {
+  const io = new IntersectionObserver(list => list.forEach(x => {
+    if (!x.isIntersecting) return;
+    io.unobserve(x.target);
+    x.target.animate([{ opacity: 0, translate: '0 40px', scale: '.94' }, { opacity: 1, translate: '0 0', scale: '1' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }), { threshold: .1 });
+  new MutationObserver(() => $('list').querySelectorAll('a.card').forEach(c => io.observe(c))).observe($('list'), { childList: true });
+  $('list').querySelectorAll('a.card').forEach(c => io.observe(c));
+}
+// nền shader gradient + sợi sáng (WebGL)
+(() => {
+  const cv = $('gl'), gl = cv.getContext('webgl', { antialias: false, powerPreference: 'low-power' });
+  if (!gl) return;
+  const shader = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  const pg = gl.createProgram();
+  gl.attachShader(pg, shader(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+  gl.attachShader(pg, shader(gl.FRAGMENT_SHADER, `precision mediump float;
+uniform vec2 r,m;uniform float t;
+void main(){
+  vec2 u=gl_FragCoord.xy/r;
+  vec2 p=u+.12*vec2(sin(u.y*4.+t*.4),cos(u.x*3.+t*.3))+(m-.5)*.08;
+  vec3 c=mix(vec3(.25,.15,.75),vec3(.05,.55,.75),smoothstep(0.,1.,p.x+.3*sin(t*.2+p.y*3.)));
+  c=mix(c,vec3(.7,.2,.6),smoothstep(.35,1.,p.y+.25*cos(t*.25+p.x*4.)));
+  for(int i=0;i<6;i++){
+    float k=float(i);
+    float y=.25+k*.1+.09*sin(p.x*5.+t*(.5+k*.08)+k*1.7);
+    c+=vec3(.5,.6,1.)*.0016/(abs(u.y-y)+.004);
+  }
+  gl_FragColor=vec4(c,1.);
+}`));
+  gl.linkProgram(pg);
+  if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) return;
+  gl.useProgram(pg);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(pg, 'a');
+  gl.enableVertexAttribArray(a);
+  gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  const [R, M, T] = ['r', 'm', 't'].map(n => gl.getUniformLocation(pg, n));
+  let mx = .5, my = .5;
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth; my = 1 - e.clientY / innerHeight; }, { passive: true });
+  let last = 0;
+  const frame = now => {
+    if (!calm) requestAnimationFrame(frame);
+    if (now && now - last < 33) return; // 30 khung hình/giây cho đỡ tốn pin
+    last = now;
+    const w = Math.round(innerWidth / 2), h = Math.round(innerHeight / 2);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+    gl.uniform2f(R, w, h); gl.uniform2f(M, mx, my); gl.uniform1f(T, (now || 0) / 1000);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  frame(0);
+})();
 // thông báo nổi
 let toastTimer;
 function toast(t) {
