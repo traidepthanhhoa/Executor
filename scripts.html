@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scripts · Phuc03.xyz</title>
+<meta name="description" content="Danh sách script của Phuc03 Executor Hub.">
+<link rel="icon" href="/favicon.ico">
+<script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}document.documentElement.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<style>
+.wrap{max-width:1200px;margin:auto;padding:0 20px 64px}
+#state{text-align:center;color:var(--muted)}
+#q{width:100%}
+a.card{display:block;color:inherit;text-decoration:none;min-width:0}
+.card h2,.card p{overflow-wrap:anywhere}
+#list{padding:0}
+#detail{max-width:800px;margin:auto}
+#detail .card:hover{transform:none}
+#dDesc{white-space:pre-line}
+.meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+.actions .btn{border:0;cursor:pointer;text-decoration:none}
+pre{background:var(--bg-2);border:1px solid var(--border);border-radius:14px;padding:14px;overflow:auto;max-height:60vh;font:13px/1.6 ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-header">
+    <h1>Scripts</h1>
+    <p>Script của Phuc03 Executor Hub</p>
+    <div class="header-actions">
+      <button class="theme-toggle" id="theme" type="button">🌗 <span id="themeName"></span></button>
+      <a class="guide-open-btn" style="text-decoration:none" href="/">Về trang chủ</a>
+    </div>
+  </header>
+  <p id="state" role="status">Đang tải…</p>
+  <section id="listView" hidden>
+    <div class="search-wrap"><div class="search-box"><input class="search-input" id="q" type="search" placeholder="Tìm script theo tên hoặc mô tả" aria-label="Tìm script" style="padding:12px 0"></div></div>
+    <div class="hero" id="list"></div>
+  </section>
+  <article id="detail" hidden>
+    <a class="guide-open-btn" style="text-decoration:none;margin-bottom:18px" href="#">Tất cả script</a>
+    <div class="card"><h2 id="dName"></h2><div class="meta" id="dMeta"></div><p id="dDesc"></p>
+    <div class="actions">
+      <button class="btn btn-new" id="copy" type="button">Copy script</button>
+      <a class="btn btn-new" id="link" target="_blank" rel="noopener noreferrer">Mở link tải</a>
+    </div>
+    <pre id="code" tabindex="0"></pre>
+    </div>
+  </article>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let all = [], seq = 0;
+async function api(body) {
+  const r = await fetch('/api/key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || 'Lỗi máy chủ');
+  return j;
+}
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+function meta(box, s) {
+  box.replaceChildren(
+    el('span', s.version ? 'Phiên bản ' + s.version : 'Chưa ghi phiên bản'),
+    el('span', s.status === 'published' ? 'Công khai' : 'Bản nháp', s.status === 'published' ? 'new-badge' : 'maintenance-badge'),
+    el('span', 'Cập nhật ' + new Date(s.updated).toLocaleDateString('vi-VN')));
+}
+function say(t) { $('state').textContent = t; $('state').hidden = !t; }
+function draw() {
+  const k = $('q').value.trim().toLowerCase();
+  const rows = all.filter(s => (s.name + ' ' + s.description).toLowerCase().includes(k));
+  $('list').replaceChildren(...rows.map(s => {
+    const a = el('a', '', 'card'), m = el('div', '', 'meta');
+    a.href = '#' + s.id; meta(m, s);
+    a.append(el('h2', s.name), m, el('p', s.description || ''));
+    return a;
+  }));
+  say(rows.length ? '' : all.length ? 'Không có script khớp từ khoá.' : 'Chưa có script nào được công khai.');
+}
+async function route() {
+  const id = location.hash.slice(1), n = ++seq;
+  $('listView').hidden = $('detail').hidden = true;
+  say('Đang tải…');
+  try {
+    if (!id) {
+      const j = await api({ action: 'script_list' });
+      if (n !== seq) return;
+      all = j.scripts; $('listView').hidden = false; document.title = 'Scripts · Phuc03.xyz';
+      return draw();
+    }
+    const s = (await api({ action: 'script_get', id })).script;
+    if (n !== seq) return;
+    $('dName').textContent = s.name; document.title = s.name + ' · Phuc03.xyz';
+    meta($('dMeta'), s);
+    $('dDesc').textContent = s.description;
+    $('code').textContent = s.content;
+    $('code').hidden = $('copy').hidden = !s.content;
+    $('copy').textContent = 'Copy script';
+    $('link').hidden = !/^https:\/\//i.test(s.url);
+    if (!$('link').hidden) $('link').href = s.url;
+    say(''); $('detail').hidden = false; scrollTo(0, 0);
+  } catch (e) {
+    if (n !== seq) return;
+    say(e.message + (id ? '. ' : '. Hãy tải lại trang.'));
+    if (id) { const a = el('a', 'Xem tất cả script', 'guide-open-btn'); a.href = '#'; $('state').append(a); }
+  }
+}
+$('q').addEventListener('input', draw);
+const theme = () => document.documentElement.getAttribute('data-theme');
+const label = () => $('themeName').textContent = theme() === 'dark' ? 'Dark' : 'Light';
+$('theme').addEventListener('click', () => {
+  const next = theme() === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('theme', next); } catch (_) { }
+  label();
+});
+label();
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent = 'Đã copy'; }
+  catch (_) { getSelection().selectAllChildren($('code')); $('copy').textContent = 'Đã chọn, hãy nhấn giữ để copy'; }
+});
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
