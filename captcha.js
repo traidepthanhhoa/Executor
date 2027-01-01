@@ -19,6 +19,8 @@
         // Máy chủ lỗi thì mở web luôn, không khoá người dùng ở ngoài
         if (r.status >= 500) return close();
         return r.json().then(function (j) {
+          // Server không hiểu lệnh 'gate' (key.js bản cũ): mở web, không giữ người dùng ở màn captcha
+          if (!('ok' in j) && r.status !== 429) { console.warn('GATE_UNAVAILABLE:', r.status, j.error); return close(); }
           if (j.ok) {
             try { localStorage.setItem('gateUntil', Date.now() + 864e5); } catch (_) { }
             return close();
