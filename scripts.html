@@ -26,6 +26,12 @@ a.card{display:block;color:inherit;text-decoration:none;min-width:0}
 pre{background:var(--bg-2);border:1px solid var(--border);border-radius:14px;padding:14px;overflow:auto;max-height:60vh;font:13px/1.6 ui-monospace,Consolas,monospace}
 .shot{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-bottom:12px}
 #dPic .shot{aspect-ratio:auto;max-height:420px;object-fit:contain}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),360px));justify-content:center;gap:20px}
+#list .card{display:flex;flex-direction:column;gap:10px;padding:16px}
+#list .card>*{margin:0}
+#list .shot{height:auto;flex:none}
+.shot.blank{display:flex;align-items:center;justify-content:center;background:var(--bg-2);color:var(--cyan);font:700 3.5rem var(--font-cyber)}
+.date{margin-top:auto!important;color:var(--muted);font-size:.8rem}
 </style>
 </head>
 <body>
@@ -82,8 +88,9 @@ function draw() {
   $('list').replaceChildren(...rows.map(s => {
     const a = el('a', '', 'card'), m = el('div', '', 'meta');
     a.href = '#' + s.id; meta(m, s);
-    if (s.img) a.append(pic(s));
-    a.append(el('h2', s.name), m, el('p', s.description || ''));
+    const date = m.lastChild;
+    date.className = 'date';
+    a.append(s.img ? pic(s) : el('div', s.name.charAt(0).toUpperCase(), 'shot blank'), el('h2', s.name), m, el('p', s.description || ''), date);
     return a;
   }));
   say(rows.length ? '' : all.length ? 'Không có script khớp từ khoá.' : 'Chưa có script nào được công khai.');
