@@ -140,14 +140,14 @@ function parseCaptcha(body) {
 }
 
 /* ================= Cloudflare Turnstile ================= */
-async function checkTurnstile(token) {
+async function checkTurnstile(token, action = 'order') {
   if (typeof token !== 'string' || !token || token.length > 2048) return false;
   const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
     body: new URLSearchParams({ secret: TURNSTILE_SECRET, response: token })
   });
   const j = await r.json();
-  const ok = j.success === true && j.action === 'order' && TURNSTILE_HOSTNAMES.includes(String(j.hostname || '').toLowerCase());
+  const ok = j.success === true && j.action === action && TURNSTILE_HOSTNAMES.includes(String(j.hostname || '').toLowerCase());
   if (!ok) console.warn('TURNSTILE_REJECT:', j.action, j.hostname, j['error-codes']);
   return ok;
 }
@@ -421,9 +421,15 @@ module.exports = async (req, res) => {
     const { action, key, device, hwid, secret, days, note } = body;
     const ip = ipOf(req);
 
-    const PUBLIC_ACTIONS = ['check', 'order', 'status', 'lookup', 'challenge'];
+    const PUBLIC_ACTIONS = ['check', 'order', 'status', 'lookup', 'challenge', 'gate'];
     if (PUBLIC_ACTIONS.includes(action)) {
       if (await hitLimit('pub:' + ip, 60, 60)) return send(429, { error: 'Thử lại sau 1 phút' });
+    }
+
+    /* ---------- gate: Turnstile khi mở web ---------- */
+    if (action === 'gate') {
+      if (!TURNSTILE_SECRET) return send(503, { error: 'Máy chủ chưa cấu hình xác minh' });
+      return send(200, { ok: await checkTurnstile(body.turnstileToken, 'gate') });
     }
 
     const get  = async k => JSON.parse((await db('HGET', 'keys', k)) || 'null');
