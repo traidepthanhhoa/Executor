@@ -60,6 +60,7 @@ pre{background:var(--bg-2);border:1px solid var(--border);border-radius:14px;pad
       <a class="btn btn-new" id="link" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 17v4h16v-4"/></svg>Mở link tải</a>
     </div>
     <pre id="code" tabindex="0"></pre>
+      <div class="actions" id="rawRow"><button class="btn btn-new" id="copyRaw" type="button">Copy link raw</button><a class="guide-open-btn" id="openRaw" target="_blank" rel="noopener" style="text-decoration:none">Xem code gốc</a></div>
     </div>
   </article>
 </div>
@@ -103,6 +104,17 @@ function draw() {
   }));
   say(rows.length ? '' : all.length ? 'Không có script khớp từ khoá.' : 'Chưa có script nào được công khai.');
 }
+// Chỉ có link raw (ở ô link hoặc ô nội dung) thì tự tạo lệnh loadstring
+const load = url => 'loadstring(game:HttpGet("' + url + '"))()';
+const rawUrl = s => location.origin + '/api/key?raw=' + s.id;
+function toCode(s) {
+  const only = (s.content || '').trim(), link = only || s.url;
+  const raw = /^https:\/\/[^\s"'\\]+$/.test(link) && /\/raw(\/|\?|$)|\.(lua|txt)(\?|$)|\/\/raw\.githubusercontent\.com\//i.test(link);
+  if (raw) return load(link);
+  // Có code và đã công khai: dùng link raw của chính web. Bản nháp hoặc code đã là loadstring thì giữ nguyên
+  if (!only || s.status !== 'published' || /^loadstring\s*\(.*$/.test(only)) return s.content;
+  return load(rawUrl(s));
+}
 async function route() {
   const id = location.hash.slice(1), n = ++seq;
   $('listView').hidden = $('detail').hidden = true;
@@ -120,8 +132,12 @@ async function route() {
     meta($('dMeta'), s);
     $('dPic').replaceChildren(...(s.img ? [pic(s)] : []));
     $('dDesc').textContent = s.description;
-    $('code').textContent = s.content;
-    $('code').hidden = $('copy').hidden = !s.content;
+    const code = toCode(s);
+    $('code').textContent = code;
+    $('rawRow').hidden = !(s.status === 'published' && s.content);
+    $('openRaw').href = rawUrl(s);
+    $('copyRaw').textContent = 'Copy link raw';
+    $('code').hidden = $('copy').hidden = !code;
     $('copyText').textContent = 'Copy script';
     $('link').hidden = !/^https:\/\//i.test(s.url);
     if (!$('link').hidden) $('link').href = s.url;
@@ -145,6 +161,10 @@ label();
 $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('code').textContent); $('copyText').textContent = 'Đã copy'; }
   catch (_) { getSelection().selectAllChildren($('code')); $('copyText').textContent = 'Đã chọn, hãy nhấn giữ để copy'; }
+});
+$('copyRaw').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('openRaw').href); $('copyRaw').textContent = 'Đã copy link'; }
+  catch (_) { prompt('Copy link raw:', $('openRaw').href); }
 });
 addEventListener('hashchange', route);
 route();
