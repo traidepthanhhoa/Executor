@@ -496,7 +496,10 @@ module.exports = async (req, res) => {
         if (!got) return send(400, { error: 'Mã giảm giá đã hết lượt', code: 'COUPON_INVALID' });
         order.couponReserved = true;
       }
+      order.created = Date.now();
       await db('SET', 'order:' + code, JSON.stringify(order), 'EX', 86400);
+      await db('LPUSH', 'orders', code);
+      await db('LTRIM', 'orders', 0, 499);
 
       if (price === 0) {
         const ok = await fulfill(code, order, req, 'coupon');
@@ -607,6 +610,70 @@ module.exports = async (req, res) => {
       if (!ok) return send(409, { error: 'Đơn đã được duyệt trước đó' });
       await audit(req, actor, 'approve', code);
       return send(200, { key: o.key });
+    }
+
+    /* ---------- đơn hàng ---------- */
+    if (action === 'order_list') {
+      const orders = [];
+      for (const c of await db('LRANGE', 'orders', 0, 199)) {
+        const o = JSON.parse((await db('GET', 'order:' + c)) || 'null');
+        if (!o) continue; // đơn đã hết hạn 24h
+        orders.push({ code: c, days: o.days, price: o.price, coupon: o.coupon || '', contact: o.contact || '', created: o.created || 0, key: o.key || '' });
+      }
+      return send(200, { orders });
+    }
+
+    if (action === 'order_cancel') {
+      const c = String(body.code || '').trim().toUpperCase();
+      const o = JSON.parse((await db('GET', 'order:' + c)) || 'null');
+      if (!o) return send(404, { error: 'Không thấy đơn' });
+      // Dùng chung khóa với fulfill để không hủy đơn đang được cấp key
+      if (!(await db('SET', 'lock:' + c, 1, 'NX', 'EX', 86400))) return send(409, { error: 'Đơn đã được xử lý' });
+      await db('DEL', 'order:' + c);
+      await db('LREM', 'orders', 0, c);
+      if (o.couponReserved) await db('ZREM', 'cpres:' + o.coupon, c);
+      await audit(req, actor, 'order_cancel', c);
+      return send(200, {});
+    }
+
+    /* ---------- script ---------- */
+    if (action === 'script_list') {
+      const a = await db('HGETALL', 'scripts');
+      const scripts = [];
+      for (let i = 0; i < a.length; i += 2) {
+        try { const { content, ...r } = JSON.parse(a[i + 1]); scripts.push({ id: a[i], ...r, size: (content || '').length }); } catch (_) { }
+      }
+      scripts.sort((x, y) => y.updated - x.updated);
+      return send(200, { scripts });
+    }
+
+    if (action === 'script_get' || action === 'script_delete') {
+      const id = String(body.id || '');
+      const raw = await db('HGET', 'scripts', id);
+      if (!raw) return send(404, { error: 'Không thấy script' });
+      if (action === 'script_get') return send(200, { script: { id, ...JSON.parse(raw) } });
+      await db('HDEL', 'scripts', id);
+      await audit(req, actor, 'script_delete', id);
+      return send(200, {});
+    }
+
+    if (action === 'script_save') {
+      const text = (v, n) => String(v || '').trim().slice(0, n);
+      const content = String(body.content || '');
+      const rec = {
+        name: text(body.name, 80), description: text(body.description, 500), version: text(body.version, 20),
+        url: text(body.url, 300), status: body.status === 'published' ? 'published' : 'draft',
+        content, updated: Date.now()
+      };
+      if (!rec.name) return send(400, { error: 'Thiếu tên script' });
+      if (rec.url && !/^https:\/\//i.test(rec.url)) return send(400, { error: 'Link phải bắt đầu bằng https://' });
+      if (content.length > 200000) return send(400, { error: 'Nội dung quá 200.000 ký tự' });
+      let id = String(body.id || '');
+      if (id && !(await db('HEXISTS', 'scripts', id))) return send(404, { error: 'Không thấy script' });
+      if (!id) id = crypto.randomBytes(6).toString('hex');
+      await db('HSET', 'scripts', id, JSON.stringify(rec));
+      await audit(req, actor, 'script_save', id + ' ' + rec.name);
+      return send(200, { id });
     }
 
     /* ---------- logs / audit ---------- */
