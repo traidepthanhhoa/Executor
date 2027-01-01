@@ -218,6 +218,7 @@ code{
 .sc-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .sc-pick:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .sc-box button{min-height:42px}
+.sc-pick,.sc-box button,.sc-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .sc-name{font-size:.78rem;opacity:.65;overflow-wrap:anywhere}
 .sc-check{display:flex;align-items:center;gap:8px;font-size:.85rem}
 [data-panel="scripts"] .sc-check input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
@@ -389,20 +390,20 @@ code{
             <b>Ảnh minh hoạ</b>
             <img id="scPreview" alt="Xem trước ảnh" hidden>
             <div class="row">
-              <label class="sc-pick">Chọn ảnh<input type="file" id="scImg" accept="image/png,image/jpeg,image/webp"></label>
-              <button type="button" class="ghost" id="scImgDel">Xoá ảnh</button>
+              <label class="sc-pick"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" aria-hidden="true"><path d="M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4"/><path d="M15 8h2v2h-2z"/></svg>Chọn ảnh<input type="file" id="scImg" accept="image/png,image/jpeg,image/webp"></label>
+              <button type="button" class="ghost" id="scImgDel"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" aria-hidden="true"><path d="M4 7h16M9 7V3h6v4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>Xoá ảnh</button>
             </div>
             <span class="sc-name" data-for="scImg">Chưa chọn ảnh mới</span>
             <label class="sc-check"><input type="checkbox" id="scImgPublic" checked> Hiện ảnh công khai</label>
           </div>
           <div class="sc-box">
             <b>Nhập từ file</b>
-            <div class="row"><label class="sc-pick">Chọn file .lua / .txt<input type="file" id="scFile" accept=".lua,.txt"></label></div>
+            <div class="row"><label class="sc-pick"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM12 18v-7M9 14l3-3 3 3"/></svg>Chọn file .lua / .txt<input type="file" id="scFile" accept=".lua,.txt"></label></div>
             <span class="sc-name" data-for="scFile">Chưa chọn file</span>
           </div>
         </div>
         <div class="sc-actions">
-          <button type="button" class="primary" id="scSave">Lưu</button>
+          <button type="button" class="primary" id="scSave"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6"/></svg>Lưu</button>
           <button type="button" class="ghost" id="scNew">Làm mới form</button>
         </div>
       </div>
