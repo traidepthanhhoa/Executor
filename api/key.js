@@ -334,6 +334,19 @@ module.exports = async (req, res) => {
 
   /* ---------- GET: cron, debug, health ---------- */
   if (req.method === 'GET') {
+    // Link raw: /api/key?raw=<id> trả nội dung script dạng text để loadstring/HttpGet
+    const rawId = q.get('raw');
+    if (rawId) {
+      try {
+        if (await hitLimit('raw:' + ipOf(req), 120, 60)) return send(429, { error: 'Thử lại sau 1 phút' });
+        const r = JSON.parse((await db('HGET', 'scripts', rawId)) || 'null');
+        if (!r || !r.content || (r.status !== 'published' && !getSession(req))) return send(404, { error: 'Không thấy script' });
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.statusCode = 200;
+        return res.end(r.content);
+      } catch (e) { console.error('SCRIPT_RAW_ERROR:', e && e.message); return send(500, { error: 'Lỗi máy chủ' }); }
+    }
     const imgId = q.get('img');
     if (imgId) {
       try {
