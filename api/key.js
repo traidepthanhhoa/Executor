@@ -334,6 +334,20 @@ module.exports = async (req, res) => {
 
   /* ---------- GET: cron, debug, health ---------- */
   if (req.method === 'GET') {
+    const imgId = q.get('img');
+    if (imgId) {
+      try {
+        if (await hitLimit('img:' + ipOf(req), 300, 60)) return send(429, { error: 'Thử lại sau 1 phút' });
+        const r = JSON.parse((await db('HGET', 'scripts', imgId)) || 'null');
+        const allowed = r && r.img && ((r.status === 'published' && r.imgPublic) || getSession(req));
+        const m = allowed && String((await db('GET', 'scimg:' + imgId)) || '').match(/^data:(image\/\w+);base64,(.+)$/);
+        if (!m) return send(404, { error: 'Không thấy ảnh' });
+        res.setHeader('Content-Type', m[1]);
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.statusCode = 200;
+        return res.end(Buffer.from(m[2], 'base64'));
+      } catch (e) { console.error('SCRIPT_IMG_ERROR:', e && e.message); return send(500, { error: 'Lỗi máy chủ' }); }
+    }
     if (q.get('task')) {
       const auth = String(req.headers.authorization || '');
       const tok = auth.startsWith('Bearer ') ? auth.slice(7).trim() : String(req.headers['x-cron-secret'] || q.get('secret') || '').trim();
@@ -645,7 +659,7 @@ module.exports = async (req, res) => {
       const a = await db('HGETALL', 'scripts');
       const scripts = [];
       for (let i = 0; i < a.length; i += 2) {
-        try { const { content, ...r } = JSON.parse(a[i + 1]); if (isAdmin || r.status === 'published') scripts.push({ id: a[i], ...r, size: (content || '').length }); } catch (_) { }
+        try { const { content, ...r } = JSON.parse(a[i + 1]); if (isAdmin || r.status === 'published') scripts.push({ id: a[i], ...r, img: isAdmin || r.imgPublic ? r.img : 0, size: (content || '').length }); } catch (_) { }
       }
       scripts.sort((x, y) => y.updated - x.updated);
       return send(200, { scripts, admin: isAdmin });
@@ -655,8 +669,12 @@ module.exports = async (req, res) => {
       const id = String(body.id || '');
       const raw = await db('HGET', 'scripts', id);
       if (!raw || (!isAdmin && JSON.parse(raw).status !== 'published')) return send(404, { error: 'Không thấy script' });
-      if (action === 'script_get') return send(200, { script: { id, ...JSON.parse(raw) } });
+      if (action === 'script_get') {
+        const r = JSON.parse(raw);
+        return send(200, { script: { id, ...r, img: isAdmin || r.imgPublic ? r.img : 0 } });
+      }
       await db('HDEL', 'scripts', id);
+      await db('DEL', 'scimg:' + id);
       await audit(req, actor, 'script_delete', id);
       return send(200, {});
     }
@@ -673,8 +691,17 @@ module.exports = async (req, res) => {
       if (rec.url && !/^https:\/\//i.test(rec.url)) return send(400, { error: 'Link phải bắt đầu bằng https://' });
       if (content.length > 200000) return send(400, { error: 'Nội dung quá 200.000 ký tự' });
       let id = String(body.id || '');
-      if (id && !(await db('HEXISTS', 'scripts', id))) return send(404, { error: 'Không thấy script' });
+      const old = id ? JSON.parse((await db('HGET', 'scripts', id)) || 'null') : null;
+      if (id && !old) return send(404, { error: 'Không thấy script' });
+      // image: data URL = ảnh mới, 'remove' = xoá ảnh, bỏ trống = giữ ảnh cũ
+      const image = String(body.image || '');
+      const newImg = image && image !== 'remove';
+      if (newImg && (image.length > 400000 || !/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(image))) return send(400, { error: 'Ảnh không hợp lệ hoặc quá lớn' });
       if (!id) id = crypto.randomBytes(6).toString('hex');
+      rec.img = newImg ? Date.now() : image === 'remove' ? 0 : (old && old.img) || 0;
+      rec.imgPublic = body.imgPublic === true;
+      if (newImg) await db('SET', 'scimg:' + id, image);
+      if (image === 'remove') await db('DEL', 'scimg:' + id);
       await db('HSET', 'scripts', id, JSON.stringify(rec));
       await audit(req, actor, 'script_save', id + ' ' + rec.name);
       return send(200, { id });
