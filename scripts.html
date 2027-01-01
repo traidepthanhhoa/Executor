@@ -1,2091 +1,1214 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080a12">
-<meta name="description" content="Phuc03.xyz — Discover, explore and experience the next generation of Roblox scripts.">
-<title>Phuc03 — Script Experience</title>
+<title>Scripts · Phuc03.xyz</title>
+<meta name="description" content="Khám phá thư viện script của Phuc03 Executor Hub.">
+<meta name="theme-color" content="#080b12">
+
+<!-- Giữ nguyên favicon của website -->
 <link rel="icon" href="/favicon.ico">
 
 <script>
-(() => {
-  let saved = null;
-  try { saved = localStorage.getItem('theme'); } catch(e) {}
-  document.documentElement.dataset.theme =
-    saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+(function(){
+  let t;
+  try { t = localStorage.getItem('theme'); } catch(e) {}
+  document.documentElement.setAttribute(
+    'data-theme',
+    t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  );
 })();
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
 
 <style>
 :root {
-  color-scheme: dark;
-  --bg:#080a12;
-  --surface:#10131f;
-  --surface2:#151a29;
-  --surface3:#1a2031;
-  --text:#f0f2fb;
-  --muted:#858da5;
-  --line:rgba(170,185,230,.12);
-  --accent:#8b9dff;
-  --accent2:#b08aff;
-  --green:#66d9a5;
-  --danger:#ff758a;
-  --shadow:0 20px 70px rgba(0,0,0,.28);
-  --radius:20px;
-  --ease:cubic-bezier(.2,.8,.2,1);
+  --p-accent: var(--cyan, #55d9ff);
+  --p-line: rgba(130,160,190,.16);
+  --p-glow: rgba(55,190,255,.12);
 }
 
-:root[data-theme="light"] {
-  color-scheme:light;
-  --bg:#f5f6fb;
-  --surface:#fff;
-  --surface2:#f0f2f9;
-  --surface3:#e8ebf5;
-  --text:#171b2a;
-  --muted:#747d92;
-  --line:rgba(30,40,75,.12);
-  --accent:#6378e9;
-  --accent2:#9570db;
-  --shadow:0 20px 60px rgba(40,50,100,.09);
-}
+* { box-sizing: border-box; }
 
-* { box-sizing:border-box; }
-
-html {
-  scroll-behavior:smooth;
-  scroll-padding-top:100px;
-}
+html { scroll-behavior: smooth; }
 
 body {
-  margin:0;
-  min-height:100vh;
-  color:var(--text);
-  background:var(--bg);
-  font-family:Inter,sans-serif;
-  overflow-x:hidden;
-  transition:background .35s,color .35s;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(35,130,190,.12), transparent 55%),
+    var(--bg);
 }
 
-button,input,select { font:inherit; }
-button,a { -webkit-tap-highlight-color:transparent; }
-button { color:inherit; }
-
-a { color:inherit; }
-
-::selection {
-  background:rgba(135,150,255,.3);
+.wrap {
+  width: min(1240px, calc(100% - 40px));
+  margin: auto;
+  padding: 0 0 70px;
 }
 
-/* BACKGROUND SYSTEM */
+/* HEADER */
 
-.ambient {
-  position:fixed;
-  inset:0;
-  overflow:hidden;
-  pointer-events:none;
-  z-index:-2;
+.site-header {
+  position: relative;
+  padding: 28px 0 22px;
+  border-bottom: 1px solid var(--p-line);
+  margin-bottom: 0;
 }
 
-.ambient::before,
-.ambient::after {
-  content:"";
-  position:absolute;
-  width:600px;
-  height:600px;
-  border-radius:50%;
-  filter:blur(120px);
-  opacity:.12;
-  animation:ambientMove 18s ease-in-out infinite alternate;
+.site-header h1 {
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  letter-spacing: -.055em;
+  margin: 0 0 5px;
 }
 
-.ambient::before {
-  background:#586dff;
-  left:-300px;
-  top:-250px;
+.site-header > p {
+  color: var(--muted);
+  margin: 0;
 }
 
-.ambient::after {
-  background:#a16aff;
-  right:-350px;
-  top:400px;
-  animation-delay:-8s;
+.header-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
-.grid-bg {
-  position:fixed;
-  inset:0;
-  z-index:-1;
-  pointer-events:none;
-  opacity:.12;
-  background-image:
-    linear-gradient(var(--line) 1px,transparent 1px),
-    linear-gradient(90deg,var(--line) 1px,transparent 1px);
-  background-size:65px 65px;
-  mask-image:linear-gradient(to bottom,black,transparent 85%);
+.theme-toggle,
+.guide-open-btn {
+  transition: .2s ease;
 }
 
-@keyframes ambientMove {
-  from { transform:translate(0,0) scale(1); }
-  to { transform:translate(100px,70px) scale(1.2); }
-}
-
-/* PROGRESS */
-
-#progress {
-  position:fixed;
-  z-index:1000;
-  top:0;
-  left:0;
-  width:0;
-  height:2px;
-  background:linear-gradient(90deg,var(--accent),var(--accent2));
-  box-shadow:0 0 12px var(--accent);
-}
-
-/* NAVIGATION */
-
-.nav {
-  position:sticky;
-  z-index:100;
-  top:0;
-  border-bottom:1px solid var(--line);
-  background:color-mix(in srgb,var(--bg) 83%,transparent);
-  backdrop-filter:blur(20px);
-  -webkit-backdrop-filter:blur(20px);
-}
-
-.nav-inner {
-  max-width:1250px;
-  height:76px;
-  padding:0 25px;
-  margin:auto;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:20px;
-}
-
-.brand {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  text-decoration:none;
-  flex-shrink:0;
-}
-
-.brand-symbol {
-  width:42px;
-  height:42px;
-  display:grid;
-  place-items:center;
-  border-radius:13px;
-  color:#fff;
-  background:linear-gradient(135deg,#708aff,#a77aff);
-  font-size:19px;
-  font-weight:900;
-  box-shadow:0 5px 25px rgba(110,130,255,.28);
-}
-
-.brand-title {
-  font-size:14px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.brand-subtitle {
-  font-size:9px;
-  color:var(--muted);
-  letter-spacing:1.5px;
-  margin-top:4px;
-}
-
-.nav-links {
-  display:flex;
-  align-items:center;
-  gap:6px;
-}
-
-.nav-link {
-  border:0;
-  background:transparent;
-  padding:10px 13px;
-  border-radius:9px;
-  text-decoration:none;
-  color:var(--muted);
-  font-size:12px;
-  font-weight:600;
-  cursor:pointer;
-  transition:.2s;
-}
-
-.nav-link:hover,
-.nav-link.active {
-  color:var(--text);
-  background:var(--surface2);
-}
-
-.nav-right {
-  display:flex;
-  gap:8px;
-  align-items:center;
-}
-
-.icon-btn {
-  width:40px;
-  height:40px;
-  display:grid;
-  place-items:center;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:var(--surface);
-  cursor:pointer;
-  transition:.25s var(--ease);
-}
-
-.icon-btn:hover {
-  border-color:var(--accent);
-  transform:translateY(-2px);
-}
-
-.mobile-menu { display:none; }
-
-/* MAIN */
-
-.container {
-  width:min(1150px,calc(100% - 40px));
-  margin:auto;
+.theme-toggle:hover,
+.guide-open-btn:hover {
+  transform: translateY(-2px);
 }
 
 /* HERO */
 
-.hero {
-  position:relative;
-  min-height:480px;
-  display:flex;
-  align-items:center;
-  padding:75px 20px 80px;
+.intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 350px;
+  margin: 32px 0 30px;
+  padding: clamp(28px, 6vw, 64px);
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--p-line);
+  border-radius: 20px;
+  background:
+    linear-gradient(110deg, rgba(12,25,39,.97), rgba(10,15,26,.92)),
+    var(--bg-2);
 }
 
-.hero-layout {
-  display:grid;
-  grid-template-columns:1.3fr .7fr;
-  gap:50px;
-  align-items:center;
-  width:100%;
+[data-theme="light"] .intro {
+  background: linear-gradient(110deg,#e8f4fb,#f5f8fc);
 }
 
-.hero-copy {
-  position:relative;
-  z-index:2;
-  animation:rise .8s var(--ease) both;
+.intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 400px;
+  height: 400px;
+  right: -100px;
+  top: -120px;
+  border-radius: 50%;
+  background: radial-gradient(circle,rgba(50,180,255,.22),transparent 68%);
+  pointer-events: none;
+}
+
+.intro::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: .16;
+  background-image:
+    linear-gradient(var(--p-line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--p-line) 1px,transparent 1px);
+  background-size: 34px 34px;
+  mask-image: linear-gradient(90deg,black,transparent 85%);
+  pointer-events: none;
+}
+
+.intro-content {
+  max-width: 700px;
 }
 
 .eyebrow {
-  display:inline-flex;
-  align-items:center;
-  gap:9px;
-  padding:8px 12px;
-  background:rgba(125,145,255,.09);
-  border:1px solid rgba(125,145,255,.2);
-  border-radius:100px;
-  color:var(--accent);
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:1.3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--p-accent);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  margin-bottom: 22px;
 }
 
-.dot {
-  width:7px;
-  height:7px;
-  background:#68dda5;
-  border-radius:50%;
-  box-shadow:0 0 12px #68dda5;
-  animation:blink 2s infinite;
+.eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: currentColor;
 }
 
-@keyframes blink {
-  50% { opacity:.4; }
+.intro h2 {
+  font-size: clamp(2.3rem, 6vw, 4.5rem);
+  line-height: .98;
+  letter-spacing: -.065em;
+  margin: 0 0 20px;
+  max-width: 680px;
 }
 
-.hero h1 {
-  font-size:clamp(44px,7vw,76px);
-  font-weight:900;
-  letter-spacing:-5px;
-  line-height:1.05;
-  margin:26px 0 18px;
+.intro h2 span {
+  color: var(--p-accent);
 }
 
-.gradient {
-  background:linear-gradient(100deg,#829aff,#b28bff 65%,#e2a5ff);
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
+.intro p {
+  max-width: 540px;
+  color: var(--muted);
+  line-height: 1.8;
+  font-size: 1rem;
+  margin: 0 0 25px;
 }
 
-.hero-desc {
-  max-width:540px;
-  color:var(--muted);
-  font-size:14px;
-  line-height:2;
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
-.hero-actions {
-  display:flex;
-  flex-wrap:wrap;
-  gap:12px;
-  margin-top:30px;
+.intro-actions a {
+  text-decoration: none;
 }
 
-.btn {
-  position:relative;
-  overflow:hidden;
-  min-height:45px;
-  padding:0 19px;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:9px;
-  border-radius:12px;
-  text-decoration:none;
-  border:1px solid var(--line);
-  background:var(--surface);
-  color:var(--text);
-  font-size:12px;
-  font-weight:700;
-  cursor:pointer;
-  transition:
-    transform .25s var(--ease),
-    box-shadow .25s,
-    border-color .25s;
+.intro-index {
+  position: absolute;
+  right: 30px;
+  bottom: 24px;
+  font: 700 11px ui-monospace,monospace;
+  color: var(--muted);
+  letter-spacing: .12em;
 }
 
-.btn:hover {
-  transform:translateY(-3px);
-  border-color:var(--accent);
+/* STATS */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px;
+  margin: 0 0 58px;
 }
 
-.btn:active { transform:scale(.97); }
-
-.btn-primary {
-  color:#fff;
-  border-color:transparent;
-  background:linear-gradient(115deg,#718aff,#9c7aff);
-  box-shadow:0 8px 25px rgba(110,125,255,.2);
+.stat {
+  padding: 19px 21px;
+  border: 1px solid var(--p-line);
+  border-radius: 13px;
+  background: var(--bg-2);
 }
 
-.btn-primary:hover {
-  box-shadow:0 12px 35px rgba(110,125,255,.35);
-  border-color:transparent;
+.stat small {
+  display: block;
+  color: var(--muted);
+  font-size: .75rem;
+  margin-bottom: 9px;
 }
 
-/* HERO ORBIT */
-
-.hero-visual {
-  min-height:320px;
-  position:relative;
-  display:grid;
-  place-items:center;
-  animation:rise 1s .15s var(--ease) both;
-}
-
-.orbit {
-  width:260px;
-  height:260px;
-  border:1px solid rgba(140,155,255,.18);
-  border-radius:50%;
-  position:absolute;
-  display:grid;
-  place-items:center;
-  animation:rotate 28s linear infinite;
-}
-
-.orbit:nth-child(2) {
-  width:330px;
-  height:330px;
-  border-style:dashed;
-  opacity:.55;
-  animation-direction:reverse;
-}
-
-.orbit:nth-child(3) {
-  width:400px;
-  height:400px;
-  opacity:.22;
-}
-
-@keyframes rotate { to { transform:rotate(360deg); } }
-
-.orbit-dot {
-  position:absolute;
-  top:18%;
-  left:12%;
-  width:9px;
-  height:9px;
-  border-radius:50%;
-  background:#a5aaff;
-  box-shadow:0 0 20px #829aff;
-}
-
-.orbit:nth-child(2) .orbit-dot {
-  top:75%;
-  left:80%;
-  background:#c99bff;
-}
-
-.core {
-  position:relative;
-  z-index:2;
-  width:145px;
-  height:145px;
-  border-radius:35px;
-  display:grid;
-  place-items:center;
-  color:white;
-  font-size:60px;
-  font-weight:900;
-  background:linear-gradient(145deg,#202a52,#17162d);
-  border:1px solid rgba(150,170,255,.35);
-  box-shadow:
-    0 0 70px rgba(100,120,255,.25),
-    inset 0 0 35px rgba(140,140,255,.1);
-  animation:float 5s ease-in-out infinite;
-}
-
-@keyframes float {
-  50% { transform:translateY(-12px); }
-}
-
-/* OVERVIEW */
-
-.overview {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:14px;
-  margin:0 0 100px;
-}
-
-.overview-card {
-  padding:20px;
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:16px;
-  transition:.3s var(--ease);
-}
-
-.overview-card:hover {
-  transform:translateY(-5px);
-  border-color:rgba(135,155,255,.4);
-  box-shadow:var(--shadow);
-}
-
-.overview-top {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-
-.overview-icon {
-  width:35px;
-  height:35px;
-  display:grid;
-  place-items:center;
-  border-radius:10px;
-  color:var(--accent);
-  background:rgba(130,150,255,.1);
-  font-size:16px;
-}
-
-.overview-label {
-  font-size:10px;
-  color:var(--muted);
-  font-weight:700;
-  letter-spacing:.8px;
-  margin-top:17px;
-}
-
-.overview-number {
-  font-size:28px;
-  font-weight:850;
-  letter-spacing:-1px;
-  margin-top:7px;
-}
-
-.overview-foot {
-  font-size:10px;
-  color:var(--muted);
-  margin-top:5px;
+.stat strong {
+  font-size: 1.65rem;
+  letter-spacing: -.04em;
 }
 
 /* SECTION */
 
-.section {
-  margin-bottom:100px;
-  scroll-margin-top:100px;
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+  margin-bottom: 22px;
 }
 
-.section-head {
-  display:flex;
-  justify-content:space-between;
-  align-items:end;
-  gap:20px;
-  margin-bottom:27px;
+.section-heading h2 {
+  font-size: clamp(1.6rem,4vw,2.2rem);
+  letter-spacing: -.05em;
+  margin: 0 0 7px;
 }
 
-.section-kicker {
-  color:var(--accent);
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:1.6px;
-  text-transform:uppercase;
-  margin-bottom:12px;
+.section-heading p {
+  color: var(--muted);
+  margin: 0;
+  font-size: .9rem;
 }
 
-.section-title {
-  font-size:clamp(25px,4vw,36px);
-  font-weight:850;
-  letter-spacing:-1.5px;
-  margin:0;
+.section-tag {
+  color: var(--p-accent);
+  font: 700 .72rem ui-monospace,monospace;
+  letter-spacing: .12em;
 }
 
-.section-description {
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.8;
-  margin:10px 0 0;
+/* SEARCH */
+
+.search-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
 }
 
-.counter {
-  color:var(--muted);
-  font-size:11px;
-  white-space:nowrap;
+.search-wrap {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
 }
 
-/* FILTER BAR */
-
-.filter-bar {
-  display:flex;
-  gap:10px;
-  align-items:center;
-  margin-bottom:23px;
+.search-box {
+  border: 1px solid var(--p-line);
+  border-radius: 12px;
+  transition: border-color .2s, box-shadow .2s;
 }
 
-.search {
-  min-width:0;
-  flex:1;
-  height:51px;
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:0 15px;
-  border:1px solid var(--line);
-  border-radius:13px;
-  background:var(--surface);
-  transition:.25s;
+.search-box:focus-within {
+  border-color: var(--p-accent);
+  box-shadow: 0 0 0 3px var(--p-glow);
 }
 
-.search:focus-within {
-  border-color:var(--accent);
-  box-shadow:0 0 0 4px rgba(130,150,255,.08);
+.search-input {
+  min-width: 0;
 }
-
-.search svg { color:var(--muted); flex-shrink:0; }
-
-.search input {
-  min-width:0;
-  flex:1;
-  border:0;
-  outline:0;
-  background:transparent;
-  color:var(--text);
-  font-size:12px;
-}
-
-.search input::placeholder { color:var(--muted); }
 
 .sort-select {
-  height:51px;
-  max-width:180px;
-  padding:0 13px;
-  border:1px solid var(--line);
-  border-radius:13px;
-  outline:none;
-  color:var(--text);
-  background:var(--surface);
-  font-size:11px;
-  cursor:pointer;
+  min-height: 44px;
+  max-width: 180px;
+  padding: 0 13px;
+  color: inherit;
+  background: var(--bg-2);
+  border: 1px solid var(--p-line);
+  border-radius: 10px;
+  outline: none;
+  cursor: pointer;
 }
 
 /* SCRIPT GRID */
 
-#list {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:17px;
+#scriptGrid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 18px;
+  padding: 0;
 }
 
 .script-card {
-  position:relative;
-  min-width:0;
-  overflow:hidden;
-  display:flex;
-  flex-direction:column;
-  padding:13px;
-  border:1px solid var(--line);
-  border-radius:17px;
-  background:var(--surface);
-  color:inherit;
-  text-decoration:none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 13px;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid var(--p-line);
+  border-radius: 15px;
+  background: var(--bg-2);
   transition:
-    transform .35s var(--ease),
-    border-color .3s,
-    box-shadow .35s;
-  animation:cardIn .5s var(--ease) both;
-  animation-delay:var(--delay,0ms);
+    transform .25s ease,
+    border-color .25s ease,
+    box-shadow .25s ease;
 }
 
 .script-card::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  opacity:0;
-  background:radial-gradient(
-    300px circle at var(--mx,50%) var(--my,50%),
-    rgba(130,150,255,.12),
-    transparent 70%
-  );
-  transition:opacity .3s;
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(135deg,var(--p-glow),transparent 55%);
+  transition: opacity .25s;
+  pointer-events: none;
 }
-
-.script-card:hover::before { opacity:1; }
 
 .script-card:hover {
-  transform:translateY(-6px);
-  border-color:rgba(140,160,255,.45);
-  box-shadow:0 20px 50px rgba(0,0,0,.15);
+  transform: translateY(-5px);
+  border-color: var(--p-accent);
+  box-shadow: 0 15px 35px rgba(0,0,0,.12);
 }
 
-.card-image {
-  width:100%;
-  aspect-ratio:16/9;
-  object-fit:cover;
-  border-radius:11px;
-  background:var(--surface2);
-  margin-bottom:15px;
-  transition:transform .6s var(--ease);
+.script-card:hover::before { opacity: 1; }
+
+.script-card > * {
+  position: relative;
+  margin: 0;
 }
 
-.script-card:hover .card-image:not(.blank) {
-  transform:scale(1.035);
+.script-card .shot {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 9px;
+  margin-bottom: 15px;
+  background: var(--bg);
 }
 
-.card-image.blank {
-  display:grid;
-  place-items:center;
-  color:var(--accent);
+.script-card h3 {
+  font-size: 1.08rem;
+  line-height: 1.4;
+  margin-bottom: 9px;
+  overflow-wrap: anywhere;
 }
 
-.card-top {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:8px;
-  margin-bottom:10px;
+.script-card > p {
+  color: var(--muted);
+  font-size: .85rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.card-tag {
-  font-size:9px;
-  color:var(--accent);
-  font-weight:800;
-  letter-spacing:1px;
+.script-card .meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 17px;
+  font-size: .72rem;
+  color: var(--muted);
 }
 
-.card-status {
-  font-size:9px;
-  color:var(--green);
-  background:rgba(100,220,165,.09);
-  border-radius:7px;
-  padding:5px 8px;
-  font-weight:700;
+.script-card .meta .date {
+  margin-left: auto;
 }
 
-.card-title {
-  font-size:14px;
-  font-weight:800;
-  margin:0 0 8px;
-  overflow-wrap:anywhere;
+.shot.blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--p-accent);
+  background:
+    linear-gradient(135deg,rgba(50,180,255,.09),transparent),
+    var(--bg);
 }
 
-.card-description {
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.75;
-  margin:0 0 17px;
-  display:-webkit-box;
-  -webkit-line-clamp:2;
-  -webkit-box-orient:vertical;
-  overflow:hidden;
+.script-card .card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--p-line);
+  color: var(--p-accent);
+  font-size: .78rem;
+  font-weight: 700;
 }
 
-.card-footer {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  margin-top:auto;
-  padding-top:12px;
-  border-top:1px solid var(--line);
+.card-arrow {
+  transition: transform .2s;
 }
 
-.card-version {
-  color:var(--muted);
-  font-size:10px;
+.script-card:hover .card-arrow {
+  transform: translateX(4px);
 }
 
-.card-open {
-  color:var(--accent);
-  font-size:10px;
-  font-weight:700;
-  transition:transform .2s;
+/* STATUS */
+
+#state {
+  text-align: center;
+  color: var(--muted);
+  padding: 30px 12px;
 }
 
-.script-card:hover .card-open {
-  transform:translateX(4px);
+.empty-state {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 45px 20px;
+  border: 1px dashed var(--p-line);
+  border-radius: 14px;
+  color: var(--muted);
 }
 
-/* EMPTY */
+/* ABOUT */
 
-.empty {
-  grid-column:1/-1;
-  text-align:center;
-  padding:65px 20px;
-  border:1px dashed var(--line);
-  border-radius:18px;
-  background:var(--surface);
+.about {
+  margin-top: 85px;
 }
 
-.empty-icon {
-  font-size:32px;
-  color:var(--accent);
-  margin-bottom:15px;
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 13px;
 }
 
-.empty h3 { font-size:16px; }
-
-.empty p {
-  color:var(--muted);
-  font-size:12px;
+.about-item {
+  padding: 20px;
+  border: 1px solid var(--p-line);
+  border-radius: 13px;
+  background: var(--bg-2);
+  transition: border-color .2s,transform .2s;
 }
 
-/* LOADING */
-
-.skeleton {
-  height:270px;
-  border-radius:17px;
-  border:1px solid var(--line);
-  background:linear-gradient(
-    100deg,
-    var(--surface) 30%,
-    var(--surface3) 50%,
-    var(--surface) 70%
-  );
-  background-size:200% 100%;
-  animation:shimmer 1.5s infinite;
+.about-item:hover {
+  transform: translateY(-3px);
+  border-color: var(--p-accent);
 }
 
-@keyframes shimmer {
-  to { background-position-x:-200%; }
+.about-number {
+  color: var(--p-accent);
+  font: 700 .75rem ui-monospace,monospace;
+  margin-bottom: 20px;
+}
+
+.about-item h3 {
+  font-size: .95rem;
+  margin: 0 0 9px;
+}
+
+.about-item p {
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* CTA */
+
+.bottom-cta {
+  position: relative;
+  overflow: hidden;
+  margin-top: 70px;
+  padding: clamp(25px,5vw,45px);
+  border: 1px solid var(--p-line);
+  border-radius: 16px;
+  background: linear-gradient(110deg,rgba(35,130,190,.12),var(--bg-2));
+}
+
+.bottom-cta h2 {
+  margin: 0 0 10px;
+  font-size: clamp(1.5rem,4vw,2.2rem);
+  letter-spacing: -.045em;
+}
+
+.bottom-cta p {
+  color: var(--muted);
+  margin: 0 0 20px;
+  line-height: 1.7;
 }
 
 /* DETAIL */
 
 #detail {
-  max-width:900px;
-  margin:25px auto 100px;
-  animation:detailIn .45s var(--ease) both;
+  max-width: 850px;
+  margin: 35px auto;
 }
 
-.breadcrumb {
-  display:flex;
-  gap:10px;
-  align-items:center;
-  color:var(--muted);
-  font-size:11px;
-  margin-bottom:20px;
-}
-
-.breadcrumb button {
-  background:none;
-  border:0;
-  color:var(--accent);
-  cursor:pointer;
-}
-
-.detail-card {
-  padding:25px;
-  border:1px solid var(--line);
-  border-radius:22px;
-  background:var(--surface);
-  box-shadow:var(--shadow);
-}
-
-#dPic img {
-  width:100%;
-  max-height:430px;
-  object-fit:contain;
-  border-radius:14px;
-  margin-bottom:25px;
+#detail .card {
+  padding: clamp(18px,4vw,30px);
 }
 
 #dName {
-  font-size:clamp(25px,4vw,38px);
-  font-weight:900;
-  letter-spacing:-1.5px;
-  margin:0 0 15px;
-}
-
-.detail-meta {
-  display:flex;
-  flex-wrap:wrap;
-  gap:9px;
-  color:var(--muted);
-  font-size:10px;
-}
-
-.detail-chip {
-  padding:7px 10px;
-  border-radius:8px;
-  background:var(--surface2);
-  border:1px solid var(--line);
+  font-size: clamp(1.6rem,5vw,2.4rem);
+  letter-spacing: -.045em;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
 }
 
 #dDesc {
-  white-space:pre-line;
-  font-size:13px;
-  line-height:2;
-  color:var(--muted);
-  margin:25px 0;
+  white-space: pre-line;
+  line-height: 1.8;
+  color: var(--muted);
+  margin-top: 20px;
 }
 
-.detail-actions {
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  margin-bottom:30px;
+.meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--muted);
+  font-size: .8rem;
 }
 
-.code-panel {
-  border:1px solid var(--line);
-  overflow:hidden;
-  border-radius:14px;
-  background:#090d17;
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 22px 0;
 }
 
-.code-toolbar {
-  min-height:48px;
-  padding:0 14px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-bottom:1px solid rgba(255,255,255,.08);
-  color:#9ca9c8;
-  font-size:10px;
+.actions .btn {
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
-.code-dots {
-  display:flex;
-  gap:5px;
+pre {
+  background: var(--bg-2);
+  border: 1px solid var(--p-line);
+  border-radius: 12px;
+  padding: 17px;
+  overflow: auto;
+  max-height: 60vh;
+  font: 13px/1.7 ui-monospace,Consolas,monospace;
+  white-space: pre;
 }
 
-.code-dots span {
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:#ff7385;
+#dPic .shot {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-bottom: 18px;
 }
 
-.code-dots span:nth-child(2) { background:#e9bd69; }
-.code-dots span:nth-child(3) { background:#66d9a5; }
-
-#code {
-  margin:0;
-  padding:20px;
-  max-height:480px;
-  overflow:auto;
-  color:#c9d6fa;
-  white-space:pre;
-  font:12px/1.9 ui-monospace,Consolas,monospace;
-  tab-size:2;
-}
-
-/* ABOUT */
-
-.about-grid {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:16px;
-}
-
-.about-card {
-  padding:23px;
-  border:1px solid var(--line);
-  border-radius:18px;
-  background:var(--surface);
-  transition:.3s var(--ease);
-}
-
-.about-card:hover {
-  transform:translateY(-4px);
-  border-color:rgba(135,155,255,.4);
-}
-
-.about-icon {
-  width:42px;
-  height:42px;
-  display:grid;
-  place-items:center;
-  border-radius:12px;
-  background:rgba(130,150,255,.1);
-  color:var(--accent);
-  font-size:18px;
-  margin-bottom:17px;
-}
-
-.about-card h3 {
-  font-size:15px;
-  margin:0 0 9px;
-}
-
-.about-card p {
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.9;
-  margin:0;
-}
-
-/* CTA */
-
-.cta {
-  position:relative;
-  overflow:hidden;
-  padding:42px;
-  border-radius:22px;
-  border:1px solid rgba(135,150,255,.2);
-  background:linear-gradient(120deg,rgba(95,115,255,.12),rgba(160,110,255,.08));
-  text-align:center;
-}
-
-.cta h2 {
-  font-size:clamp(23px,4vw,34px);
-  letter-spacing:-1.2px;
-  margin:0 0 12px;
-}
-
-.cta p {
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.8;
+.back-link {
+  display: inline-flex;
+  margin-bottom: 18px;
+  text-decoration: none;
 }
 
 /* FOOTER */
 
 .footer {
-  border-top:1px solid var(--line);
-  padding:30px 0 45px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:20px;
-  color:var(--muted);
-  font-size:10px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 25px 0 0;
+  margin-top: 55px;
+  border-top: 1px solid var(--p-line);
+  color: var(--muted);
+  font-size: .8rem;
 }
 
-.footer-brand {
-  color:var(--text);
-  font-size:13px;
-  font-weight:900;
-  letter-spacing:1px;
+.footer a {
+  color: inherit;
+  text-decoration: none;
 }
 
-.footer-links {
-  display:flex;
-  gap:15px;
-  flex-wrap:wrap;
+.footer a:hover { color: var(--p-accent); }
+
+/* ANIMATION */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(15px);
+  animation: reveal .65s ease forwards;
 }
 
-.footer-links a {
-  color:var(--muted);
-  text-decoration:none;
+@keyframes reveal {
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.footer-links a:hover { color:var(--accent); }
-
-/* TOAST */
-
-#toast {
-  position:fixed;
-  z-index:1000;
-  left:50%;
-  bottom:25px;
-  transform:translate(-50%,25px);
-  opacity:0;
-  pointer-events:none;
-  display:flex;
-  align-items:center;
-  gap:10px;
-  max-width:calc(100% - 30px);
-  padding:13px 18px;
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:13px;
-  box-shadow:var(--shadow);
-  font-size:11px;
-  font-weight:650;
-  transition:.3s var(--ease);
+@media (max-width:900px) {
+  #scriptGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .about-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 
-#toast.show {
-  opacity:1;
-  transform:translate(-50%,0);
+@media (max-width:600px) {
+  .wrap { width: calc(100% - 28px); }
+  .site-header { padding-top: 20px; }
+  .intro { min-height: 320px; padding: 28px 22px; }
+  .intro-index { right: 15px; bottom: 13px; }
+  .stats { gap: 8px; margin-bottom: 45px; }
+  .stat { padding: 13px 10px; }
+  .stat strong { font-size: 1.3rem; }
+  .stat small { font-size: .65rem; }
+  .section-heading { align-items: start; flex-direction: column; }
+  .search-area { flex-direction: column; align-items: stretch; }
+  .sort-select { max-width: none; width: 100%; }
+  #scriptGrid { grid-template-columns: 1fr; }
+  .about-grid { grid-template-columns: 1fr 1fr; }
+  .about-item { padding: 15px; }
+  .footer { flex-direction: column; }
 }
 
-.toast-dot {
-  width:8px;
-  height:8px;
-  border-radius:50%;
-  background:var(--green);
-}
-
-/* BACK TO TOP */
-
-#topBtn {
-  position:fixed;
-  z-index:90;
-  right:25px;
-  bottom:25px;
-  width:43px;
-  height:43px;
-  border:1px solid var(--line);
-  border-radius:13px;
-  background:var(--surface);
-  color:var(--text);
-  cursor:pointer;
-  opacity:0;
-  visibility:hidden;
-  transform:translateY(10px);
-  transition:.25s;
-}
-
-#topBtn.show {
-  opacity:1;
-  visibility:visible;
-  transform:translateY(0);
-}
-
-/* PAGE TRANSITION */
-
-#transition {
-  position:fixed;
-  z-index:999;
-  inset:0;
-  background:var(--bg);
-  pointer-events:none;
-  opacity:0;
-  transition:opacity .2s;
-}
-
-#transition.active { opacity:.6; }
-
-@keyframes rise {
-  from { opacity:0; transform:translateY(20px); }
-  to { opacity:1; transform:translateY(0); }
-}
-
-@keyframes cardIn {
-  from { opacity:0; transform:translateY(15px); }
-  to { opacity:1; transform:translateY(0); }
-}
-
-@keyframes detailIn {
-  from { opacity:0; transform:translateY(15px); }
-  to { opacity:1; transform:translateY(0); }
-}
-
-/* RESPONSIVE */
-
-@media(max-width:900px) {
-  .hero-layout { grid-template-columns:1fr; }
-  .hero-visual { display:none; }
-  .overview { grid-template-columns:repeat(2,1fr); }
-  #list { grid-template-columns:repeat(2,minmax(0,1fr)); }
-}
-
-@media(max-width:650px) {
-  .nav-inner { height:65px; padding:0 15px; }
-  .nav-links { display:none; }
-  .mobile-menu { display:grid; }
-  .container { width:calc(100% - 30px); }
-  .hero { min-height:420px; padding:55px 0; }
-  .hero h1 { letter-spacing:-3px; }
-  .overview { margin-bottom:75px; gap:9px; }
-  .overview-card { padding:14px; }
-  .overview-number { font-size:23px; }
-  .section { margin-bottom:75px; }
-  .section-head { align-items:start; }
-  .filter-bar { flex-wrap:wrap; }
-  .search { flex-basis:100%; }
-  .sort-select { max-width:none; width:100%; }
-  #list { grid-template-columns:1fr; }
-  .about-grid { grid-template-columns:1fr; }
-  .detail-card { padding:15px; }
-  .cta { padding:32px 17px; }
-  .footer { flex-direction:column; align-items:start; }
-}
-
-@media(prefers-reduced-motion:reduce) {
+@media (prefers-reduced-motion: reduce) {
   *,*::before,*::after {
-    animation-duration:.01ms!important;
-    animation-iteration-count:1!important;
-    transition-duration:.01ms!important;
-    scroll-behavior:auto!important;
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
   }
+  .reveal { opacity: 1; transform: none; }
 }
 </style>
 </head>
 
 <body>
-
-<div class="ambient"></div>
-<div class="grid-bg"></div>
-<div id="progress"></div>
-<div id="transition"></div>
-
-<!-- CAPTCHA: giữ integration hiện tại -->
 <script src="/captcha.js"></script>
 
-<!-- NAVIGATION -->
+<div class="wrap">
 
-<nav class="nav">
-  <div class="nav-inner">
+<header class="site-header">
+  <h1>Scripts</h1>
+  <p>Phuc03 Executor Hub — Script collection.</p>
 
-    <a class="brand" href="/">
-      <div class="brand-symbol">P</div>
-      <div>
-        <div class="brand-title">PHUC03</div>
-        <div class="brand-subtitle">DIGITAL EXPERIENCE</div>
-      </div>
-    </a>
-
-    <div class="nav-links">
-      <a href="#home" class="nav-link active">Overview</a>
-      <a href="#explore" class="nav-link">Explore</a>
-      <a href="#about" class="nav-link">About</a>
-    </div>
-
-    <div class="nav-right">
-      <button class="icon-btn" id="themeBtn" aria-label="Đổi giao diện">
-        <span id="themeIcon">◐</span>
-      </button>
-
-      <button class="icon-btn mobile-menu" id="menuBtn" aria-label="Mở menu">
-        ☰
-      </button>
-    </div>
-
-  </div>
-</nav>
-
-<main class="container">
-
-<!-- HERO -->
-
-<section class="hero" id="home">
-
-  <div class="hero-layout">
-
-    <div class="hero-copy">
-
-      <div class="eyebrow">
-        <span class="dot"></span>
-        WELCOME TO PHUC03
-      </div>
-
-      <h1>
-        Beyond the<br>
-        <span class="gradient">Ordinary.</span>
-      </h1>
-
-      <p class="hero-desc">
-        Một không gian dành cho những người yêu thích công nghệ
-        và trải nghiệm Roblox. Khám phá các script được đăng tải,
-        tìm hiểu thông tin và truy cập nội dung trong một nền tảng
-        hiện đại, trực quan và dễ sử dụng.
-      </p>
-
-      <div class="hero-actions">
-        <a href="#explore" class="btn btn-primary">
-          Explore Scripts <span>↗</span>
-        </a>
-
-        <a href="#about" class="btn">
-          Discover Phuc03
-        </a>
-      </div>
-
-    </div>
-
-    <div class="hero-visual" aria-hidden="true">
-      <div class="orbit"><span class="orbit-dot"></span></div>
-      <div class="orbit"><span class="orbit-dot"></span></div>
-      <div class="orbit"></div>
-      <div class="core">P</div>
-    </div>
-
-  </div>
-
-</section>
-
-<!-- OVERVIEW -->
-
-<section class="overview">
-
-  <div class="overview-card">
-    <div class="overview-top">
-      <span class="overview-icon">⌘</span>
-      <span class="dot"></span>
-    </div>
-    <div class="overview-label">PUBLISHED SCRIPTS</div>
-    <div class="overview-number" id="totalCount">--</div>
-    <div class="overview-foot">Nội dung công khai</div>
-  </div>
-
-  <div class="overview-card">
-    <div class="overview-top">
-      <span class="overview-icon">◈</span>
-    </div>
-    <div class="overview-label">COLLECTION GOAL</div>
-    <div class="overview-number">20+</div>
-    <div class="overview-foot">Mục tiêu phát triển</div>
-  </div>
-
-  <div class="overview-card">
-    <div class="overview-top">
-      <span class="overview-icon">↻</span>
-    </div>
-    <div class="overview-label">PLATFORM</div>
-    <div class="overview-number" style="font-size:20px">ACTIVE</div>
-    <div class="overview-foot">Hệ thống trực tuyến</div>
-  </div>
-
-  <div class="overview-card">
-    <div class="overview-top">
-      <span class="overview-icon">⌕</span>
-    </div>
-    <div class="overview-label">SEARCH ENGINE</div>
-    <div class="overview-number" style="font-size:20px">READY</div>
-    <div class="overview-foot">Tìm kiếm tức thời</div>
-  </div>
-
-</section>
-
-<!-- EXPLORE -->
-
-<section class="section" id="explore">
-
-  <div class="section-head">
-    <div>
-      <div class="section-kicker">01 / DISCOVER</div>
-      <h2 class="section-title">Explore Scripts</h2>
-      <p class="section-description">
-        Khám phá nội dung mới và tìm script phù hợp.
-      </p>
-    </div>
-
-    <div class="counter" id="resultCount">
-      Loading...
-    </div>
-  </div>
-
-  <div class="filter-bar">
-
-    <div class="search">
-      <svg width="18" height="18" viewBox="0 0 24 24"
-        fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="11" cy="11" r="7"/>
-        <path d="m16 16 5 5"/>
+  <div class="header-actions">
+    <button class="theme-toggle" id="theme" type="button">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/>
+        <path d="M12 3v18h4l5-5V8l-5-5z" fill="currentColor"/>
       </svg>
+      <span id="themeName"></span>
+    </button>
 
-      <input
-        id="searchInput"
-        type="search"
-        placeholder="Search scripts..."
-        autocomplete="off"
-      >
+    <a class="guide-open-btn" href="/" style="text-decoration:none">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M3 11l9-8 9 8M6 10v11h12V10M10 21v-6h4v6"/>
+      </svg>
+      Về trang chủ
+    </a>
+  </div>
+</header>
+
+<!-- INTRO -->
+<section class="intro reveal">
+  <div class="intro-content">
+    <div class="eyebrow">PHUC03 DIGITAL EXPERIENCE</div>
+    <h2>Beyond the <span>Ordinary.</span></h2>
+    <p>
+      Khám phá bộ sưu tập script được tổng hợp tại Phuc03 Executor Hub.
+      Tìm kiếm, xem thông tin và truy cập script một cách thuận tiện
+      trong một giao diện thống nhất.
+    </p>
+    <div class="intro-actions">
+      <a href="#explore" class="btn btn-new">Explore Scripts ↗</a>
+      <a href="#about" class="guide-open-btn" style="text-decoration:none">About Phuc03</a>
+    </div>
+  </div>
+  <div class="intro-index">PHUC03 / SCRIPTS — 001</div>
+</section>
+
+<!-- STATS -->
+<section class="stats reveal" aria-label="Thống kê">
+  <div class="stat">
+    <small>TOTAL SCRIPTS</small>
+    <strong id="totalScripts">—</strong>
+  </div>
+  <div class="stat">
+    <small>STATUS</small>
+    <strong id="serverStatus">ONLINE</strong>
+  </div>
+  <div class="stat">
+    <small>COLLECTION</small>
+    <strong>PHUC03</strong>
+  </div>
+</section>
+
+<!-- SCRIPT LIST -->
+<section id="explore" class="reveal">
+  <div class="section-heading">
+    <div>
+      <div class="section-tag">01 / COLLECTION</div>
+      <h2>Explore Scripts.</h2>
+      <p>Tìm kiếm và khám phá các script hiện có.</p>
+    </div>
+    <div class="section-tag" id="resultCount">LOADING...</div>
+  </div>
+
+  <div class="search-area">
+    <div class="search-wrap">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5"/>
+          <path d="m16 16 5 5"/>
+        </svg>
+        <input
+          class="search-input"
+          id="q"
+          type="search"
+          placeholder="Tìm script theo tên hoặc mô tả..."
+          aria-label="Tìm script"
+          autocomplete="off"
+          style="padding:12px 0"
+        >
+      </div>
     </div>
 
-    <select class="sort-select" id="sortSelect" aria-label="Sắp xếp">
+    <select class="sort-select" id="sort" aria-label="Sắp xếp script">
       <option value="newest">Mới cập nhật</option>
       <option value="oldest">Cũ nhất</option>
-      <option value="az">Tên A - Z</option>
-      <option value="za">Tên Z - A</option>
+      <option value="az">Tên A → Z</option>
+      <option value="za">Tên Z → A</option>
     </select>
-
   </div>
 
-  <div id="loadingGrid" hidden></div>
-
-  <div id="list"></div>
-
-  <p id="state" role="status">Đang kết nối...</p>
-
+  <p id="state" role="status">Đang tải script...</p>
+  <div id="scriptGrid"></div>
 </section>
 
 <!-- ABOUT -->
-
-<section class="section" id="about">
-
-  <div class="section-head">
+<section class="about reveal" id="about">
+  <div class="section-heading">
     <div>
-      <div class="section-kicker">02 / ABOUT US</div>
-      <h2 class="section-title">A Better Experience.</h2>
-      <p class="section-description">
-        Được xây dựng để mang lại trải nghiệm truy cập nội dung
-        đơn giản, rõ ràng và hiện đại.
-      </p>
+      <div class="section-tag">02 / ABOUT</div>
+      <h2>About Phuc03.</h2>
+      <p>Một không gian tập hợp và quản lý script.</p>
     </div>
   </div>
 
   <div class="about-grid">
-
-    <article class="about-card">
-      <div class="about-icon">◈</div>
-      <h3>Curated Content</h3>
-      <p>
-        Các nội dung được quản lý thông qua hệ thống Admin,
-        giúp thông tin script và phiên bản được cập nhật
-        tập trung.
-      </p>
+    <article class="about-item">
+      <div class="about-number">01 — COLLECTION</div>
+      <h3>Script Collection</h3>
+      <p>Tập hợp script tại một nơi để dễ dàng tìm kiếm và khám phá.</p>
     </article>
 
-    <article class="about-card">
-      <div class="about-icon">⌕</div>
-      <h3>Easy Discovery</h3>
-      <p>
-        Tìm kiếm nhanh theo tên và mô tả, hỗ trợ sắp xếp
-        danh sách để việc khám phá thuận tiện hơn.
-      </p>
+    <article class="about-item">
+      <div class="about-number">02 — EXPERIENCE</div>
+      <h3>Simple Experience</h3>
+      <p>Giao diện rõ ràng, tập trung vào nội dung và trải nghiệm sử dụng.</p>
     </article>
 
-    <article class="about-card">
-      <div class="about-icon">◇</div>
-      <h3>Modern Interface</h3>
-      <p>
-        Giao diện tối giản, chuyển động mượt mà,
-        hỗ trợ cả màn hình máy tính và thiết bị di động.
-      </p>
+    <article class="about-item">
+      <div class="about-number">03 — MANAGEMENT</div>
+      <h3>Centralized Data</h3>
+      <p>Dữ liệu script được lấy trực tiếp từ hệ thống quản lý.</p>
     </article>
 
-    <article class="about-card">
-      <div class="about-icon">↻</div>
-      <h3>Continuous Updates</h3>
-      <p>
-        Nội dung được lấy trực tiếp từ hệ thống máy chủ,
-        không cần sửa giao diện mỗi khi Admin đăng script mới.
-      </p>
+    <article class="about-item">
+      <div class="about-number">04 — INTERFACE</div>
+      <h3>Designed for You</h3>
+      <p>Thiết kế tối giản, tương thích nhiều kích thước màn hình.</p>
     </article>
-
   </div>
-
 </section>
 
 <!-- CTA -->
-
-<section class="section">
-  <div class="cta">
-    <div class="section-kicker">PHUC03 DIGITAL HUB</div>
-    <h2>Discover something <span class="gradient">new.</span></h2>
-    <p>
-      Khám phá các nội dung đang có trong hệ thống.
-      Hành trình bắt đầu từ đây.
-    </p>
-    <a href="#explore" class="btn btn-primary">
-      Start Exploring ↗
-    </a>
-  </div>
+<section class="bottom-cta reveal">
+  <div class="section-tag">03 / DISCOVER</div>
+  <h2>Discover something new.</h2>
+  <p>Khám phá thêm các nội dung khác tại Phuc03 Executor Hub.</p>
+  <a href="/" class="btn btn-new" style="text-decoration:none">Back to Homepage ↗</a>
 </section>
 
-<!-- DETAIL -->
-
-<article id="detail" hidden>
-
-  <div class="breadcrumb">
-    <button id="backBtn">Explore Scripts</button>
-    <span>/</span>
-    <span id="breadcrumbName">Details</span>
-  </div>
-
-  <div class="detail-card">
-
-    <div id="dPic"></div>
-
-    <div class="section-kicker">SCRIPT INFORMATION</div>
-
-    <h1 id="dName"></h1>
-
-    <div class="detail-meta" id="dMeta"></div>
-
-    <p id="dDesc"></p>
-
-    <div class="detail-actions">
-
-      <button class="btn btn-primary" id="copyBtn">
-        <span id="copyIcon">▣</span>
-        <span id="copyText">Copy Script</span>
-      </button>
-
-      <a class="btn" id="downloadLink"
-        target="_blank" rel="noopener noreferrer">
-        ↗ Open Source
-      </a>
-
-    </div>
-
-    <div class="code-panel" id="codePanel">
-
-      <div class="code-toolbar">
-        <div class="code-dots">
-          <span></span><span></span><span></span>
-        </div>
-        <span>LUA SOURCE</span>
-        <span id="codeLength">SOURCE</span>
-      </div>
-
-      <pre id="code" tabindex="0"></pre>
-
-    </div>
-
-  </div>
-
-</article>
-
-<!-- FOOTER -->
-
 <footer class="footer">
-
-  <div>
-    <div class="footer-brand">PHUC03.XYZ</div>
-    <div style="margin-top:6px">
-      A modern digital experience.
-    </div>
-  </div>
-
-  <div class="footer-links">
-    <a href="#home">Home</a>
-    <a href="#explore">Explore</a>
-    <a href="#about">About</a>
-  </div>
-
-  <div>
-    © <span id="year"></span> PHUC03
-  </div>
-
+  <span>© <span id="year"></span> Phuc03.xyz — All rights reserved.</span>
+  <a href="/">PHUC03 EXECUTOR HUB ↗</a>
 </footer>
 
-</main>
+<!-- DETAIL -->
+<article id="detail" hidden>
+  <a class="guide-open-btn back-link" href="#">← Tất cả script</a>
 
-<!-- TOAST -->
+  <div class="card">
+    <div id="dPic"></div>
+    <div class="section-tag">SCRIPT INFORMATION</div>
+    <h2 id="dName"></h2>
+    <div class="meta" id="dMeta"></div>
+    <p id="dDesc"></p>
 
-<div id="toast" role="status" aria-live="polite">
-  <span class="toast-dot"></span>
-  <span id="toastMessage"></span>
+    <div class="actions">
+      <button class="btn btn-new" id="copy" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M9 8h8l3 3v10H9z"/>
+          <path d="M15 4H4v13h2"/>
+        </svg>
+        <span id="copyText">Copy script</span>
+      </button>
+
+      <a class="btn btn-new" id="link" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 3v11M7 10l5 5 5-5M4 17v4h16v-4"/>
+        </svg>
+        Mở link tải
+      </a>
+    </div>
+
+    <pre id="code" tabindex="0"></pre>
+  </div>
+</article>
+
 </div>
 
-<button id="topBtn" aria-label="Lên đầu trang">↑</button>
-
 <script>
-'use strict';
-
-/* =====================================
-   PHUC03 EXPERIENCE ENGINE
-   ===================================== */
-
 const $ = id => document.getElementById(id);
 
 let all = [];
-let requestSeq = 0;
-let toastTimer;
-let transitionTimer;
-let currentScript = null;
-
-$('year').textContent = new Date().getFullYear();
+let seq = 0;
+let currentCode = '';
 
 /* API */
-
 async function api(body) {
   const r = await fetch('/api/key', {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    credentials:'same-origin',
-    body:JSON.stringify(body)
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    body: JSON.stringify(body)
   });
 
   let j;
-
   try {
     j = await r.json();
   } catch {
     throw new Error('Máy chủ trả về dữ liệu không hợp lệ.');
   }
 
-  if (!r.ok) {
-    throw new Error(j.error || 'Không thể kết nối máy chủ.');
-  }
-
+  if (!r.ok) throw new Error(j.error || 'Lỗi máy chủ');
   return j;
 }
 
-/* SAFE ELEMENTS */
+/* SAFE DOM */
+const el = (tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text !== undefined && text !== null) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+};
 
-function el(tag,text,cls) {
-  const node = document.createElement(tag);
-  node.textContent = text ?? '';
-  if (cls) node.className = cls;
-  return node;
+function safeDate(value) {
+  const d = new Date(value);
+  return Number.isNaN(d.getTime())
+    ? 'Chưa cập nhật'
+    : d.toLocaleDateString('vi-VN');
 }
 
-/* TOAST */
-
-function notify(message, type='success') {
-  $('toastMessage').textContent = message;
-
-  const dot = document.querySelector('.toast-dot');
-  dot.style.background =
-    type === 'error' ? 'var(--danger)' : 'var(--green)';
-
-  $('toast').classList.add('show');
-
-  clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => {
-    $('toast').classList.remove('show');
-  },2600);
-}
-
-/* PAGE TRANSITION */
-
-function transition() {
-  const layer = $('transition');
-
-  layer.classList.add('active');
-
-  clearTimeout(transitionTimer);
-
-  transitionTimer = setTimeout(() => {
-    layer.classList.remove('active');
-  },180);
-}
-
-/* THEME */
-
-function setTheme(next) {
-  document.documentElement.dataset.theme = next;
-
-  $('themeIcon').textContent =
-    next === 'dark' ? '◐' : '☀';
-
-  try {
-    localStorage.setItem('theme',next);
-  } catch(e) {}
-}
-
-setTheme(
-  document.documentElement.dataset.theme || 'dark'
-);
-
-$('themeBtn').addEventListener('click',() => {
-  setTheme(
-    document.documentElement.dataset.theme === 'dark'
-      ? 'light'
-      : 'dark'
+function meta(box, s) {
+  const status = el(
+    'span',
+    s.status === 'published' ? 'Công khai' : 'Bản nháp',
+    s.status === 'published' ? 'new-badge' : 'maintenance-badge'
   );
-});
+
+  box.replaceChildren(
+    el('span', s.version ? 'Phiên bản ' + s.version : 'Chưa ghi phiên bản'),
+    status,
+    el('span', 'Cập nhật ' + safeDate(s.updated))
+  );
+}
 
 /* IMAGE */
-
-function fallbackImage() {
-  const box = el('div','','card-image blank');
-  box.textContent = 'P03';
-  return box;
-}
-
-function imageFor(s, detail=false) {
-  const img = el('img','','card-image');
-
-  img.src =
-    '/api/key?img=' +
+function pic(s) {
+  const i = el('img', '', 'shot');
+  i.src = '/api/key?img=' +
     encodeURIComponent(s.id) +
     '&v=' +
-    encodeURIComponent(s.img);
+    encodeURIComponent(s.img || '');
 
-  img.alt = 'Ảnh ' + (s.name || 'script');
-  img.loading = 'lazy';
+  i.alt = 'Ảnh của ' + (s.name || 'script');
+  i.loading = 'lazy';
 
-  img.onerror = () => {
-    img.replaceWith(fallbackImage());
-  };
+  i.addEventListener('error', () => {
+    i.replaceWith(blank());
+  }, { once: true });
 
-  return img;
+  return i;
 }
 
-/* SCRIPT META */
+function blank() {
+  const d = el('div', '', 'shot blank');
+  d.setAttribute('aria-label', 'Không có ảnh');
 
-function makeMeta(s) {
-  const box = el('div','','detail-meta');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '64');
+  svg.setAttribute('height', '64');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.5');
 
-  const updated = Date.parse(s.updated);
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', 'M5 3h10l4 4v14H5zM10 10l-2.5 2.5L10 15M14 10l2.5 2.5L14 15');
 
-  box.append(
-    el('span',
-      s.version ? 'VERSION ' + s.version : 'VERSION N/A',
-      'detail-chip'
-    ),
-    el('span',
-      s.status === 'published' ? '● PUBLISHED' : 'DRAFT',
-      'detail-chip'
-    ),
-    el('span',
-      Number.isFinite(updated)
-        ? 'UPDATED ' + new Date(updated).toLocaleDateString('vi-VN')
-        : 'UPDATE N/A',
-      'detail-chip'
-    )
+  svg.append(path);
+  d.append(svg);
+  return d;
+}
+
+/* SCRIPT CARDS */
+function makeCard(s, index) {
+  const a = el('a', '', 'script-card reveal');
+  a.href = '#' + encodeURIComponent(s.id);
+  a.style.animationDelay = Math.min(index * 45, 350) + 'ms';
+
+  a.append(
+    s.img ? pic(s) : blank(),
+    el('h3', s.name || 'Untitled Script'),
+    el('p', s.description || 'Chưa có mô tả.')
   );
 
-  return box;
+  const m = el('div', '', 'meta');
+  meta(m, s);
+
+  const bottom = el('div', '', 'card-bottom');
+  bottom.append(
+    el('span', 'VIEW INFORMATION'),
+    el('span', '↗', 'card-arrow')
+  );
+
+  a.append(m, bottom);
+  return a;
 }
 
-/* SEARCH + SORT */
+function getRows() {
+  const keyword = $('q').value.trim().toLowerCase();
+  const sort = $('sort').value;
 
-function getFiltered() {
-  const keyword = $('searchInput').value.trim().toLowerCase();
-  const mode = $('sortSelect').value;
-
-  let rows = all.filter(s => {
-    const text =
-      String(s.name || '') + ' ' +
-      String(s.description || '');
-
-    return text.toLowerCase().includes(keyword);
+  const rows = all.filter(s => {
+    const name = String(s.name || '').toLowerCase();
+    const description = String(s.description || '').toLowerCase();
+    return (name + ' ' + description).includes(keyword);
   });
 
   rows.sort((a,b) => {
-    if (mode === 'az')
-      return String(a.name).localeCompare(String(b.name));
+    if (sort === 'az') return String(a.name || '').localeCompare(String(b.name || ''));
+    if (sort === 'za') return String(b.name || '').localeCompare(String(a.name || ''));
 
-    if (mode === 'za')
-      return String(b.name).localeCompare(String(a.name));
+    const da = new Date(a.updated || 0).getTime() || 0;
+    const db = new Date(b.updated || 0).getTime() || 0;
 
-    const da = Date.parse(a.updated) || 0;
-    const db = Date.parse(b.updated) || 0;
-
-    return mode === 'oldest' ? da-db : db-da;
+    return sort === 'oldest' ? da - db : db - da;
   });
 
   return rows;
 }
 
-/* RENDER */
+function draw() {
+  const rows = getRows();
+  const grid = $('scriptGrid');
 
-function render() {
-  const rows = getFiltered();
-
-  $('list').replaceChildren();
+  grid.replaceChildren();
 
   $('resultCount').textContent =
-    rows.length + ' / ' + all.length + ' scripts';
-
-  $('totalCount').textContent = all.length;
-
-  $('state').hidden = true;
+    String(rows.length).padStart(2,'0') + ' RESULTS';
 
   if (!rows.length) {
-    const empty = el('div','','empty');
-    empty.append(
-      el('div','⌕','empty-icon'),
-      el('h3','No results found'),
-      el('p','Không tìm thấy script phù hợp. Hãy thử từ khóa khác.')
-    );
-
-    $('list').append(empty);
+    grid.append(el(
+      'div',
+      all.length
+        ? 'Không tìm thấy script phù hợp với từ khóa.'
+        : 'Chưa có script nào được công khai.',
+      'empty-state'
+    ));
     return;
   }
 
-  rows.forEach((s,index) => {
-    const card = el('a','','script-card');
-
-    card.href = '#' + encodeURIComponent(s.id);
-
-    card.style.setProperty(
-      '--delay',
-      Math.min(index,10)*45+'ms'
-    );
-
-    card.append(
-      s.img ? imageFor(s) : fallbackImage()
-    );
-
-    const top = el('div','','card-top');
-
-    top.append(
-      el('span','PHUC03 / SCRIPT','card-tag'),
-      el('span',
-        s.status === 'published' ? 'PUBLISHED' : 'DRAFT',
-        'card-status'
-      )
-    );
-
-    card.append(
-      top,
-      el('h3',s.name || 'Untitled Script','card-title'),
-      el('p',s.description || 'Chưa có mô tả.','card-description')
-    );
-
-    const footer = el('div','','card-footer');
-
-    footer.append(
-      el('span',
-        s.version ? 'Version '+s.version : 'Version N/A',
-        'card-version'
-      ),
-      el('span','View details →','card-open')
-    );
-
-    card.append(footer);
-
-    card.addEventListener('pointermove',e => {
-      if (e.pointerType !== 'mouse') return;
-
-      const r = card.getBoundingClientRect();
-
-      card.style.setProperty(
-        '--mx',
-        (e.clientX-r.left)+'px'
-      );
-
-      card.style.setProperty(
-        '--my',
-        (e.clientY-r.top)+'px'
-      );
-    });
-
-    $('list').append(card);
-  });
+  rows.forEach((s, i) => grid.append(makeCard(s, i)));
 }
-
-$('searchInput').addEventListener('input',render);
-$('sortSelect').addEventListener('change',render);
 
 /* CODE */
+const load = url =>
+  'loadstring(game:HttpGet("' + url + '"))()';
 
-function makeLoadstring(url) {
-  return 'loadstring(game:HttpGet("' + url + '"))()';
-}
-
-function rawUrl(s) {
-  return location.origin +
-    '/api/key?raw=' + encodeURIComponent(s.id);
-}
+const rawUrl = s =>
+  location.origin + '/api/key?raw=' + encodeURIComponent(s.id);
 
 function toCode(s) {
   const content = String(s.content || '').trim();
-  const link = content || String(s.url || '').trim();
+  const link = content || String(s.url || '');
 
-  const isRaw =
-    /^https:\/\//i.test(link) &&
-    /\/raw(\/|\?|$)|\.(lua|txt)(\?|$)|\/\/raw\.githubusercontent\.com\//i.test(link);
+  const raw =
+    /^https:\/\/[^\s"'\\]+$/i.test(link) &&
+    (
+      /\/raw(\/|\?|$)/i.test(link) ||
+      /\.(lua|txt)(\?|$)/i.test(link) ||
+      /raw\.githubusercontent\.com/i.test(link)
+    );
 
-  if (isRaw) return makeLoadstring(link);
-
+  if (raw) return load(link);
   return content;
 }
 
+function safeExternalUrl(value) {
+  try {
+    const u = new URL(value);
+    return u.protocol === 'https:' ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
 /* ROUTER */
-
-function showList() {
-  $('hero')?.removeAttribute('hidden');
-
-  $('home').hidden = false;
-  document.querySelector('.overview').hidden = false;
-  $('explore').hidden = false;
-  $('about').hidden = false;
-  $('detail').hidden = true;
-  document.querySelector('.cta').parentElement.hidden = false;
-
-  document.title = 'Phuc03 — Script Experience';
-
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-
-function showDetail() {
-  $('home').hidden = true;
-  document.querySelector('.overview').hidden = true;
-  $('explore').hidden = true;
-  $('about').hidden = true;
-  $('detail').hidden = false;
-  document.querySelector('.cta').parentElement.hidden = true;
-
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-
 async function route() {
-  const n = ++requestSeq;
-
+  const rawId = location.hash.slice(1);
   let id = '';
 
   try {
-    id = decodeURIComponent(location.hash.slice(1));
-  } catch(e) {
-    id = '';
+    id = decodeURIComponent(rawId);
+  } catch {
+    id = rawId;
   }
 
-  transition();
+  const n = ++seq;
+
+  $('listView') && ($('listView').hidden = true);
+  $('explore').hidden = true;
+  $('about').hidden = true;
+  $('detail').hidden = true;
+  $('state').hidden = true;
 
   if (!id) {
-    showList();
-
+    $('explore').hidden = false;
+    $('about').hidden = false;
+    $('detail').hidden = true;
     $('state').hidden = false;
-    $('state').textContent = 'Đang cập nhật dữ liệu...';
+    $('state').textContent = 'Đang tải script...';
 
     try {
-      const result = await api({action:'script_list'});
+      const j = await api({ action: 'script_list' });
+      if (n !== seq) return;
 
-      if (n !== requestSeq) return;
+      all = Array.isArray(j.scripts) ? j.scripts : [];
 
-      all = Array.isArray(result.scripts)
-        ? result.scripts
-        : [];
-
+      $('totalScripts').textContent = all.length;
+      $('serverStatus').textContent = 'ONLINE';
       $('state').hidden = true;
 
-      render();
+      document.title = 'Scripts · Phuc03.xyz';
+      draw();
+    } catch (e) {
+      if (n !== seq) return;
 
-    } catch(e) {
-      if (n !== requestSeq) return;
-
-      $('state').textContent =
-        'Không thể tải dữ liệu: ' + e.message;
-
+      $('serverStatus').textContent = 'ERROR';
       $('state').hidden = false;
+      $('state').textContent = e.message + ' — Hãy tải lại trang.';
     }
 
     return;
   }
 
-  showDetail();
-
-  $('dName').textContent = 'Loading...';
-  $('dDesc').textContent = '';
-  $('dPic').replaceChildren();
-  $('dMeta').replaceChildren();
-  $('code').textContent = '';
+  $('state').hidden = false;
+  $('state').textContent = 'Đang tải thông tin script...';
 
   try {
-    const result = await api({
-      action:'script_get',
-      id
-    });
+    const j = await api({ action: 'script_get', id });
+    if (n !== seq) return;
 
-    if (n !== requestSeq) return;
-
-    const s = result.script;
-
+    const s = j.script;
     if (!s) throw new Error('Không tìm thấy script.');
 
-    currentScript = s;
-
     $('dName').textContent = s.name || 'Untitled Script';
-    $('breadcrumbName').textContent = s.name || 'Details';
+    document.title = (s.name || 'Script') + ' · Phuc03.xyz';
+
+    meta($('dMeta'), s);
+
+    $('dPic').replaceChildren(
+      ...(s.img ? [pic(s)] : [])
+    );
+
     $('dDesc').textContent = s.description || 'Chưa có mô tả.';
 
-    $('dMeta').replaceChildren(makeMeta(s));
-
-    if (s.img) {
-      $('dPic').append(imageFor(s,true));
-    }
-
     const code = toCode(s);
+    currentCode = code;
 
     $('code').textContent = code;
+    $('code').hidden = !code;
+    $('copy').hidden = !code;
+    $('copyText').textContent = 'Copy script';
 
-    $('codePanel').hidden = !code;
-    $('copyBtn').hidden = !code;
+    const external = safeExternalUrl(s.url);
+    const link = external || (s.content ? rawUrl(s) : '');
 
-    $('codeLength').textContent =
-      code ? code.length + ' CHARACTERS' : 'EMPTY';
+    $('link').hidden = !link;
 
-    const link =
-      /^https:\/\//i.test(s.url || '')
-        ? s.url
-        : s.content
-          ? rawUrl(s)
-          : '';
+    if (link) {
+      $('link').href = link;
+    } else {
+      $('link').removeAttribute('href');
+    }
 
-    $('downloadLink').hidden = !link;
+    $('state').hidden = true;
+    $('detail').hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    if (link) $('downloadLink').href = link;
+  } catch (e) {
+    if (n !== seq) return;
 
-    document.title =
-      (s.name || 'Script') + ' — Phuc03.xyz';
+    $('state').hidden = false;
+    $('state').textContent = e.message;
 
-  } catch(e) {
-    if (n !== requestSeq) return;
-
-    $('dName').textContent = 'Unable to load';
-    $('dDesc').textContent = e.message;
-    $('codePanel').hidden = true;
-    $('copyBtn').hidden = true;
-    $('downloadLink').hidden = true;
+    const back = el('a', '← Xem tất cả script', 'guide-open-btn');
+    back.href = '#';
+    $('state').append(document.createTextNode(' '), back);
   }
 }
 
-/* COPY */
+/* SEARCH AND SORT */
+$('q').addEventListener('input', draw);
+$('sort').addEventListener('change', draw);
 
-$('copyBtn').addEventListener('click',async () => {
-  const code = $('code').textContent;
+/* THEME */
+const theme = () =>
+  document.documentElement.getAttribute('data-theme');
 
-  if (!code) return;
+function label() {
+  $('themeName').textContent =
+    theme() === 'dark' ? 'Dark' : 'Light';
+}
+
+$('theme').addEventListener('click', () => {
+  const next = theme() === 'dark' ? 'light' : 'dark';
+
+  document.documentElement.setAttribute('data-theme', next);
 
   try {
-    await navigator.clipboard.writeText(code);
+    localStorage.setItem('theme', next);
+  } catch(e) {}
 
-    $('copyText').textContent = 'Copied!';
-    $('copyIcon').textContent = '✓';
+  label();
+});
 
-    notify('Script copied successfully.');
+label();
 
+/* COPY */
+$('copy').addEventListener('click', async () => {
+  if (!currentCode) return;
+
+  try {
+    await navigator.clipboard.writeText(currentCode);
+    $('copyText').textContent = '✓ Đã copy';
   } catch(e) {
+    $('code').focus();
+
     const range = document.createRange();
     range.selectNodeContents($('code'));
 
-    const selection = getSelection();
+    const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
 
-    notify('Hãy chọn và sao chép nội dung.', 'error');
+    $('copyText').textContent = 'Đã chọn code';
   }
 
   setTimeout(() => {
-    $('copyText').textContent = 'Copy Script';
-    $('copyIcon').textContent = '▣';
-  },2200);
-});
-
-/* BACK */
-
-$('backBtn').addEventListener('click',() => {
-  location.hash = '';
-});
-
-/* NAVIGATION */
-
-document.querySelectorAll('.nav-link').forEach(link => {
-  link.addEventListener('click',() => {
-    document.querySelectorAll('.nav-link').forEach(x =>
-      x.classList.remove('active')
-    );
-
-    link.classList.add('active');
-  });
-});
-
-/* MOBILE MENU */
-
-$('menuBtn').addEventListener('click',() => {
-  const links = document.querySelector('.nav-links');
-
-  const opened = links.dataset.open === 'true';
-
-  links.dataset.open = String(!opened);
-
-  if (!opened) {
-    Object.assign(links.style,{
-      display:'flex',
-      position:'absolute',
-      top:'65px',
-      left:'0',
-      right:'0',
-      padding:'15px',
-      flexDirection:'column',
-      background:'var(--surface)',
-      borderBottom:'1px solid var(--line)'
-    });
-  } else {
-    links.style.display = 'none';
-  }
-});
-
-/* SCROLL PROGRESS */
-
-function updateScroll() {
-  const max =
-    document.documentElement.scrollHeight -
-    window.innerHeight;
-
-  const progress = max > 0
-    ? window.scrollY/max*100
-    : 0;
-
-  $('progress').style.width = progress+'%';
-
-  $('topBtn').classList.toggle(
-    'show',
-    window.scrollY > 500
-  );
-}
-
-addEventListener('scroll',updateScroll,{passive:true});
-
-$('topBtn').addEventListener('click',() => {
-  window.scrollTo({top:0,behavior:'smooth'});
+    $('copyText').textContent = 'Copy script';
+  }, 2200);
 });
 
 /* KEYBOARD */
-
-addEventListener('keydown',e => {
+document.addEventListener('keydown', e => {
   if (
     e.key === '/' &&
-    !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)
+    !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)
   ) {
     e.preventDefault();
-
-    if ($('explore').hidden) {
-      location.hash = '';
-    }
-
-    setTimeout(() => $('searchInput').focus(),100);
+    $('q').focus();
   }
 
-  if (e.key === 'Escape') {
-    if (location.hash) location.hash = '';
-    else $('searchInput').blur();
+  if (e.key === 'Escape' && location.hash) {
+    location.hash = '';
   }
 });
 
-/* HASH */
+/* FOOTER YEAR */
+$('year').textContent = new Date().getFullYear();
 
-addEventListener('hashchange',route);
-
-/* INIT */
-
+/* ROUTE */
+addEventListener('hashchange', route);
 route();
-updateScroll();
-
 </script>
 </body>
 </html>
