@@ -38,8 +38,8 @@
     const DOWNLOADS = {
         client: { url: 'https://vuotnhanh.com/Lfg6', filename: 'Delta.apk' },
         D32: { url: 'https://vuotnhanh.com/1BjJ', filename: 'Delta-32.apk' },
-        sillicateglobal: { url: 'https://vuotnhanh.com/n9YK' },
-        sillicatevng: { url: 'https://vuotnhanh.com/RLin' },
+        sillicateglobal: { url: 'https://vuotnhanh.com/Zum9' },
+        sillicatevng: { url: 'https://vuotnhanh.com/TebV' },
         pc: { url: 'https://vuotnhanh.com/a7ku', filename: 'Executor-Real.zip' },
         px: { url: 'https://vuotnhanh.com/bCJT', filename: 'Executor-Medium.zip' },
         pv: { url: 'https://vuotnhanh.com/j39y', filename: 'Executor-Velocity.zip' },
