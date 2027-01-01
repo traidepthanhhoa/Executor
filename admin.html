@@ -283,7 +283,8 @@ code{
 
     <div class="tabs">
       <div class="tab active" data-tab="stats"><svg class="ic"><use href="#i-chart"/></svg>Tổng quan</div>
-      <div class="tab" data-tab="orders"><svg class="ic"><use href="#i-receipt"/></svg>Đơn chờ</div>
+      <div class="tab" data-tab="orders"><svg class="ic"><use href="#i-receipt"/></svg>Đơn hàng</div>
+      <div class="tab" data-tab="scripts"><svg class="ic"><use href="#i-tools"/></svg>Script</div>
       <div class="tab" data-tab="keys"><svg class="ic"><use href="#i-key"/></svg>Key</div>
       <div class="tab" data-tab="coupons"><svg class="ic"><use href="#i-tag"/></svg>Coupon</div>
       <div class="tab" data-tab="log"><svg class="ic"><use href="#i-chat"/></svg>Log CK</div>
@@ -346,9 +347,41 @@ code{
         </div>
         <div id="approveOut" class="hint" style="margin-top:12px"></div>
       </div>
+      <div class="card">
+        <div class="row" style="margin-bottom:12px"><h2>Đơn trong 24 giờ</h2><button type="button" class="ghost sm" id="btnOrdReload">Tải lại</button></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Mã</th><th>Gói</th><th>Tiền</th><th class="hide-mob">Liên hệ</th><th class="hide-mob">Tạo lúc</th><th>Trạng thái</th></tr></thead>
+          <tbody id="ordBody"></tbody>
+        </table></div>
+      </div>
     </section>
 
     <!-- ---------- TAB KEY ---------- -->
+    <section data-panel="scripts" class="hide">
+      <div class="card">
+        <h2 id="scTitle">Thêm script</h2>
+        <div class="row" style="margin:12px 0">
+          <input id="scName" maxlength="80" placeholder="Tên script">
+          <input id="scVer" maxlength="20" placeholder="Phiên bản">
+          <select id="scStatus"><option value="draft">Bản nháp</option><option value="published">Công khai</option></select>
+        </div>
+        <input id="scUrl" maxlength="300" placeholder="Link tải (https://, không bắt buộc)" style="width:100%;margin-bottom:10px">
+        <input id="scDesc" maxlength="500" placeholder="Mô tả" style="width:100%;margin-bottom:10px">
+        <textarea id="scContent" class="mono" rows="8" placeholder="Nội dung script" style="width:100%;margin-bottom:10px"></textarea>
+        <div class="row">
+          <input type="file" id="scFile" accept=".lua,.txt">
+          <button type="button" class="primary" id="scSave">Lưu</button>
+          <button type="button" class="ghost" id="scNew">Làm mới form</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Tên</th><th class="hide-mob">Phiên bản</th><th>Trạng thái</th><th class="hide-mob">Cập nhật</th><th></th></tr></thead>
+          <tbody id="scBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
     <section data-panel="keys" class="hide">
       <div class="card">
         <div class="row" style="justify-content:space-between;margin-bottom:14px">
@@ -594,6 +627,8 @@ document.addEventListener('submit', function (e) { e.preventDefault(); }, true);
       });
       if (name === 'stats') loadStats();
       if (name === 'keys') loadKeys();
+      if (name === 'orders') loadOrders();
+      if (name === 'scripts') loadScripts();
       if (name === 'coupons') loadCoupons();
       if (name === 'log') loadLogs();
       if (name === 'audit') loadAudit();
@@ -751,6 +786,77 @@ document.addEventListener('submit', function (e) { e.preventDefault(); }, true);
   });
 
   /* ---------- Coupon ---------- */
+  /* ---------- Đơn hàng ---------- */
+  const emptyRow = (n, t) => '<tr><td colspan="' + n + '" class="muted" style="padding:22px;text-align:center">' + t + '</td></tr>';
+  const actBtn = (cls, act, id, label) => '<button type="button" class="' + cls + ' sm" data-do="' + act + '" data-id="' + esc(id) + '">' + label + '</button> ';
+  async function loadOrders() {
+    const j = await api({ action: 'order_list' });
+    if (j._err) return showMsg(j._err, false);
+    $('ordBody').innerHTML = j.orders.map(o => '<tr><td><code class="mono">' + esc(o.code) + '</code></td><td>' + esc(o.days) + ' ngày</td><td>' + money(o.price) + (o.coupon ? '<br><span class="muted">' + esc(o.coupon) + '</span>' : '') + '</td><td class="hide-mob">' + esc(o.contact || '—') + '</td><td class="hide-mob">' + dt(o.created) + '</td><td>' +
+      (o.key ? 'Đã cấp<br><code class="mono">' + esc(o.key) + '</code>' : actBtn('ok', 'approve', o.code, 'Duyệt') + actBtn('danger', 'cancel', o.code, 'Hủy')) + '</td></tr>').join('') || emptyRow(6, 'Chưa có đơn');
+  }
+  $('btnOrdReload').addEventListener('click', loadOrders);
+  $('ordBody').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-do]');
+    if (!b) return;
+    const code = b.dataset.id, approve = b.dataset.do === 'approve';
+    if (!confirm((approve ? 'Duyệt và cấp key cho đơn ' : 'Hủy đơn ') + code + '?')) return;
+    b.disabled = true;
+    const j = await api({ action: approve ? 'approve' : 'order_cancel', code });
+    showMsg(j._err || (approve ? 'Đã duyệt đơn ' : 'Đã hủy đơn ') + code, !j._err);
+    loadOrders();
+  });
+
+  /* ---------- Script ---------- */
+  let scId = '';
+  const scFields = { name: 'scName', version: 'scVer', status: 'scStatus', url: 'scUrl', description: 'scDesc', content: 'scContent' };
+  function fillScript(s) {
+    scId = s.id || '';
+    Object.keys(scFields).forEach(f => { $(scFields[f]).value = s[f] || (f === 'status' ? 'draft' : ''); });
+    $('scFile').value = '';
+    $('scTitle').textContent = scId ? 'Sửa script' : 'Thêm script';
+  }
+  async function loadScripts() {
+    const j = await api({ action: 'script_list' });
+    if (j._err) return showMsg(j._err, false);
+    $('scBody').innerHTML = j.scripts.map(s => '<tr><td>' + esc(s.name) + '</td><td class="hide-mob">' + esc(s.version || '—') + '</td><td>' + (s.status === 'published' ? 'Công khai' : 'Nháp') + '</td><td class="hide-mob">' + dt(s.updated) + '</td><td>' + actBtn('ghost', 'edit', s.id, 'Sửa') + actBtn('danger', 'del', s.id, 'Xoá') + '</td></tr>').join('') || emptyRow(5, 'Chưa có script');
+  }
+  $('scNew').addEventListener('click', () => fillScript({}));
+  $('scFile').addEventListener('change', async () => {
+    const f = $('scFile').files[0];
+    if (!f) return;
+    if (f.size > 200000) { $('scFile').value = ''; return showMsg('File quá 200 KB', false); }
+    $('scContent').value = await f.text();
+    if (!$('scName').value) $('scName').value = f.name.replace(/\.(lua|txt)$/i, '');
+  });
+  $('scSave').addEventListener('click', async () => {
+    const data = { action: 'script_save', id: scId };
+    Object.keys(scFields).forEach(f => { data[f] = $(scFields[f]).value; });
+    $('scSave').disabled = true;
+    const j = await api(data);
+    $('scSave').disabled = false;
+    if (j._err) return showMsg(j._err, false);
+    showMsg('Đã lưu script', true);
+    fillScript({});
+    loadScripts();
+  });
+  $('scBody').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-do]');
+    if (!b) return;
+    const id = b.dataset.id;
+    if (b.dataset.do === 'edit') {
+      const j = await api({ action: 'script_get', id });
+      if (j._err) return showMsg(j._err, false);
+      fillScript(j.script);
+      return $('scTitle').scrollIntoView({ behavior: 'smooth' });
+    }
+    if (!confirm('Xoá script này?')) return;
+    const j = await api({ action: 'script_delete', id });
+    showMsg(j._err || 'Đã xoá script', !j._err);
+    if (scId === id) fillScript({});
+    loadScripts();
+  });
+
   async function loadCoupons() {
     const j = await api({ action: 'coupon_list' });
     if (!j || j._err) return;
