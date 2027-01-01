@@ -201,6 +201,7 @@ footer a:hover{color:var(--accent)}
   .promo-line{align-items:flex-start}
 }
 </style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body id="top">
 
@@ -304,17 +305,11 @@ footer a:hover{color:var(--accent)}
 
     <div class="cap-box" id="capBox" hidden>
       <div class="cap-q">
-        <span class="ask"><svg class="ic ic-sm"><use href="#i-shield"/></svg>Xác nhận nhanh:</span>
-        <code id="capQ">? + ? = ?</code>
-      </div>
-      <div class="cap-row">
-        <input id="capAns" inputmode="numeric" autocomplete="off" placeholder="Nhập kết quả phép tính">
-        <button type="button" class="primary" id="capOk">
-          <svg class="ic"><use href="#i-check"/></svg>Tạo đơn &amp; lấy mã QR
-        </button>
+        <span class="ask"><svg class="ic ic-sm"><use href="#i-shield"/></svg>Xác nhận bạn là người thật</span>
         <button type="button" id="capCancel">Hủy</button>
       </div>
-      <div class="cap-hint" id="capHint">Trả lời phép tính để xác nhận bạn là người thật.</div>
+      <div id="tsBox"></div>
+      <div class="cap-hint" id="capHint">Hoàn tất xác minh để tạo đơn.</div>
     </div>
 
     <div class="box" id="order" hidden>
@@ -725,7 +720,8 @@ function money(n){ return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
    ĐƠN HÀNG
    ========================================================= */
 let order = null, busyCheck = false, pollTimer = null, tickTimer = null, lastManual = 0;
-let pendingPlan = null, capId = '';
+const TURNSTILE_SITE_KEY = '0x4AAAAAAHL-66qDz78BsGO3';
+let pendingPlan = null, tsId = null;
 const ORDER_TTL = 864e5;
 
 try{ order = JSON.parse(store.get('pendingOrder') || store.get('order') || 'null'); }catch(_){ order = null; }
@@ -852,7 +848,6 @@ async function requestOrder(plan, cap){
   show('msg', '');
   const all = document.querySelectorAll('[data-plan]');
   all.forEach(b => b.disabled = true);
-  if($('capOk')) $('capOk').disabled = true;
   try{
     const payload = {
       action: 'order',
@@ -861,16 +856,12 @@ async function requestOrder(plan, cap){
       contact: ($('contact').value || '').trim(),
       coupon: ($('coupon').value || '').trim().toUpperCase()
     };
-    if(cap){
-      payload.captchaId = cap.id;
-      payload.captchaAnswer = cap.ans;
-    }
+    if(cap) payload.turnstileToken = cap;
     const o = await api(payload);
     store.set('contact', payload.contact);
 
     $('capBox').hidden = true;
     pendingPlan = null;
-    capId = '';
 
     if(o.free && o.key){
       const k = String(o.key).toUpperCase();
@@ -892,38 +883,29 @@ async function requestOrder(plan, cap){
       await openCaptcha(plan, e);
       return;
     }
+    $('capBox').hidden = true;
     show('msg', errText(e), 'error');
   }finally{
     all.forEach(b => b.disabled = false);
-    if($('capOk')) $('capOk').disabled = false;
   }
 }
 
-async function openCaptcha(plan, err){
+function openCaptcha(plan, err){
   pendingPlan = plan;
-  try{
-    const c = await api({ action: 'challenge' });
-    if(c.off){
-      return requestOrder(plan, null);
-    }
-    capId = c.id;
-    $('capQ').textContent = c.question || ((c.a + ' + ' + c.b));
-    $('capAns').value = '';
-    $('capBox').hidden = false;
-    if(err && err.code === 'CAPTCHA_WRONG' && err.triesLeft){
-      $('capHint').textContent = 'Kết quả chưa đúng, bạn còn ' + err.triesLeft + ' lần thử.';
-    }else if(err && err.code === 'CAPTCHA_WRONG'){
-      $('capHint').textContent = 'Kết quả chưa đúng, thử lại nhé.';
-    }else if(err && err.code === 'CAPTCHA_TOO_MANY'){
-      $('capHint').textContent = 'Bạn đã trả lời sai nhiều lần. Hãy thử phép tính mới bên dưới.';
-    }else{
-      $('capHint').textContent = 'Trả lời phép tính để xác nhận bạn là người thật.';
-    }
-    $('capBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(() => $('capAns').focus(), 150);
-  }catch(e){
-    show('msg', errText(e), 'error');
+  $('capBox').hidden = false;
+  $('capHint').textContent = err && err.code === 'CAPTCHA_WRONG' ? 'Xác minh chưa đạt, thử lại nhé.' : 'Hoàn tất xác minh để tạo đơn.';
+  $('capBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if(!window.turnstile){
+    $('capHint').textContent = 'Chưa tải được xác minh. Hãy tải lại trang hoặc tắt trình chặn quảng cáo.';
+    return;
   }
+  if(tsId !== null){ turnstile.reset(tsId); return; }
+  tsId = turnstile.render('#tsBox', {
+    sitekey: TURNSTILE_SITE_KEY,
+    action: 'order',
+    theme: 'dark',
+    callback: token => { if(pendingPlan) requestOrder(pendingPlan, token); }
+  });
 }
 
 document.querySelectorAll('[data-plan]').forEach(btn => {
@@ -942,21 +924,9 @@ document.querySelectorAll('[data-plan]').forEach(btn => {
   };
 });
 
-$('capOk').onclick = () => {
-  if(!pendingPlan) return;
-  const ans = ($('capAns').value || '').trim();
-  if(!ans){
-    $('capHint').textContent = 'Nhập kết quả phép tính trước nhé.';
-    $('capAns').focus();
-    return;
-  }
-  requestOrder(pendingPlan, { id: capId, ans });
-};
-
 $('capCancel').onclick = () => {
   $('capBox').hidden = true;
   pendingPlan = null;
-  capId = '';
   show('msg', 'Đã hủy tạo đơn.', 'info');
 };
 
@@ -1358,13 +1328,13 @@ $('lookupBtn').onclick = async () => {
   }
   show('lookupMsg', 'Đang tra cứu…', 'info');
   try{
-    const res = await api({ action: 'lookup', contact });
+    const res = await api({ action: 'lookup', contact, device });
     const found = res.found || [];
     if(!found.length){
       show('lookupMsg', 'Không tìm thấy key nào với số liên hệ này. Kiểm tra lại số đã điền khi mua nhé.', 'info');
       return;
     }
-    show('lookupMsg', 'Tìm thấy ' + found.length + ' key. Bấm “Dùng key” để kích hoạt ngay.', 'ok');
+    show('lookupMsg', 'Tìm thấy ' + found.length + ' key.' + (found.some(f => f.masked) ? ' Key bị che là key không mua trên thiết bị này, hãy liên hệ admin để nhận lại.' : ' Bấm “Dùng key” để kích hoạt ngay.'), 'ok');
     const wrap = $('lookupList');
     wrap.textContent = '';
     found.forEach(f => {
@@ -1392,7 +1362,8 @@ $('lookupBtn').onclick = async () => {
       cp.title = 'Chép key';
       cp.onclick = () => copyText(f.key, cp, 'Đã chép key');
 
-      li.append(code, meta, use, cp);
+      li.append(code, meta);
+      if(!f.masked) li.append(use, cp);
       wrap.append(li);
     });
   }catch(e){
