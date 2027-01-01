@@ -588,6 +588,9 @@ module.exports = async (req, res) => {
     }
 
     const sess = getSession(req);
+    // Khách được đọc script đã công khai (không gửi secret); thêm/sửa/xoá vẫn cần admin
+    const publicRead = (action === 'script_list' || action === 'script_get') && !secret;
+    if (publicRead && !sess && await hitLimit('scr:' + ip, 60, 60)) return send(429, { error: 'Thử lại sau 1 phút' });
     let secretOk = false;
     if (!sess && secret) {
       // Dùng chung giới hạn với login: 10 lần / 10 phút theo IP
@@ -595,11 +598,12 @@ module.exports = async (req, res) => {
       secretOk = !!ADMIN_SECRET && eq(String(secret).trim(), ADMIN_SECRET);
       if (secretOk) await db('DEL', 'rl:login:' + ip);
     }
-    if (!sess && !secretOk) {
+    if (!sess && !secretOk && !publicRead) {
       if (secret) await audit(req, 'guest', 'bad_secret', 'ip=' + ip);
       return send(401, { error: 'Chưa đăng nhập admin' });
     }
     const actor = sess ? 'session' : 'secret';
+    const isAdmin = !!sess || secretOk;
 
     /* ---------- approve ---------- */
     if (action === 'approve') {
@@ -641,16 +645,16 @@ module.exports = async (req, res) => {
       const a = await db('HGETALL', 'scripts');
       const scripts = [];
       for (let i = 0; i < a.length; i += 2) {
-        try { const { content, ...r } = JSON.parse(a[i + 1]); scripts.push({ id: a[i], ...r, size: (content || '').length }); } catch (_) { }
+        try { const { content, ...r } = JSON.parse(a[i + 1]); if (isAdmin || r.status === 'published') scripts.push({ id: a[i], ...r, size: (content || '').length }); } catch (_) { }
       }
       scripts.sort((x, y) => y.updated - x.updated);
-      return send(200, { scripts });
+      return send(200, { scripts, admin: isAdmin });
     }
 
     if (action === 'script_get' || action === 'script_delete') {
       const id = String(body.id || '');
       const raw = await db('HGET', 'scripts', id);
-      if (!raw) return send(404, { error: 'Không thấy script' });
+      if (!raw || (!isAdmin && JSON.parse(raw).status !== 'published')) return send(404, { error: 'Không thấy script' });
       if (action === 'script_get') return send(200, { script: { id, ...JSON.parse(raw) } });
       await db('HDEL', 'scripts', id);
       await audit(req, actor, 'script_delete', id);
