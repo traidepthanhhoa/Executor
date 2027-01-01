@@ -209,6 +209,7 @@ code{
   .search{min-width:0;width:100%}
   .hide-mob{display:none}
 }
+[data-panel="scripts"] :is(.card,input,select,textarea,button,.table-wrap){border-radius:0}
 </style>
 </head>
 <body>
@@ -360,6 +361,7 @@ code{
     <section data-panel="scripts" class="hide">
       <div class="card">
         <h2 id="scTitle">Thêm script</h2>
+        <a href="/scripts" target="_blank" rel="noopener" style="color:#c6ff3d">Xem trang Scripts</a>
         <div class="row" style="margin:12px 0">
           <input id="scName" maxlength="80" placeholder="Tên script">
           <input id="scVer" maxlength="20" placeholder="Phiên bản">
