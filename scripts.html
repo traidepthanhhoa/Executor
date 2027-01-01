@@ -1,757 +1,1159 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-
-<title>Script Library · Phuc03.xyz</title>
-<meta name="description" content="Phuc03 Executor Hub - Thư viện script Roblox, cập nhật liên tục, giao diện hiện đại và dễ sử dụng.">
-<meta name="theme-color" content="#090b12">
+<meta name="theme-color" content="#080a12">
+<meta name="description" content="Phuc03.xyz — Discover, explore and experience the next generation of Roblox scripts.">
+<title>Phuc03 — Script Experience</title>
 <link rel="icon" href="/favicon.ico">
 
 <script>
-(function(){
-  let t;
-  try { t = localStorage.getItem('theme'); } catch(e){}
+(() => {
+  let saved = null;
+  try { saved = localStorage.getItem('theme'); } catch(e) {}
   document.documentElement.dataset.theme =
-    t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 })();
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
 
 <style>
 :root {
-  --accent: #829cff;
-  --accent-2: #a68bff;
-  --surface: #111522;
-  --surface-2: #171c2b;
-  --line: rgba(150,165,205,.13);
-  --muted: #929bb0;
-  --radius: 18px;
-  --ease: cubic-bezier(.2,.8,.2,1);
+  color-scheme: dark;
+  --bg:#080a12;
+  --surface:#10131f;
+  --surface2:#151a29;
+  --surface3:#1a2031;
+  --text:#f0f2fb;
+  --muted:#858da5;
+  --line:rgba(170,185,230,.12);
+  --accent:#8b9dff;
+  --accent2:#b08aff;
+  --green:#66d9a5;
+  --danger:#ff758a;
+  --shadow:0 20px 70px rgba(0,0,0,.28);
+  --radius:20px;
+  --ease:cubic-bezier(.2,.8,.2,1);
 }
 
-html[data-theme="light"] {
-  --surface: #ffffff;
-  --surface-2: #f4f6fb;
-  --line: rgba(30,40,70,.12);
-  --muted: #697386;
+:root[data-theme="light"] {
+  color-scheme:light;
+  --bg:#f5f6fb;
+  --surface:#fff;
+  --surface2:#f0f2f9;
+  --surface3:#e8ebf5;
+  --text:#171b2a;
+  --muted:#747d92;
+  --line:rgba(30,40,75,.12);
+  --accent:#6378e9;
+  --accent2:#9570db;
+  --shadow:0 20px 60px rgba(40,50,100,.09);
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing:border-box; }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior:smooth;
+  scroll-padding-top:100px;
 }
 
 body {
-  font-family: Inter, sans-serif;
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 10% 0%, rgba(87,110,255,.12), transparent 40%),
-    radial-gradient(ellipse at 90% 25%, rgba(146,95,255,.08), transparent 35%),
-    var(--bg, #090b12);
-  overflow-x: hidden;
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  background:var(--bg);
+  font-family:Inter,sans-serif;
+  overflow-x:hidden;
+  transition:background .35s,color .35s;
 }
 
-button, input {
-  font: inherit;
+button,input,select { font:inherit; }
+button,a { -webkit-tap-highlight-color:transparent; }
+button { color:inherit; }
+
+a { color:inherit; }
+
+::selection {
+  background:rgba(135,150,255,.3);
 }
 
-button, a {
-  -webkit-tap-highlight-color: transparent;
+/* BACKGROUND SYSTEM */
+
+.ambient {
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:-2;
 }
 
-.wrap {
-  max-width: 1250px;
-  margin: auto;
-  padding: 0 24px 80px;
+.ambient::before,
+.ambient::after {
+  content:"";
+  position:absolute;
+  width:600px;
+  height:600px;
+  border-radius:50%;
+  filter:blur(120px);
+  opacity:.12;
+  animation:ambientMove 18s ease-in-out infinite alternate;
 }
 
-/* HEADER */
+.ambient::before {
+  background:#586dff;
+  left:-300px;
+  top:-250px;
+}
 
-.site-header {
-  min-height: 78px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 30px;
-  animation: fadeDown .6s var(--ease) both;
+.ambient::after {
+  background:#a16aff;
+  right:-350px;
+  top:400px;
+  animation-delay:-8s;
+}
+
+.grid-bg {
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.12;
+  background-image:
+    linear-gradient(var(--line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:65px 65px;
+  mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+
+@keyframes ambientMove {
+  from { transform:translate(0,0) scale(1); }
+  to { transform:translate(100px,70px) scale(1.2); }
+}
+
+/* PROGRESS */
+
+#progress {
+  position:fixed;
+  z-index:1000;
+  top:0;
+  left:0;
+  width:0;
+  height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  box-shadow:0 0 12px var(--accent);
+}
+
+/* NAVIGATION */
+
+.nav {
+  position:sticky;
+  z-index:100;
+  top:0;
+  border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--bg) 83%,transparent);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+
+.nav-inner {
+  max-width:1250px;
+  height:76px;
+  padding:0 25px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-  color: inherit;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-decoration:none;
+  flex-shrink:0;
 }
 
-.brand-logo {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border-radius: 13px;
-  background: linear-gradient(135deg,#728aff,#a47aff);
-  color: white;
-  font-weight: 900;
-  font-size: 19px;
-  box-shadow: 0 5px 24px rgba(112,130,255,.22);
+.brand-symbol {
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  color:#fff;
+  background:linear-gradient(135deg,#708aff,#a77aff);
+  font-size:19px;
+  font-weight:900;
+  box-shadow:0 5px 25px rgba(110,130,255,.28);
 }
 
-.brand-name {
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: -.5px;
+.brand-title {
+  font-size:14px;
+  font-weight:900;
+  letter-spacing:1px;
 }
 
-.brand-sub {
-  color: var(--muted);
-  font-size: 11px;
-  margin-top: 3px;
+.brand-subtitle {
+  font-size:9px;
+  color:var(--muted);
+  letter-spacing:1.5px;
+  margin-top:4px;
 }
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.nav-links {
+  display:flex;
+  align-items:center;
+  gap:6px;
 }
 
-.header-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 39px;
-  padding: 0 13px;
-  color: inherit;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  text-decoration: none;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-  transition: .25s var(--ease);
+.nav-link {
+  border:0;
+  background:transparent;
+  padding:10px 13px;
+  border-radius:9px;
+  text-decoration:none;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.2s;
 }
 
-.header-btn:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
+.nav-link:hover,
+.nav-link.active {
+  color:var(--text);
+  background:var(--surface2);
+}
+
+.nav-right {
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+.icon-btn {
+  width:40px;
+  height:40px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface);
+  cursor:pointer;
+  transition:.25s var(--ease);
+}
+
+.icon-btn:hover {
+  border-color:var(--accent);
+  transform:translateY(-2px);
+}
+
+.mobile-menu { display:none; }
+
+/* MAIN */
+
+.container {
+  width:min(1150px,calc(100% - 40px));
+  margin:auto;
 }
 
 /* HERO */
 
-.hero-section {
-  position: relative;
-  padding: 65px 30px 55px;
-  border: 1px solid var(--line);
-  border-radius: 26px;
-  overflow: hidden;
-  background: linear-gradient(
-    135deg,
-    rgba(95,117,255,.11),
-    rgba(142,100,255,.045) 55%,
-    var(--surface)
-  );
-  margin-bottom: 42px;
-  animation: fadeUp .7s var(--ease) both;
+.hero {
+  position:relative;
+  min-height:480px;
+  display:flex;
+  align-items:center;
+  padding:75px 20px 80px;
 }
 
-.hero-section::before {
-  content: "";
-  position: absolute;
-  width: 350px;
-  height: 350px;
-  right: -110px;
-  top: -160px;
-  border-radius: 50%;
-  background: rgba(112,130,255,.16);
-  filter: blur(75px);
-  pointer-events: none;
+.hero-layout {
+  display:grid;
+  grid-template-columns:1.3fr .7fr;
+  gap:50px;
+  align-items:center;
+  width:100%;
 }
 
-.hero-content {
-  position: relative;
-  z-index: 1;
-  max-width: 720px;
+.hero-copy {
+  position:relative;
+  z-index:2;
+  animation:rise .8s var(--ease) both;
 }
 
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--accent);
-  background: rgba(120,140,255,.1);
-  border: 1px solid rgba(120,140,255,.2);
-  padding: 8px 12px;
-  border-radius: 100px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .8px;
-  text-transform: uppercase;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:8px 12px;
+  background:rgba(125,145,255,.09);
+  border:1px solid rgba(125,145,255,.2);
+  border-radius:100px;
+  color:var(--accent);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.3px;
 }
 
-.live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #64d9a2;
-  box-shadow: 0 0 12px #64d9a2;
+.dot {
+  width:7px;
+  height:7px;
+  background:#68dda5;
+  border-radius:50%;
+  box-shadow:0 0 12px #68dda5;
+  animation:blink 2s infinite;
 }
 
-.hero-title {
-  margin: 22px 0 14px;
-  font-size: clamp(35px,6vw,65px);
-  font-weight: 900;
-  letter-spacing: -3px;
-  line-height: 1.08;
+@keyframes blink {
+  50% { opacity:.4; }
 }
 
-.gradient-text {
-  background: linear-gradient(100deg,#829cff,#b29aff,#d0a7ff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.hero h1 {
+  font-size:clamp(44px,7vw,76px);
+  font-weight:900;
+  letter-spacing:-5px;
+  line-height:1.05;
+  margin:26px 0 18px;
 }
 
-.hero-description {
-  max-width: 580px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.9;
-  margin: 0;
+.gradient {
+  background:linear-gradient(100deg,#829aff,#b28bff 65%,#e2a5ff);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
 }
 
-.hero-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 27px;
+.hero-desc {
+  max-width:540px;
+  color:var(--muted);
+  font-size:14px;
+  line-height:2;
 }
 
-.primary-btn {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 9px;
-  padding: 13px 19px;
-  color: white;
-  text-decoration: none;
-  border: 0;
-  border-radius: 12px;
-  background: linear-gradient(120deg,#718cff,#9a7aff);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: .25s var(--ease);
-  box-shadow: 0 7px 24px rgba(110,125,255,.2);
+.hero-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:30px;
 }
 
-.primary-btn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 30px rgba(110,125,255,.3);
+.btn {
+  position:relative;
+  overflow:hidden;
+  min-height:45px;
+  padding:0 19px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  border-radius:12px;
+  text-decoration:none;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--text);
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  transition:
+    transform .25s var(--ease),
+    box-shadow .25s,
+    border-color .25s;
 }
 
-.secondary-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 12px 18px;
-  color: inherit;
-  text-decoration: none;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  font-size: 13px;
-  font-weight: 600;
-  transition: .25s;
+.btn:hover {
+  transform:translateY(-3px);
+  border-color:var(--accent);
 }
 
-.secondary-btn:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
+.btn:active { transform:scale(.97); }
+
+.btn-primary {
+  color:#fff;
+  border-color:transparent;
+  background:linear-gradient(115deg,#718aff,#9c7aff);
+  box-shadow:0 8px 25px rgba(110,125,255,.2);
 }
 
-/* STATS */
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 14px;
-  margin-bottom: 48px;
+.btn-primary:hover {
+  box-shadow:0 12px 35px rgba(110,125,255,.35);
+  border-color:transparent;
 }
 
-.stat-card {
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
-  transition: .25s var(--ease);
+/* HERO ORBIT */
+
+.hero-visual {
+  min-height:320px;
+  position:relative;
+  display:grid;
+  place-items:center;
+  animation:rise 1s .15s var(--ease) both;
 }
 
-.stat-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(130,156,255,.4);
+.orbit {
+  width:260px;
+  height:260px;
+  border:1px solid rgba(140,155,255,.18);
+  border-radius:50%;
+  position:absolute;
+  display:grid;
+  place-items:center;
+  animation:rotate 28s linear infinite;
 }
 
-.stat-label {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
+.orbit:nth-child(2) {
+  width:330px;
+  height:330px;
+  border-style:dashed;
+  opacity:.55;
+  animation-direction:reverse;
 }
 
-.stat-value {
-  font-size: 27px;
-  font-weight: 800;
-  margin-top: 9px;
-  letter-spacing: -1px;
+.orbit:nth-child(3) {
+  width:400px;
+  height:400px;
+  opacity:.22;
 }
 
-.stat-note {
-  color: var(--muted);
-  font-size: 10px;
-  margin-top: 5px;
+@keyframes rotate { to { transform:rotate(360deg); } }
+
+.orbit-dot {
+  position:absolute;
+  top:18%;
+  left:12%;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#a5aaff;
+  box-shadow:0 0 20px #829aff;
 }
 
-/* LIBRARY */
-
-.library-section {
-  scroll-margin-top: 25px;
+.orbit:nth-child(2) .orbit-dot {
+  top:75%;
+  left:80%;
+  background:#c99bff;
 }
 
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 15px;
-  margin-bottom: 22px;
+.core {
+  position:relative;
+  z-index:2;
+  width:145px;
+  height:145px;
+  border-radius:35px;
+  display:grid;
+  place-items:center;
+  color:white;
+  font-size:60px;
+  font-weight:900;
+  background:linear-gradient(145deg,#202a52,#17162d);
+  border:1px solid rgba(150,170,255,.35);
+  box-shadow:
+    0 0 70px rgba(100,120,255,.25),
+    inset 0 0 35px rgba(140,140,255,.1);
+  animation:float 5s ease-in-out infinite;
 }
 
-.section-heading h2 {
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: -.8px;
-  margin: 0 0 7px;
+@keyframes float {
+  50% { transform:translateY(-12px); }
 }
 
-.section-heading p {
-  color: var(--muted);
-  font-size: 12px;
-  margin: 0;
+/* OVERVIEW */
+
+.overview {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+  margin:0 0 100px;
 }
 
-.result-count {
-  color: var(--muted);
-  font-size: 11px;
-  white-space: nowrap;
+.overview-card {
+  padding:20px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px;
+  transition:.3s var(--ease);
 }
 
-/* SEARCH */
-
-.search-wrap {
-  margin-bottom: 22px;
+.overview-card:hover {
+  transform:translateY(-5px);
+  border-color:rgba(135,155,255,.4);
+  box-shadow:var(--shadow);
 }
 
-.search-box {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  padding: 0 15px;
-  min-height: 53px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  transition: .25s;
+.overview-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
 }
 
-.search-box:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgba(120,140,255,.09);
+.overview-icon {
+  width:35px;
+  height:35px;
+  display:grid;
+  place-items:center;
+  border-radius:10px;
+  color:var(--accent);
+  background:rgba(130,150,255,.1);
+  font-size:16px;
 }
 
-.search-box svg {
-  color: var(--muted);
-  flex-shrink: 0;
+.overview-label {
+  font-size:10px;
+  color:var(--muted);
+  font-weight:700;
+  letter-spacing:.8px;
+  margin-top:17px;
 }
 
-.search-input {
-  width: 100%;
-  outline: none;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  padding: 15px 12px;
-  font-size: 13px;
+.overview-number {
+  font-size:28px;
+  font-weight:850;
+  letter-spacing:-1px;
+  margin-top:7px;
 }
 
-.search-input::placeholder {
-  color: var(--muted);
+.overview-foot {
+  font-size:10px;
+  color:var(--muted);
+  margin-top:5px;
 }
 
-/* CARDS */
+/* SECTION */
+
+.section {
+  margin-bottom:100px;
+  scroll-margin-top:100px;
+}
+
+.section-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:20px;
+  margin-bottom:27px;
+}
+
+.section-kicker {
+  color:var(--accent);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.6px;
+  text-transform:uppercase;
+  margin-bottom:12px;
+}
+
+.section-title {
+  font-size:clamp(25px,4vw,36px);
+  font-weight:850;
+  letter-spacing:-1.5px;
+  margin:0;
+}
+
+.section-description {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
+  margin:10px 0 0;
+}
+
+.counter {
+  color:var(--muted);
+  font-size:11px;
+  white-space:nowrap;
+}
+
+/* FILTER BAR */
+
+.filter-bar {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  margin-bottom:23px;
+}
+
+.search {
+  min-width:0;
+  flex:1;
+  height:51px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0 15px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:var(--surface);
+  transition:.25s;
+}
+
+.search:focus-within {
+  border-color:var(--accent);
+  box-shadow:0 0 0 4px rgba(130,150,255,.08);
+}
+
+.search svg { color:var(--muted); flex-shrink:0; }
+
+.search input {
+  min-width:0;
+  flex:1;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:var(--text);
+  font-size:12px;
+}
+
+.search input::placeholder { color:var(--muted); }
+
+.sort-select {
+  height:51px;
+  max-width:180px;
+  padding:0 13px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  outline:none;
+  color:var(--text);
+  background:var(--surface);
+  font-size:11px;
+  cursor:pointer;
+}
+
+/* SCRIPT GRID */
 
 #list {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 18px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:17px;
 }
 
 .script-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  overflow: hidden;
-  padding: 13px;
-  border: 1px solid var(--line);
-  border-radius: 17px;
-  color: inherit;
-  text-decoration: none;
-  background: var(--surface);
+  position:relative;
+  min-width:0;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:17px;
+  background:var(--surface);
+  color:inherit;
+  text-decoration:none;
   transition:
-    transform .3s var(--ease),
+    transform .35s var(--ease),
     border-color .3s,
-    box-shadow .3s;
-  animation: cardEnter .5s var(--ease) both;
-  animation-delay: var(--delay,0ms);
+    box-shadow .35s;
+  animation:cardIn .5s var(--ease) both;
+  animation-delay:var(--delay,0ms);
 }
+
+.script-card::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+  background:radial-gradient(
+    300px circle at var(--mx,50%) var(--my,50%),
+    rgba(130,150,255,.12),
+    transparent 70%
+  );
+  transition:opacity .3s;
+}
+
+.script-card:hover::before { opacity:1; }
 
 .script-card:hover {
-  transform: translateY(-6px);
-  border-color: rgba(130,156,255,.5);
-  box-shadow: 0 18px 45px rgba(0,0,0,.14);
+  transform:translateY(-6px);
+  border-color:rgba(140,160,255,.45);
+  box-shadow:0 20px 50px rgba(0,0,0,.15);
 }
 
-.script-card .shot {
-  width: 100%;
-  aspect-ratio: 16/9;
-  object-fit: cover;
-  border-radius: 11px;
-  background: var(--surface-2);
-  margin-bottom: 15px;
-  transition: transform .5s var(--ease);
+.card-image {
+  width:100%;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  border-radius:11px;
+  background:var(--surface2);
+  margin-bottom:15px;
+  transition:transform .6s var(--ease);
 }
 
-.script-card:hover .shot:not(.blank) {
-  transform: scale(1.025);
+.script-card:hover .card-image:not(.blank) {
+  transform:scale(1.035);
 }
 
-.shot.blank {
-  display: grid;
-  place-items: center;
-  color: var(--accent);
+.card-image.blank {
+  display:grid;
+  place-items:center;
+  color:var(--accent);
 }
 
-.script-card h3 {
-  font-size: 15px;
-  font-weight: 750;
-  margin: 0 0 8px;
-  overflow-wrap: anywhere;
+.card-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:10px;
 }
 
-.script-card p {
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.7;
-  margin: 0 0 14px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.card-tag {
+  font-size:9px;
+  color:var(--accent);
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.card-status {
+  font-size:9px;
+  color:var(--green);
+  background:rgba(100,220,165,.09);
+  border-radius:7px;
+  padding:5px 8px;
+  font-weight:700;
+}
+
+.card-title {
+  font-size:14px;
+  font-weight:800;
+  margin:0 0 8px;
+  overflow-wrap:anywhere;
+}
+
+.card-description {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.75;
+  margin:0 0 17px;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
 }
 
 .card-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 11px;
-  border-top: 1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-top:auto;
+  padding-top:12px;
+  border-top:1px solid var(--line);
 }
 
 .card-version {
-  color: var(--muted);
-  font-size: 10px;
+  color:var(--muted);
+  font-size:10px;
 }
 
-.status-pill {
-  padding: 5px 8px;
-  border-radius: 7px;
-  font-size: 9px;
-  font-weight: 700;
-  color: #67dba7;
-  background: rgba(70,200,140,.1);
+.card-open {
+  color:var(--accent);
+  font-size:10px;
+  font-weight:700;
+  transition:transform .2s;
 }
 
-.meta {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  color: var(--muted);
-  font-size: 11px;
+.script-card:hover .card-open {
+  transform:translateX(4px);
 }
 
-/* EMPTY AND LOADING */
+/* EMPTY */
 
-#state {
-  text-align: center;
-  color: var(--muted);
-  padding: 30px 10px;
-  font-size: 13px;
+.empty {
+  grid-column:1/-1;
+  text-align:center;
+  padding:65px 20px;
+  border:1px dashed var(--line);
+  border-radius:18px;
+  background:var(--surface);
 }
 
-.empty-state {
-  text-align: center;
-  padding: 65px 20px;
-  border: 1px dashed var(--line);
-  border-radius: 18px;
-  color: var(--muted);
+.empty-icon {
+  font-size:32px;
+  color:var(--accent);
+  margin-bottom:15px;
 }
 
-.empty-state h3 {
-  color: inherit;
-  font-size: 15px;
+.empty h3 { font-size:16px; }
+
+.empty p {
+  color:var(--muted);
+  font-size:12px;
 }
+
+/* LOADING */
 
 .skeleton {
-  height: 260px;
-  border-radius: 17px;
-  background: linear-gradient(
+  height:270px;
+  border-radius:17px;
+  border:1px solid var(--line);
+  background:linear-gradient(
     100deg,
     var(--surface) 30%,
-    var(--surface-2) 50%,
+    var(--surface3) 50%,
     var(--surface) 70%
   );
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+  background-size:200% 100%;
+  animation:shimmer 1.5s infinite;
 }
 
 @keyframes shimmer {
-  to { background-position-x: -200%; }
+  to { background-position-x:-200%; }
 }
 
 /* DETAIL */
 
 #detail {
-  max-width: 850px;
-  margin: 0 auto;
-  animation: detailEnter .4s var(--ease) both;
+  max-width:900px;
+  margin:25px auto 100px;
+  animation:detailIn .45s var(--ease) both;
 }
 
-.back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 18px;
-  transition: .2s;
+.breadcrumb {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  color:var(--muted);
+  font-size:11px;
+  margin-bottom:20px;
 }
 
-.back-btn:hover {
-  color: var(--accent);
-  transform: translateX(-3px);
+.breadcrumb button {
+  background:none;
+  border:0;
+  color:var(--accent);
+  cursor:pointer;
 }
 
 .detail-card {
-  border: 1px solid var(--line);
-  border-radius: 21px;
-  padding: 24px;
-  background: var(--surface);
+  padding:25px;
+  border:1px solid var(--line);
+  border-radius:22px;
+  background:var(--surface);
+  box-shadow:var(--shadow);
 }
 
-#dPic .shot {
-  display: block;
-  width: 100%;
-  max-height: 430px;
-  object-fit: contain;
-  border-radius: 13px;
-  margin-bottom: 22px;
+#dPic img {
+  width:100%;
+  max-height:430px;
+  object-fit:contain;
+  border-radius:14px;
+  margin-bottom:25px;
 }
 
 #dName {
-  font-size: clamp(23px,4vw,34px);
-  font-weight: 850;
-  letter-spacing: -1px;
-  margin: 0 0 14px;
+  font-size:clamp(25px,4vw,38px);
+  font-weight:900;
+  letter-spacing:-1.5px;
+  margin:0 0 15px;
+}
+
+.detail-meta {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  color:var(--muted);
+  font-size:10px;
+}
+
+.detail-chip {
+  padding:7px 10px;
+  border-radius:8px;
+  background:var(--surface2);
+  border:1px solid var(--line);
 }
 
 #dDesc {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.9;
-  white-space: pre-line;
-  margin: 20px 0;
+  white-space:pre-line;
+  font-size:13px;
+  line-height:2;
+  color:var(--muted);
+  margin:25px 0;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 20px 0;
+.detail-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:30px;
 }
 
-.actions button,
-.actions a {
-  border: 0;
-  cursor: pointer;
-  text-decoration: none;
+.code-panel {
+  border:1px solid var(--line);
+  overflow:hidden;
+  border-radius:14px;
+  background:#090d17;
 }
 
-.actions .primary-btn {
-  min-height: 43px;
+.code-toolbar {
+  min-height:48px;
+  padding:0 14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  color:#9ca9c8;
+  font-size:10px;
 }
 
-.actions .secondary-btn {
-  min-height: 43px;
+.code-dots {
+  display:flex;
+  gap:5px;
 }
+
+.code-dots span {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#ff7385;
+}
+
+.code-dots span:nth-child(2) { background:#e9bd69; }
+.code-dots span:nth-child(3) { background:#66d9a5; }
 
 #code {
-  background: #090d17;
-  color: #c8d4f5;
-  border: 1px solid rgba(130,156,255,.17);
-  border-radius: 14px;
-  padding: 18px;
-  overflow: auto;
-  max-height: 480px;
-  font: 12px/1.8 ui-monospace,Consolas,monospace;
-  white-space: pre;
+  margin:0;
+  padding:20px;
+  max-height:480px;
+  overflow:auto;
+  color:#c9d6fa;
+  white-space:pre;
+  font:12px/1.9 ui-monospace,Consolas,monospace;
+  tab-size:2;
 }
 
-.code-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  color: var(--muted);
-  font-size: 11px;
-  margin: 24px 0 10px;
+/* ABOUT */
+
+.about-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
 }
 
-/* TOAST */
-
-#toast {
-  position: fixed;
-  bottom: 25px;
-  left: 50%;
-  z-index: 999;
-  transform: translate(-50%,20px);
-  opacity: 0;
-  pointer-events: none;
-  padding: 12px 18px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  color: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  box-shadow: 0 10px 35px rgba(0,0,0,.2);
-  transition: .3s var(--ease);
+.about-card {
+  padding:23px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:var(--surface);
+  transition:.3s var(--ease);
 }
 
-#toast.show {
-  opacity: 1;
-  transform: translate(-50%,0);
+.about-card:hover {
+  transform:translateY(-4px);
+  border-color:rgba(135,155,255,.4);
+}
+
+.about-icon {
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  background:rgba(130,150,255,.1);
+  color:var(--accent);
+  font-size:18px;
+  margin-bottom:17px;
+}
+
+.about-card h3 {
+  font-size:15px;
+  margin:0 0 9px;
+}
+
+.about-card p {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.9;
+  margin:0;
+}
+
+/* CTA */
+
+.cta {
+  position:relative;
+  overflow:hidden;
+  padding:42px;
+  border-radius:22px;
+  border:1px solid rgba(135,150,255,.2);
+  background:linear-gradient(120deg,rgba(95,115,255,.12),rgba(160,110,255,.08));
+  text-align:center;
+}
+
+.cta h2 {
+  font-size:clamp(23px,4vw,34px);
+  letter-spacing:-1.2px;
+  margin:0 0 12px;
+}
+
+.cta p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
 }
 
 /* FOOTER */
 
-.site-footer {
-  margin-top: 70px;
-  padding-top: 25px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.8;
+.footer {
+  border-top:1px solid var(--line);
+  padding:30px 0 45px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  color:var(--muted);
+  font-size:10px;
 }
 
 .footer-brand {
-  color: inherit;
-  font-weight: 800;
+  color:var(--text);
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:1px;
 }
 
-/* ANIMATION */
-
-@keyframes fadeDown {
-  from { opacity: 0; transform: translateY(-15px); }
-  to { opacity: 1; transform: translateY(0); }
+.footer-links {
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
 }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+.footer-links a {
+  color:var(--muted);
+  text-decoration:none;
 }
 
-@keyframes cardEnter {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+.footer-links a:hover { color:var(--accent); }
+
+/* TOAST */
+
+#toast {
+  position:fixed;
+  z-index:1000;
+  left:50%;
+  bottom:25px;
+  transform:translate(-50%,25px);
+  opacity:0;
+  pointer-events:none;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  max-width:calc(100% - 30px);
+  padding:13px 18px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:13px;
+  box-shadow:var(--shadow);
+  font-size:11px;
+  font-weight:650;
+  transition:.3s var(--ease);
 }
 
-@keyframes detailEnter {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+#toast.show {
+  opacity:1;
+  transform:translate(-50%,0);
 }
+
+.toast-dot {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--green);
+}
+
+/* BACK TO TOP */
+
+#topBtn {
+  position:fixed;
+  z-index:90;
+  right:25px;
+  bottom:25px;
+  width:43px;
+  height:43px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:var(--surface);
+  color:var(--text);
+  cursor:pointer;
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(10px);
+  transition:.25s;
+}
+
+#topBtn.show {
+  opacity:1;
+  visibility:visible;
+  transform:translateY(0);
+}
+
+/* PAGE TRANSITION */
+
+#transition {
+  position:fixed;
+  z-index:999;
+  inset:0;
+  background:var(--bg);
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .2s;
+}
+
+#transition.active { opacity:.6; }
+
+@keyframes rise {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+@keyframes cardIn {
+  from { opacity:0; transform:translateY(15px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+@keyframes detailIn {
+  from { opacity:0; transform:translateY(15px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* RESPONSIVE */
 
 @media(max-width:900px) {
-  #list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .hero-layout { grid-template-columns:1fr; }
+  .hero-visual { display:none; }
+  .overview { grid-template-columns:repeat(2,1fr); }
+  #list { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 
-@media(max-width:600px) {
-  .wrap { padding: 0 15px 55px; }
-
-  .site-header { min-height: 68px; }
-
-  .brand-sub { display: none; }
-
-  .header-btn { padding: 0 10px; }
-
-  .hero-section {
-    padding: 42px 20px;
-    border-radius: 20px;
-  }
-
-  .hero-title { letter-spacing: -1.8px; }
-
-  .stats-grid { gap: 8px; }
-
-  .stat-card { padding: 13px 10px; }
-
-  .stat-value { font-size: 21px; }
-
-  #list { grid-template-columns: 1fr; }
-
-  .script-card { padding: 12px; }
-
-  .section-heading h2 { font-size: 21px; }
-
-  .detail-card { padding: 16px; }
-
-  .actions > * { flex: 1; }
+@media(max-width:650px) {
+  .nav-inner { height:65px; padding:0 15px; }
+  .nav-links { display:none; }
+  .mobile-menu { display:grid; }
+  .container { width:calc(100% - 30px); }
+  .hero { min-height:420px; padding:55px 0; }
+  .hero h1 { letter-spacing:-3px; }
+  .overview { margin-bottom:75px; gap:9px; }
+  .overview-card { padding:14px; }
+  .overview-number { font-size:23px; }
+  .section { margin-bottom:75px; }
+  .section-head { align-items:start; }
+  .filter-bar { flex-wrap:wrap; }
+  .search { flex-basis:100%; }
+  .sort-select { max-width:none; width:100%; }
+  #list { grid-template-columns:1fr; }
+  .about-grid { grid-template-columns:1fr; }
+  .detail-card { padding:15px; }
+  .cta { padding:32px 17px; }
+  .footer { flex-direction:column; align-items:start; }
 }
 
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
-    scroll-behavior: auto !important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
   }
 }
 </style>
@@ -759,194 +1161,367 @@ button, a {
 
 <body>
 
+<div class="ambient"></div>
+<div class="grid-bg"></div>
+<div id="progress"></div>
+<div id="transition"></div>
+
+<!-- CAPTCHA: giữ integration hiện tại -->
 <script src="/captcha.js"></script>
 
-<div class="wrap">
+<!-- NAVIGATION -->
 
-<header class="site-header">
-  <a href="/" class="brand">
-    <div class="brand-logo">P</div>
-    <div>
-      <div class="brand-name">PHUC03.XYZ</div>
-      <div class="brand-sub">EXECUTOR HUB</div>
-    </div>
-  </a>
+<nav class="nav">
+  <div class="nav-inner">
 
-  <div class="header-actions">
-    <button class="header-btn" id="theme" type="button">
-      <span id="themeIcon">◐</span>
-      <span id="themeName">Dark</span>
-    </button>
+    <a class="brand" href="/">
+      <div class="brand-symbol">P</div>
+      <div>
+        <div class="brand-title">PHUC03</div>
+        <div class="brand-subtitle">DIGITAL EXPERIENCE</div>
+      </div>
+    </a>
 
-    <a href="/" class="header-btn">⌂ Trang chủ</a>
-  </div>
-</header>
-
-<!-- INTRODUCTION -->
-
-<section class="hero-section" id="intro">
-  <div class="hero-content">
-
-    <div class="eyebrow">
-      <span class="live-dot"></span>
-      PHUC03 EXECUTOR HUB
+    <div class="nav-links">
+      <a href="#home" class="nav-link active">Overview</a>
+      <a href="#explore" class="nav-link">Explore</a>
+      <a href="#about" class="nav-link">About</a>
     </div>
 
-    <h1 class="hero-title">
-      Your Script.<br>
-      <span class="gradient-text">Your Experience.</span>
-    </h1>
+    <div class="nav-right">
+      <button class="icon-btn" id="themeBtn" aria-label="Đổi giao diện">
+        <span id="themeIcon">◐</span>
+      </button>
 
-    <p class="hero-description">
-      Chào mừng đến với Phuc03 Script Library.
-      Nơi tập hợp các script được chọn lọc và cập nhật liên tục,
-      giúp bạn dễ dàng khám phá, tìm kiếm và quản lý
-      những script yêu thích trong một giao diện hiện đại.
-    </p>
-
-    <div class="hero-buttons">
-      <a href="#library" class="primary-btn">
-        Khám phá thư viện →
-      </a>
-
-      <a href="/" class="secondary-btn">
-        Tìm hiểu thêm về Phuc03
-      </a>
+      <button class="icon-btn mobile-menu" id="menuBtn" aria-label="Mở menu">
+        ☰
+      </button>
     </div>
 
   </div>
+</nav>
+
+<main class="container">
+
+<!-- HERO -->
+
+<section class="hero" id="home">
+
+  <div class="hero-layout">
+
+    <div class="hero-copy">
+
+      <div class="eyebrow">
+        <span class="dot"></span>
+        WELCOME TO PHUC03
+      </div>
+
+      <h1>
+        Beyond the<br>
+        <span class="gradient">Ordinary.</span>
+      </h1>
+
+      <p class="hero-desc">
+        Một không gian dành cho những người yêu thích công nghệ
+        và trải nghiệm Roblox. Khám phá các script được đăng tải,
+        tìm hiểu thông tin và truy cập nội dung trong một nền tảng
+        hiện đại, trực quan và dễ sử dụng.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#explore" class="btn btn-primary">
+          Explore Scripts <span>↗</span>
+        </a>
+
+        <a href="#about" class="btn">
+          Discover Phuc03
+        </a>
+      </div>
+
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="orbit"><span class="orbit-dot"></span></div>
+      <div class="orbit"><span class="orbit-dot"></span></div>
+      <div class="orbit"></div>
+      <div class="core">P</div>
+    </div>
+
+  </div>
+
 </section>
 
-<!-- STATISTICS -->
+<!-- OVERVIEW -->
 
-<section class="stats-grid">
+<section class="overview">
 
-  <div class="stat-card">
-    <div class="stat-label">TỔNG SCRIPT</div>
-    <div class="stat-value" id="totalCount">--</div>
-    <div class="stat-note">Script công khai</div>
+  <div class="overview-card">
+    <div class="overview-top">
+      <span class="overview-icon">⌘</span>
+      <span class="dot"></span>
+    </div>
+    <div class="overview-label">PUBLISHED SCRIPTS</div>
+    <div class="overview-number" id="totalCount">--</div>
+    <div class="overview-foot">Nội dung công khai</div>
   </div>
 
-  <div class="stat-card">
-    <div class="stat-label">THƯ VIỆN</div>
-    <div class="stat-value">20+</div>
-    <div class="stat-note">Mục tiêu phát triển</div>
+  <div class="overview-card">
+    <div class="overview-top">
+      <span class="overview-icon">◈</span>
+    </div>
+    <div class="overview-label">COLLECTION GOAL</div>
+    <div class="overview-number">20+</div>
+    <div class="overview-foot">Mục tiêu phát triển</div>
   </div>
 
-  <div class="stat-card">
-    <div class="stat-label">TRẠNG THÁI</div>
-    <div class="stat-value" style="color:#64d9a2">Active</div>
-    <div class="stat-note">Hệ thống thư viện</div>
+  <div class="overview-card">
+    <div class="overview-top">
+      <span class="overview-icon">↻</span>
+    </div>
+    <div class="overview-label">PLATFORM</div>
+    <div class="overview-number" style="font-size:20px">ACTIVE</div>
+    <div class="overview-foot">Hệ thống trực tuyến</div>
+  </div>
+
+  <div class="overview-card">
+    <div class="overview-top">
+      <span class="overview-icon">⌕</span>
+    </div>
+    <div class="overview-label">SEARCH ENGINE</div>
+    <div class="overview-number" style="font-size:20px">READY</div>
+    <div class="overview-foot">Tìm kiếm tức thời</div>
   </div>
 
 </section>
 
-<!-- LIBRARY -->
+<!-- EXPLORE -->
 
-<section class="library-section" id="library">
+<section class="section" id="explore">
 
-  <div class="section-heading">
+  <div class="section-head">
     <div>
-      <h2>Script Library</h2>
-      <p>Khám phá các script hiện có trong thư viện.</p>
+      <div class="section-kicker">01 / DISCOVER</div>
+      <h2 class="section-title">Explore Scripts</h2>
+      <p class="section-description">
+        Khám phá nội dung mới và tìm script phù hợp.
+      </p>
     </div>
 
-    <div class="result-count" id="resultCount">
-      Đang tải...
+    <div class="counter" id="resultCount">
+      Loading...
     </div>
   </div>
 
-  <div class="search-wrap">
-    <div class="search-box">
-      <svg viewBox="0 0 24 24" width="19" height="19"
+  <div class="filter-bar">
+
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24"
         fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="11" cy="11" r="7"/>
         <path d="m16 16 5 5"/>
       </svg>
 
       <input
-        class="search-input"
-        id="q"
+        id="searchInput"
         type="search"
-        placeholder="Tìm kiếm script theo tên hoặc mô tả..."
+        placeholder="Search scripts..."
         autocomplete="off"
-        aria-label="Tìm kiếm script"
       >
     </div>
+
+    <select class="sort-select" id="sortSelect" aria-label="Sắp xếp">
+      <option value="newest">Mới cập nhật</option>
+      <option value="oldest">Cũ nhất</option>
+      <option value="az">Tên A - Z</option>
+      <option value="za">Tên Z - A</option>
+    </select>
+
   </div>
 
-  <p id="state" role="status">Đang tải thư viện...</p>
+  <div id="loadingGrid" hidden></div>
 
   <div id="list"></div>
 
+  <p id="state" role="status">Đang kết nối...</p>
+
+</section>
+
+<!-- ABOUT -->
+
+<section class="section" id="about">
+
+  <div class="section-head">
+    <div>
+      <div class="section-kicker">02 / ABOUT US</div>
+      <h2 class="section-title">A Better Experience.</h2>
+      <p class="section-description">
+        Được xây dựng để mang lại trải nghiệm truy cập nội dung
+        đơn giản, rõ ràng và hiện đại.
+      </p>
+    </div>
+  </div>
+
+  <div class="about-grid">
+
+    <article class="about-card">
+      <div class="about-icon">◈</div>
+      <h3>Curated Content</h3>
+      <p>
+        Các nội dung được quản lý thông qua hệ thống Admin,
+        giúp thông tin script và phiên bản được cập nhật
+        tập trung.
+      </p>
+    </article>
+
+    <article class="about-card">
+      <div class="about-icon">⌕</div>
+      <h3>Easy Discovery</h3>
+      <p>
+        Tìm kiếm nhanh theo tên và mô tả, hỗ trợ sắp xếp
+        danh sách để việc khám phá thuận tiện hơn.
+      </p>
+    </article>
+
+    <article class="about-card">
+      <div class="about-icon">◇</div>
+      <h3>Modern Interface</h3>
+      <p>
+        Giao diện tối giản, chuyển động mượt mà,
+        hỗ trợ cả màn hình máy tính và thiết bị di động.
+      </p>
+    </article>
+
+    <article class="about-card">
+      <div class="about-icon">↻</div>
+      <h3>Continuous Updates</h3>
+      <p>
+        Nội dung được lấy trực tiếp từ hệ thống máy chủ,
+        không cần sửa giao diện mỗi khi Admin đăng script mới.
+      </p>
+    </article>
+
+  </div>
+
+</section>
+
+<!-- CTA -->
+
+<section class="section">
+  <div class="cta">
+    <div class="section-kicker">PHUC03 DIGITAL HUB</div>
+    <h2>Discover something <span class="gradient">new.</span></h2>
+    <p>
+      Khám phá các nội dung đang có trong hệ thống.
+      Hành trình bắt đầu từ đây.
+    </p>
+    <a href="#explore" class="btn btn-primary">
+      Start Exploring ↗
+    </a>
+  </div>
 </section>
 
 <!-- DETAIL -->
 
 <article id="detail" hidden>
 
-  <a href="#" class="back-btn" id="back">
-    ← Quay lại thư viện
-  </a>
+  <div class="breadcrumb">
+    <button id="backBtn">Explore Scripts</button>
+    <span>/</span>
+    <span id="breadcrumbName">Details</span>
+  </div>
 
   <div class="detail-card">
 
     <div id="dPic"></div>
 
+    <div class="section-kicker">SCRIPT INFORMATION</div>
+
     <h1 id="dName"></h1>
 
-    <div class="meta" id="dMeta"></div>
+    <div class="detail-meta" id="dMeta"></div>
 
     <p id="dDesc"></p>
 
-    <div class="actions">
+    <div class="detail-actions">
 
-      <button class="primary-btn" id="copy" type="button">
-        <span>▣</span>
-        <span id="copyText">Copy script</span>
+      <button class="btn btn-primary" id="copyBtn">
+        <span id="copyIcon">▣</span>
+        <span id="copyText">Copy Script</span>
       </button>
 
-      <a class="secondary-btn" id="link"
+      <a class="btn" id="downloadLink"
         target="_blank" rel="noopener noreferrer">
-        ↓ Mở link tải
+        ↗ Open Source
       </a>
 
     </div>
 
-    <div class="code-heading">
-      <span> SCRIPT SOURCE </span>
-      <span> LUA / LUAAU </span>
+    <div class="code-panel" id="codePanel">
+
+      <div class="code-toolbar">
+        <div class="code-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <span>LUA SOURCE</span>
+        <span id="codeLength">SOURCE</span>
+      </div>
+
+      <pre id="code" tabindex="0"></pre>
+
     </div>
 
-    <pre id="code" tabindex="0"></pre>
-
   </div>
+
 </article>
 
-<footer class="site-footer">
+<!-- FOOTER -->
+
+<footer class="footer">
+
   <div>
     <div class="footer-brand">PHUC03.XYZ</div>
-    <div>Script Library · Executor Hub</div>
+    <div style="margin-top:6px">
+      A modern digital experience.
+    </div>
+  </div>
+
+  <div class="footer-links">
+    <a href="#home">Home</a>
+    <a href="#explore">Explore</a>
+    <a href="#about">About</a>
   </div>
 
   <div>
-    © <span id="year"></span> Phuc03.xyz.
-    All rights reserved.
+    © <span id="year"></span> PHUC03
   </div>
+
 </footer>
 
+</main>
+
+<!-- TOAST -->
+
+<div id="toast" role="status" aria-live="polite">
+  <span class="toast-dot"></span>
+  <span id="toastMessage"></span>
 </div>
 
-<div id="toast" role="status" aria-live="polite"></div>
+<button id="topBtn" aria-label="Lên đầu trang">↑</button>
 
 <script>
 'use strict';
 
+/* =====================================
+   PHUC03 EXPERIENCE ENGINE
+   ===================================== */
+
 const $ = id => document.getElementById(id);
 
 let all = [];
-let seq = 0;
+let requestSeq = 0;
 let toastTimer;
+let transitionTimer;
+let currentScript = null;
 
 $('year').textContent = new Date().getFullYear();
 
@@ -954,12 +1529,10 @@ $('year').textContent = new Date().getFullYear();
 
 async function api(body) {
   const r = await fetch('/api/key', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    credentials: 'same-origin',
-    body: JSON.stringify(body)
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    credentials:'same-origin',
+    body:JSON.stringify(body)
   });
 
   let j;
@@ -971,312 +1544,390 @@ async function api(body) {
   }
 
   if (!r.ok) {
-    throw new Error(j.error || 'Lỗi máy chủ.');
+    throw new Error(j.error || 'Không thể kết nối máy chủ.');
   }
 
   return j;
 }
 
-/* ELEMENTS */
+/* SAFE ELEMENTS */
 
-function el(tag, text, cls) {
-  const e = document.createElement(tag);
-  e.textContent = text ?? '';
-
-  if (cls) e.className = cls;
-
-  return e;
+function el(tag,text,cls) {
+  const node = document.createElement(tag);
+  node.textContent = text ?? '';
+  if (cls) node.className = cls;
+  return node;
 }
 
 /* TOAST */
 
-function toast(message) {
-  $('toast').textContent = message;
+function notify(message, type='success') {
+  $('toastMessage').textContent = message;
+
+  const dot = document.querySelector('.toast-dot');
+  dot.style.background =
+    type === 'error' ? 'var(--danger)' : 'var(--green)';
+
   $('toast').classList.add('show');
 
   clearTimeout(toastTimer);
 
   toastTimer = setTimeout(() => {
     $('toast').classList.remove('show');
-  }, 2400);
+  },2600);
 }
 
-/* METADATA */
+/* PAGE TRANSITION */
 
-function meta(box, s) {
-  box.replaceChildren();
+function transition() {
+  const layer = $('transition');
 
-  box.append(
-    el('span',
-      s.version
-        ? 'Version ' + s.version
-        : 'Chưa ghi phiên bản'
-    ),
+  layer.classList.add('active');
 
-    el('span',
-      s.status === 'published'
-        ? '● Công khai'
-        : '● Bản nháp'
-    ),
+  clearTimeout(transitionTimer);
 
-    el('span',
-      'Cập nhật ' +
-      (
-        Number.isFinite(Date.parse(s.updated))
-          ? new Date(s.updated).toLocaleDateString('vi-VN')
-          : 'Chưa xác định'
-      )
-    )
+  transitionTimer = setTimeout(() => {
+    layer.classList.remove('active');
+  },180);
+}
+
+/* THEME */
+
+function setTheme(next) {
+  document.documentElement.dataset.theme = next;
+
+  $('themeIcon').textContent =
+    next === 'dark' ? '◐' : '☀';
+
+  try {
+    localStorage.setItem('theme',next);
+  } catch(e) {}
+}
+
+setTheme(
+  document.documentElement.dataset.theme || 'dark'
+);
+
+$('themeBtn').addEventListener('click',() => {
+  setTheme(
+    document.documentElement.dataset.theme === 'dark'
+      ? 'light'
+      : 'dark'
   );
-}
+});
 
 /* IMAGE */
 
-function blank() {
-  const d = el('div', '', 'shot blank');
-
-  d.innerHTML = `
-    <svg viewBox="0 0 24 24" width="55" height="55"
-      fill="none" stroke="currentColor" stroke-width="1.5">
-      <path d="M5 3h10l4 4v14H5z"/>
-      <path d="M10 10l-2.5 2.5L10 15"/>
-      <path d="M14 10l2.5 2.5L14 15"/>
-    </svg>
-  `;
-
-  return d;
+function fallbackImage() {
+  const box = el('div','','card-image blank');
+  box.textContent = 'P03';
+  return box;
 }
 
-function pic(s) {
-  const i = el('img', '', 'shot');
+function imageFor(s, detail=false) {
+  const img = el('img','','card-image');
 
-  i.src =
+  img.src =
     '/api/key?img=' +
     encodeURIComponent(s.id) +
     '&v=' +
     encodeURIComponent(s.img);
 
-  i.alt = 'Ảnh của ' + s.name;
-  i.loading = 'lazy';
+  img.alt = 'Ảnh ' + (s.name || 'script');
+  img.loading = 'lazy';
 
-  i.onerror = () => {
-    i.replaceWith(blank());
+  img.onerror = () => {
+    img.replaceWith(fallbackImage());
   };
 
-  return i;
+  return img;
 }
 
-/* STATE */
+/* SCRIPT META */
 
-function say(t) {
-  $('state').textContent = t;
-  $('state').hidden = !t;
+function makeMeta(s) {
+  const box = el('div','','detail-meta');
+
+  const updated = Date.parse(s.updated);
+
+  box.append(
+    el('span',
+      s.version ? 'VERSION ' + s.version : 'VERSION N/A',
+      'detail-chip'
+    ),
+    el('span',
+      s.status === 'published' ? '● PUBLISHED' : 'DRAFT',
+      'detail-chip'
+    ),
+    el('span',
+      Number.isFinite(updated)
+        ? 'UPDATED ' + new Date(updated).toLocaleDateString('vi-VN')
+        : 'UPDATE N/A',
+      'detail-chip'
+    )
+  );
+
+  return box;
 }
 
-/* COUNT */
+/* SEARCH + SORT */
 
-function updateCount() {
-  $('totalCount').textContent = all.length;
+function getFiltered() {
+  const keyword = $('searchInput').value.trim().toLowerCase();
+  const mode = $('sortSelect').value;
 
-  $('resultCount').textContent =
-    all.length + ' scripts';
-}
+  let rows = all.filter(s => {
+    const text =
+      String(s.name || '') + ' ' +
+      String(s.description || '');
 
-/* SEARCH + RENDER */
-
-function draw() {
-  const k = $('q').value.trim().toLowerCase();
-
-  const rows = all.filter(s => {
-    const name = String(s.name || '').toLowerCase();
-    const desc = String(s.description || '').toLowerCase();
-
-    return (name + ' ' + desc).includes(k);
+    return text.toLowerCase().includes(keyword);
   });
+
+  rows.sort((a,b) => {
+    if (mode === 'az')
+      return String(a.name).localeCompare(String(b.name));
+
+    if (mode === 'za')
+      return String(b.name).localeCompare(String(a.name));
+
+    const da = Date.parse(a.updated) || 0;
+    const db = Date.parse(b.updated) || 0;
+
+    return mode === 'oldest' ? da-db : db-da;
+  });
+
+  return rows;
+}
+
+/* RENDER */
+
+function render() {
+  const rows = getFiltered();
 
   $('list').replaceChildren();
 
   $('resultCount').textContent =
     rows.length + ' / ' + all.length + ' scripts';
 
+  $('totalCount').textContent = all.length;
+
+  $('state').hidden = true;
+
   if (!rows.length) {
-    say('');
-
-    const empty = el('div', '', 'empty-state');
-
-    const title = el('h3', 'Không tìm thấy script');
-    const desc = el('p', 'Thử tìm bằng từ khóa khác nhé.');
-
-    empty.append(title, desc);
+    const empty = el('div','','empty');
+    empty.append(
+      el('div','⌕','empty-icon'),
+      el('h3','No results found'),
+      el('p','Không tìm thấy script phù hợp. Hãy thử từ khóa khác.')
+    );
 
     $('list').append(empty);
-
     return;
   }
 
-  say('');
+  rows.forEach((s,index) => {
+    const card = el('a','','script-card');
 
-  rows.forEach((s, index) => {
-    const a = el('a', '', 'script-card');
+    card.href = '#' + encodeURIComponent(s.id);
 
-    a.href = '#' + encodeURIComponent(s.id);
-
-    a.style.setProperty(
+    card.style.setProperty(
       '--delay',
-      Math.min(index, 10) * 45 + 'ms'
+      Math.min(index,10)*45+'ms'
     );
 
-    if (s.img) {
-      a.append(pic(s));
-    } else {
-      a.append(blank());
-    }
-
-    a.append(
-      el('h3', s.name || 'Unnamed Script'),
-      el('p', s.description || 'Chưa có mô tả.')
+    card.append(
+      s.img ? imageFor(s) : fallbackImage()
     );
 
-    const footer = el('div', '', 'card-footer');
+    const top = el('div','','card-top');
 
-    footer.append(
+    top.append(
+      el('span','PHUC03 / SCRIPT','card-tag'),
       el('span',
-        s.version ? 'v' + s.version : 'No version',
-        'card-version'
-      ),
-
-      el('span',
-        s.status === 'published'
-          ? 'PUBLIC'
-          : 'DRAFT',
-        'status-pill'
+        s.status === 'published' ? 'PUBLISHED' : 'DRAFT',
+        'card-status'
       )
     );
 
-    a.append(footer);
+    card.append(
+      top,
+      el('h3',s.name || 'Untitled Script','card-title'),
+      el('p',s.description || 'Chưa có mô tả.','card-description')
+    );
 
-    a.addEventListener('pointermove', e => {
+    const footer = el('div','','card-footer');
+
+    footer.append(
+      el('span',
+        s.version ? 'Version '+s.version : 'Version N/A',
+        'card-version'
+      ),
+      el('span','View details →','card-open')
+    );
+
+    card.append(footer);
+
+    card.addEventListener('pointermove',e => {
       if (e.pointerType !== 'mouse') return;
 
-      const r = a.getBoundingClientRect();
+      const r = card.getBoundingClientRect();
 
-      a.style.setProperty(
+      card.style.setProperty(
         '--mx',
-        ((e.clientX - r.left) / r.width * 100) + '%'
+        (e.clientX-r.left)+'px'
       );
 
-      a.style.setProperty(
+      card.style.setProperty(
         '--my',
-        ((e.clientY - r.top) / r.height * 100) + '%'
+        (e.clientY-r.top)+'px'
       );
     });
 
-    $('list').append(a);
+    $('list').append(card);
   });
 }
 
-/* SCRIPT CODE */
+$('searchInput').addEventListener('input',render);
+$('sortSelect').addEventListener('change',render);
 
-const load = url =>
-  'loadstring(game:HttpGet("' + url + '"))()';
+/* CODE */
 
-const rawUrl = s =>
-  location.origin +
-  '/api/key?raw=' +
-  encodeURIComponent(s.id);
+function makeLoadstring(url) {
+  return 'loadstring(game:HttpGet("' + url + '"))()';
+}
+
+function rawUrl(s) {
+  return location.origin +
+    '/api/key?raw=' + encodeURIComponent(s.id);
+}
 
 function toCode(s) {
   const content = String(s.content || '').trim();
-
   const link = content || String(s.url || '').trim();
 
-  const raw =
+  const isRaw =
     /^https:\/\//i.test(link) &&
     /\/raw(\/|\?|$)|\.(lua|txt)(\?|$)|\/\/raw\.githubusercontent\.com\//i.test(link);
 
-  if (raw) return load(link);
+  if (isRaw) return makeLoadstring(link);
 
   return content;
 }
 
-/* DETAIL */
+/* ROUTER */
+
+function showList() {
+  $('hero')?.removeAttribute('hidden');
+
+  $('home').hidden = false;
+  document.querySelector('.overview').hidden = false;
+  $('explore').hidden = false;
+  $('about').hidden = false;
+  $('detail').hidden = true;
+  document.querySelector('.cta').parentElement.hidden = false;
+
+  document.title = 'Phuc03 — Script Experience';
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showDetail() {
+  $('home').hidden = true;
+  document.querySelector('.overview').hidden = true;
+  $('explore').hidden = true;
+  $('about').hidden = true;
+  $('detail').hidden = false;
+  document.querySelector('.cta').parentElement.hidden = true;
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
 
 async function route() {
-  const id = decodeURIComponent(location.hash.slice(1));
-  const n = ++seq;
+  const n = ++requestSeq;
 
-  $('list').hidden = true;
-  $('detail').hidden = true;
-  $('library').hidden = true;
-
-  say('Đang tải dữ liệu...');
+  let id = '';
 
   try {
-    if (!id) {
-      $('intro').hidden = false;
-      document.querySelector('.stats-grid').hidden = false;
+    id = decodeURIComponent(location.hash.slice(1));
+  } catch(e) {
+    id = '';
+  }
 
-      const j = await api({
-        action: 'script_list'
-      });
+  transition();
 
-      if (n !== seq) return;
+  if (!id) {
+    showList();
 
-      all = Array.isArray(j.scripts) ? j.scripts : [];
+    $('state').hidden = false;
+    $('state').textContent = 'Đang cập nhật dữ liệu...';
 
-      updateCount();
+    try {
+      const result = await api({action:'script_list'});
 
-      $('library').hidden = false;
-      $('list').hidden = false;
+      if (n !== requestSeq) return;
 
-      $('intro').hidden = false;
-      document.querySelector('.stats-grid').hidden = false;
+      all = Array.isArray(result.scripts)
+        ? result.scripts
+        : [];
 
-      $('q').value = '';
+      $('state').hidden = true;
 
-      draw();
+      render();
 
-      document.title = 'Script Library · Phuc03.xyz';
+    } catch(e) {
+      if (n !== requestSeq) return;
 
-      return;
+      $('state').textContent =
+        'Không thể tải dữ liệu: ' + e.message;
+
+      $('state').hidden = false;
     }
 
-    $('intro').hidden = true;
-    document.querySelector('.stats-grid').hidden = true;
+    return;
+  }
 
-    const j = await api({
-      action: 'script_get',
+  showDetail();
+
+  $('dName').textContent = 'Loading...';
+  $('dDesc').textContent = '';
+  $('dPic').replaceChildren();
+  $('dMeta').replaceChildren();
+  $('code').textContent = '';
+
+  try {
+    const result = await api({
+      action:'script_get',
       id
     });
 
-    if (n !== seq) return;
+    if (n !== requestSeq) return;
 
-    const s = j.script;
+    const s = result.script;
 
     if (!s) throw new Error('Không tìm thấy script.');
 
-    $('dName').textContent = s.name || 'Unnamed Script';
+    currentScript = s;
 
-    document.title =
-      (s.name || 'Script') + ' · Phuc03.xyz';
+    $('dName').textContent = s.name || 'Untitled Script';
+    $('breadcrumbName').textContent = s.name || 'Details';
+    $('dDesc').textContent = s.description || 'Chưa có mô tả.';
 
-    meta($('dMeta'), s);
+    $('dMeta').replaceChildren(makeMeta(s));
 
-    $('dPic').replaceChildren(
-      ...(s.img ? [pic(s)] : [])
-    );
-
-    $('dDesc').textContent =
-      s.description || 'Chưa có mô tả.';
+    if (s.img) {
+      $('dPic').append(imageFor(s,true));
+    }
 
     const code = toCode(s);
 
     $('code').textContent = code;
 
-    $('code').hidden = !code;
-    $('copy').hidden = !code;
+    $('codePanel').hidden = !code;
+    $('copyBtn').hidden = !code;
 
-    $('copyText').textContent = 'Copy script';
+    $('codeLength').textContent =
+      code ? code.length + ' CHARACTERS' : 'EMPTY';
 
     const link =
       /^https:\/\//i.test(s.url || '')
@@ -1285,79 +1936,27 @@ async function route() {
           ? rawUrl(s)
           : '';
 
-    $('link').hidden = !link;
+    $('downloadLink').hidden = !link;
 
-    if (link) $('link').href = link;
+    if (link) $('downloadLink').href = link;
 
-    say('');
+    document.title =
+      (s.name || 'Script') + ' — Phuc03.xyz';
 
-    $('detail').hidden = false;
+  } catch(e) {
+    if (n !== requestSeq) return;
 
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
-
-  } catch (e) {
-    if (n !== seq) return;
-
-    $('intro').hidden = true;
-    document.querySelector('.stats-grid').hidden = true;
-
-    say(e.message || 'Có lỗi xảy ra.');
-
-    if (id) {
-      const a = el('a', '← Quay lại thư viện', 'back-btn');
-      a.href = '#';
-
-      $('state').append(document.createElement('br'), a);
-    }
+    $('dName').textContent = 'Unable to load';
+    $('dDesc').textContent = e.message;
+    $('codePanel').hidden = true;
+    $('copyBtn').hidden = true;
+    $('downloadLink').hidden = true;
   }
 }
 
-/* SEARCH */
-
-$('q').addEventListener('input', draw);
-
-/* THEME */
-
-const theme = () =>
-  document.documentElement.getAttribute('data-theme');
-
-function label() {
-  const dark = theme() === 'dark';
-
-  $('themeName').textContent = dark ? 'Dark' : 'Light';
-  $('themeIcon').textContent = dark ? '◐' : '☀';
-}
-
-$('theme').addEventListener('click', () => {
-  const next =
-    theme() === 'dark' ? 'light' : 'dark';
-
-  document.documentElement.classList.add('theme-motion');
-
-  document.documentElement.setAttribute(
-    'data-theme',
-    next
-  );
-
-  try {
-    localStorage.setItem('theme', next);
-  } catch(e) {}
-
-  label();
-
-  setTimeout(() => {
-    document.documentElement.classList.remove('theme-motion');
-  }, 350);
-});
-
-label();
-
 /* COPY */
 
-$('copy').addEventListener('click', async () => {
+$('copyBtn').addEventListener('click',async () => {
   const code = $('code').textContent;
 
   if (!code) return;
@@ -1365,45 +1964,127 @@ $('copy').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(code);
 
-    $('copyText').textContent = '✓ Đã copy';
+    $('copyText').textContent = 'Copied!';
+    $('copyIcon').textContent = '✓';
 
-    toast('Đã sao chép script thành công.');
+    notify('Script copied successfully.');
 
   } catch(e) {
     const range = document.createRange();
-
     range.selectNodeContents($('code'));
 
     const selection = getSelection();
-
     selection.removeAllRanges();
     selection.addRange(range);
 
-    $('copyText').textContent = 'Đã chọn code';
-
-    toast('Hãy nhấn giữ để sao chép.');
+    notify('Hãy chọn và sao chép nội dung.', 'error');
   }
 
   setTimeout(() => {
-    $('copyText').textContent = 'Copy script';
-  }, 2200);
+    $('copyText').textContent = 'Copy Script';
+    $('copyIcon').textContent = '▣';
+  },2200);
 });
 
-/* BACK TO LIBRARY */
+/* BACK */
 
-$('back').addEventListener('click', e => {
-  e.preventDefault();
-
+$('backBtn').addEventListener('click',() => {
   location.hash = '';
 });
 
-/* ROUTING */
+/* NAVIGATION */
 
-addEventListener('hashchange', route);
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click',() => {
+    document.querySelectorAll('.nav-link').forEach(x =>
+      x.classList.remove('active')
+    );
 
-/* INITIALIZE */
+    link.classList.add('active');
+  });
+});
+
+/* MOBILE MENU */
+
+$('menuBtn').addEventListener('click',() => {
+  const links = document.querySelector('.nav-links');
+
+  const opened = links.dataset.open === 'true';
+
+  links.dataset.open = String(!opened);
+
+  if (!opened) {
+    Object.assign(links.style,{
+      display:'flex',
+      position:'absolute',
+      top:'65px',
+      left:'0',
+      right:'0',
+      padding:'15px',
+      flexDirection:'column',
+      background:'var(--surface)',
+      borderBottom:'1px solid var(--line)'
+    });
+  } else {
+    links.style.display = 'none';
+  }
+});
+
+/* SCROLL PROGRESS */
+
+function updateScroll() {
+  const max =
+    document.documentElement.scrollHeight -
+    window.innerHeight;
+
+  const progress = max > 0
+    ? window.scrollY/max*100
+    : 0;
+
+  $('progress').style.width = progress+'%';
+
+  $('topBtn').classList.toggle(
+    'show',
+    window.scrollY > 500
+  );
+}
+
+addEventListener('scroll',updateScroll,{passive:true});
+
+$('topBtn').addEventListener('click',() => {
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* KEYBOARD */
+
+addEventListener('keydown',e => {
+  if (
+    e.key === '/' &&
+    !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)
+  ) {
+    e.preventDefault();
+
+    if ($('explore').hidden) {
+      location.hash = '';
+    }
+
+    setTimeout(() => $('searchInput').focus(),100);
+  }
+
+  if (e.key === 'Escape') {
+    if (location.hash) location.hash = '';
+    else $('searchInput').blur();
+  }
+});
+
+/* HASH */
+
+addEventListener('hashchange',route);
+
+/* INIT */
 
 route();
+updateScroll();
 
 </script>
 </body>
