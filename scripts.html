@@ -171,11 +171,37 @@ body .outro h2{margin:0 0 20px;font-size:clamp(2.6rem,9vw,5.5rem);letter-spacing
 .lens{position:fixed;z-index:6;left:0;top:0;width:130px;height:130px;border-radius:50%;touch-action:none;cursor:grab;border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 0 18px rgba(255,255,255,.55),0 12px 34px rgba(0,0,0,.28)}
 @media (max-width:599px){.bento{grid-template-columns:1fr}.tile.wide{grid-column:auto}.lens{width:96px;height:96px}}
 @media (prefers-reduced-motion:reduce){.hero-box::before{animation:none}.lens{display:none}}
+/* phong cách riêng: đêm xanh chanh */
+:root[data-theme="dark"]{--p-bg:#090b08;--p-card:#12160f;--p-line:#283022;--p-accent:#b8f34a;--p-on:#101504;--p-soft:#9aa68f;--p-code:#0d100b}
+:root[data-theme="light"]{--p-bg:#f5f7ee;--p-accent:#3d7000;--p-line:#dbe2cd;--p-code:#eaeedf}
+html body{background:radial-gradient(color-mix(in srgb,var(--p-text) 10%,transparent) 1px,transparent 1.5px) 0 0/26px 26px,var(--p-bg)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:24px;min-height:min(76vh,620px)}
+.tag{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border:1px solid var(--p-line);border-radius:99px;background:var(--p-card);font:.8rem "JetBrains Mono",monospace}
+body .hero h1{margin:20px 0;font:800 clamp(2.6rem,6.5vw,5rem)/1.08 "Be Vietnam Pro",sans-serif;letter-spacing:-.045em;color:var(--p-text)}
+.hero h1 em{font-style:normal;color:var(--p-accent)}
+.hero p{max-width:44ch;color:var(--p-soft);margin:0 0 24px}
+.hero .cta{justify-content:flex-start}
+.pill.lime{background:var(--p-accent);border-color:var(--p-accent);color:var(--p-on);font-weight:700}
+#dots{width:100%;aspect-ratio:1;max-width:440px;margin:auto;touch-action:pan-y}
+.sec{margin:64px 0 18px;font-size:clamp(1.6rem,4vw,2.4rem);letter-spacing:-.03em}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.steps li,details{border:1px solid var(--p-line);border-radius:18px;background:var(--p-card)}
+.steps li{padding:22px;color:var(--p-soft)}
+.steps b{display:block;color:var(--p-accent);font:1rem "JetBrains Mono",monospace}
+.steps strong{display:block;margin:24px 0 4px;color:var(--p-text);font-size:1.2rem}
+details{padding:16px 20px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700}
+@media (max-width:767px){.hero{grid-template-columns:1fr;padding-top:32px}#dots{max-width:300px}}
+.about{padding:clamp(22px,4vw,40px);border:1px solid var(--p-line);border-radius:24px;background:var(--p-card)}
+.about .lead{margin:0 0 28px;font-size:clamp(1.3rem,3vw,2rem);font-weight:700;line-height:1.45}
+.about em{font-style:normal;color:var(--p-accent)}
+.about ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin:0;padding:0;list-style:none}
+.about li{padding-top:14px;border-top:2px solid var(--p-accent);color:var(--p-soft)}
+.about li strong{display:block;color:var(--p-text)}
 </style>
 </head>
 <body>
 <script src="/captcha.js"></script>
-<div class="bg" aria-hidden="true"><canvas id="gl"></canvas><i></i><i></i></div>
 <nav class="nav"><a class="brand" href="/"><img class="logo" src="https://i.postimg.cc/TKpQXdhy/03.png" alt="" width="36" height="36">Phuc03.xyz</a>
 <div class="header-actions">
       <button class="theme-toggle" id="theme" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span id="themeName"></span></button>
@@ -183,26 +209,37 @@ body .outro h2{margin:0 0 20px;font-size:clamp(2.6rem,9vw,5.5rem);letter-spacing
     </div>
 </nav>
 <div class="bar" id="bar" aria-hidden="true"></div>
-<div class="lens" id="lens" aria-hidden="true"></div>
-<svg width="0" height="0" style="position:absolute"><filter id="warp" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="map" width="130" height="130" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="60" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div class="toast" id="toast" role="status"></div>
 <div class="wrap">
   <div id="intro">
-    <header class="hero-box">
-      <h1>Phuc03</h1>
-      <p>Executor Hub, web script của bạn</p>
-      <div class="cta"><button type="button" class="pill blue" data-go>Xem script</button><a class="pill" href="/">Về trang chủ</a></div>
+    <header class="hero">
+      <div>
+        <span class="tag"><i class="dot" aria-hidden="true"></i>Active · <span id="count">15</span>+ script · #1 web script</span>
+        <h1>Chọn script. Copy. <em>Xong.</em></h1>
+        <p>Phuc03 Executor Hub gom script về một chỗ, xem và copy ngay trên điện thoại, pad hay PC.</p>
+        <div class="cta"><button type="button" class="pill lime" data-go>Xem script</button><a class="pill" href="/">Trang chủ</a></div>
+      </div>
+      <canvas id="dots" aria-label="Chữ P03 ghép từ các chấm, chạm vào để làm tung ra" role="img"></canvas>
     </header>
-    <h2 class="say">Script gom về một chỗ, khỏi phải đi tìm.</h2>
-    <h2 class="say">Bấm một cái là copy xong.</h2>
-    <h2 class="say">Dùng được trên điện thoại, pad, laptop và PC.</h2>
-    <h2 class="know">Làm quen với Phuc03.</h2>
-    <div class="bento">
-      <div class="tile dark wide"><b><span id="count">15</span>+ script</b><span>Có ảnh, mô tả và phiên bản.</span></div>
-      <div class="tile"><b><i class="dot" aria-hidden="true"></i> Active</b><span>Đang hoạt động.</span></div>
-      <div class="tile blue"><b>#1</b><span>web script</span></div>
-      <div class="tile wide"><b class="huge">Xin chào!</b><span>Phuc03 từ Phuc03.xyz.</span></div>
+    <h2 class="sec">Giới thiệu</h2>
+    <div class="about">
+      <p class="lead"><em>Phuc03.xyz</em> là web script của Phuc03 Executor Hub: gom script về một chỗ để bạn tìm nhanh và copy gọn.</p>
+      <ul>
+        <li><strong>Dễ tìm</strong>Lọc theo tên hoặc mô tả ngay khi gõ.</li>
+        <li><strong>Rõ thông tin</strong>Mỗi script có phiên bản và ngày cập nhật.</li>
+        <li><strong>Mọi màn hình</strong>Điện thoại, pad, laptop và PC.</li>
+      </ul>
     </div>
+    <h2 class="sec">Ba bước là xong</h2>
+    <ol class="steps">
+      <li><b>01</b><strong>Chọn script</strong>Tìm theo tên hoặc mô tả.</li>
+      <li><b>02</b><strong>Bấm copy</strong>Hoặc mở link tải.</li>
+      <li><b>03</b><strong>Dán và chạy</strong>Dán vào executor của bạn.</li>
+    </ol>
+    <h2 class="sec">Hỏi nhanh</h2>
+    <details><summary>Dùng trên điện thoại được không?</summary><p>Được, trang tự đổi bố cục cho điện thoại, pad, laptop và PC.</p></details>
+    <details><summary>Không copy được thì sao?</summary><p>Đoạn script sẽ được bôi chọn sẵn, bạn nhấn giữ để copy.</p></details>
+    <h2 class="sec">Danh sách script</h2>
   </div>
   <p id="state" role="status">Đang tải…</p>
   <section id="listView" hidden>
@@ -353,33 +390,36 @@ const fade = () => says.forEach(h => {
 });
 addEventListener('scroll', fade, { passive: true });
 fade();
-// giọt kính kéo được, bẻ cong nội dung phía sau (Chrome)
+// chữ P03 bằng chấm, tránh ngón tay / chuột
 (() => {
-  const lens = $('lens'), size = lens.offsetWidth || 130, cv = document.createElement('canvas');
-  cv.width = cv.height = size;
-  const c = cv.getContext('2d'), img = c.createImageData(size, size);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const dx = x / size * 2 - 1, dy = y / size * 2 - 1, k = Math.min(1, dx * dx + dy * dy), i = (y * size + x) * 4;
-    img.data.set([128 - dx * k * 127, 128 - dy * k * 127, 128, 255], i);
-  }
-  c.putImageData(img, 0, 0);
-  const map = $('map');
-  map.setAttribute('href', cv.toDataURL()); map.setAttribute('width', size); map.setAttribute('height', size);
-  lens.style.backdropFilter = 'url(#warp)';
-  let x = innerWidth - size - 16, y = innerHeight * .55, grab = null;
-  const put = () => {
-    x = Math.max(0, Math.min(innerWidth - size, x)); y = Math.max(0, Math.min(innerHeight - size, y));
-    lens.style.transform = `translate(${x}px,${y}px)`;
+  const cv = $('dots'), c = cv.getContext('2d'), N = 440;
+  cv.width = cv.height = N;
+  c.font = '800 200px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText('P03', N / 2, N / 2);
+  const data = c.getImageData(0, 0, N, N).data, dots = [];
+  for (let y = 0; y < N; y += 9) for (let x = 0; x < N; x += 9)
+    if (data[(y * N + x) * 4 + 3] > 128) dots.push({ x: calm ? x : Math.random() * N, y: calm ? y : Math.random() * N, hx: x, hy: y });
+  let mx = -999, my = -999;
+  const move = e => { const r = cv.getBoundingClientRect(); mx = (e.clientX - r.left) * N / r.width; my = (e.clientY - r.top) * N / r.height; };
+  const away = () => { mx = my = -999; };
+  cv.addEventListener('pointermove', move); cv.addEventListener('pointerdown', move);
+  ['pointerleave', 'pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, away));
+  const draw = t => {
+    c.clearRect(0, 0, N, N);
+    c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--p-accent');
+    for (const d of dots) {
+      const dx = d.x - mx, dy = d.y - my, dist = Math.hypot(dx, dy) || 1;
+      if (dist < 70) { d.x += dx / dist * 9; d.y += dy / dist * 9; }
+      d.x += (d.hx - d.x) * (calm ? 1 : .08); d.y += (d.hy - d.y) * (calm ? 1 : .08);
+      const size = calm ? 6 : 5 + Math.sin((t || 0) / 400 + (d.hx + d.hy) / 40) * 1.6;
+      c.fillRect(d.x - size / 2, d.y - size / 2, size, size);
+    }
+    requestAnimationFrame(draw);
   };
-  lens.addEventListener('pointerdown', e => { grab = [e.clientX - x, e.clientY - y]; lens.setPointerCapture(e.pointerId); });
-  lens.addEventListener('pointermove', e => { if (grab) { x = e.clientX - grab[0]; y = e.clientY - grab[1]; put(); } });
-  lens.addEventListener('pointerup', () => grab = null);
-  lens.addEventListener('pointercancel', () => grab = null);
-  addEventListener('resize', put);
-  put();
+  draw();
 })();
 route();
-enter('.hero-box p, .hero-box .cta');
+enter('.tag, .hero p, .hero .cta');
 // số đếm chạy lên 15
 if (!calm) {
   const start = performance.now();
@@ -422,51 +462,7 @@ if (window.IntersectionObserver && !calm) {
   new MutationObserver(() => $('list').querySelectorAll('a.card').forEach(c => io.observe(c))).observe($('list'), { childList: true });
   $('list').querySelectorAll('a.card').forEach(c => io.observe(c));
 }
-// nền shader gradient + sợi sáng (WebGL)
-(() => {
-  const cv = $('gl'), gl = cv.getContext('webgl', { antialias: false, powerPreference: 'low-power' });
-  if (!gl) return;
-  const shader = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
-  const pg = gl.createProgram();
-  gl.attachShader(pg, shader(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
-  gl.attachShader(pg, shader(gl.FRAGMENT_SHADER, `precision mediump float;
-uniform vec2 r,m;uniform float t;
-void main(){
-  vec2 u=gl_FragCoord.xy/r;
-  vec2 p=u+.12*vec2(sin(u.y*4.+t*.4),cos(u.x*3.+t*.3))+(m-.5)*.08;
-  vec3 c=mix(vec3(.25,.15,.75),vec3(.05,.55,.75),smoothstep(0.,1.,p.x+.3*sin(t*.2+p.y*3.)));
-  c=mix(c,vec3(.7,.2,.6),smoothstep(.35,1.,p.y+.25*cos(t*.25+p.x*4.)));
-  for(int i=0;i<6;i++){
-    float k=float(i);
-    float y=.25+k*.1+.09*sin(p.x*5.+t*(.5+k*.08)+k*1.7);
-    c+=vec3(.5,.6,1.)*.0016/(abs(u.y-y)+.004);
-  }
-  gl_FragColor=vec4(c,1.);
-}`));
-  gl.linkProgram(pg);
-  if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) return;
-  gl.useProgram(pg);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const a = gl.getAttribLocation(pg, 'a');
-  gl.enableVertexAttribArray(a);
-  gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  const [R, M, T] = ['r', 'm', 't'].map(n => gl.getUniformLocation(pg, n));
-  let mx = .5, my = .5;
-  addEventListener('pointermove', e => { mx = e.clientX / innerWidth; my = 1 - e.clientY / innerHeight; }, { passive: true });
-  let last = 0;
-  const frame = now => {
-    if (!calm) requestAnimationFrame(frame);
-    if (now && now - last < 33) return; // 30 khung hình/giây cho đỡ tốn pin
-    last = now;
-    const w = Math.round(innerWidth / 2), h = Math.round(innerHeight / 2);
-    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
-    gl.uniform2f(R, w, h); gl.uniform2f(M, mx, my); gl.uniform1f(T, (now || 0) / 1000);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  };
-  frame(0);
-})();
-// thông báo nổi
+// thông báo nổi khi copy
 let toastTimer;
 function toast(t) {
   $('toast').textContent = t; $('toast').classList.add('on');
@@ -478,7 +474,7 @@ $('copy').addEventListener('click', () => setTimeout(() => {
 }, 50));
 // phím / để tìm, Esc để xoá
 addEventListener('keydown', e => {
-  if (e.key === '/' && !$('listView').hidden && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
+  if (e.key === '/' && !$('listView').hidden && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); $('q').scrollIntoView({ block: 'center' }); }
   if (e.key === 'Escape' && document.activeElement === $('q')) { $('q').value = ''; $('q').dispatchEvent(new Event('input')); $('q').blur(); }
 });
 // thanh tiến độ cuộn
@@ -486,7 +482,7 @@ addEventListener('scroll', () => {
   const max = document.documentElement.scrollHeight - innerHeight;
   $('bar').style.transform = 'scaleX(' + (max > 0 ? scrollY / max : 0) + ')';
 }, { passive: true });
-// thẻ nghiêng 3D theo chuột (chỉ trên máy tính)
+// thẻ nghiêng 3D theo chuột
 if (!calm && matchMedia('(hover: hover)').matches) {
   let tilted = null;
   const reset = () => { if (tilted) tilted.style.transform = ''; tilted = null; };
